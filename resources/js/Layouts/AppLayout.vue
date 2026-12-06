@@ -207,7 +207,7 @@ onMounted(() => window.addEventListener('keydown', handleHotkey));
 
 // Requests waiting for this user's decision, shown on the Approvals item.
 const pendingApprovalsCount = computed(() => Number(page.props.pendingApprovalsCount || 0));
-const workspaceName = computed(() => page.props.auth?.organization?.name || 'Inventoros');
+const workspaceName = computed(() => page.props.auth?.organization?.name || page.props.brand?.name || '');
 const workspaceLogo = computed(() => page.props.auth?.organization?.logo_url);
 
 /**
@@ -438,7 +438,8 @@ const searchKeys = isMac ? 'Meta+K' : 'Control+K';
                 @pointerleave="tooltipsHidden = false"
             >
                 <div class="workspace-rail-logo">
-                    <img src="/images/brand/inventoros_icon_transparent_512.png" alt="" />
+                    <img v-if="workspaceLogo" :src="workspaceLogo" alt="" />
+                    <img v-else src="/images/brand/logo.svg" alt="" class="brand-logo" />
                 </div>
                 <nav class="workspace-rail-sections" :aria-label="t('nav.sectionSwitcher')">
                     <button
@@ -465,7 +466,7 @@ const searchKeys = isMac ? 'Meta+K' : 'Control+K';
 
             <div v-show="panelVisible" id="workspace-panel" ref="panelRef" class="workspace-panel">
                 <div class="workspace-brand flex shrink-0 items-center gap-1 ps-5 pe-2">
-                    <Link :href="route('dashboard')" class="flex-1 min-w-0 truncate text-lg font-semibold tracking-tight rounded-md ds-focus-ring">Inventoros</Link>
+                    <Link :href="route('dashboard')" class="flex-1 min-w-0 truncate text-lg font-semibold tracking-tight rounded-md ds-focus-ring">{{ workspaceName }}</Link>
                     <button
                         v-if="!isMobile && isWide"
                         type="button"

@@ -46,6 +46,10 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// License notice and the source code of this deployment (GNU AGPL v3,
+// sections 5(d) and 13). Public, linked from the footer.
+Route::view('/legal', 'legal')->name('legal');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');

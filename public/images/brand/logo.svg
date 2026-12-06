@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Abdul Manan">
+  <rect width="512" height="512" rx="112" fill="#16306b"/>
+  <g fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="butt" stroke-linejoin="round">
+    <polyline points="88,356 162,124 236,356"/>
+    <line x1="120" y1="276" x2="204" y2="276"/>
+    <polyline points="282,356 282,124 353,240 424,124 424,356"/>
+  </g>
+  <rect x="88" y="392" width="336" height="18" rx="9" fill="#f5a524"/>
+</svg>

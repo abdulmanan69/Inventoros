@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://inventoros.com"><img src="public/images/brand/inventoros_icon_transparent_512.png" alt="Inventoros" width="88" height="88"></a>
+  <img src="public/images/brand/logo-512.png" alt="Abdul Manan" width="88" height="88">
 </p>
 
 <h1 align="center">Inventoros</h1>

@@ -20,6 +20,7 @@ return [
         'JPY' => ['symbol' => '¥', 'name' => 'Japanese Yen', 'decimals' => 0],
         'CNY' => ['symbol' => '¥', 'name' => 'Chinese Yuan'],
         'INR' => ['symbol' => '₹', 'name' => 'Indian Rupee'],
+        'PKR' => ['symbol' => 'Rs', 'name' => 'Pakistani Rupee'],
         'MXN' => ['symbol' => '$', 'name' => 'Mexican Peso'],
         'BRL' => ['symbol' => 'R$', 'name' => 'Brazilian Real'],
         'CHF' => ['symbol' => 'Fr', 'name' => 'Swiss Franc'],

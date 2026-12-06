@@ -91,7 +91,7 @@ test.describe('Products', () => {
         await page.locator('#min_stock').fill('0');
         await page.locator('#category').selectOption({ index: 1 });
         await page.locator('#location').selectOption({ index: 1 });
-        await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../public/images/brand/inventoros_icon_transparent_512.png', import.meta.url)));
+        await page.locator('input[type="file"]').setInputFiles(fileURLToPath(new URL('../../public/images/brand/logo-512.png', import.meta.url)));
         await expect(page.locator('img[src^="data:image"]')).toHaveCount(1);
         await page.locator('button[type="submit"]').click();
         await expect(page).not.toHaveURL(/products\/create/);

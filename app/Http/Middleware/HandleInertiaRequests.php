@@ -93,6 +93,9 @@ class HandleInertiaRequests extends Middleware
             // each entry so ZIP-installed plugins get UI without an npm build.
             'pluginAssets' => fn () => $user ? app(PluginService::class)->runtimeAssets() : [],
             'locale' => app()->getLocale(),
+            // Name shown where no organization is known (sign-in pages, footer
+            // fallback). Set with APP_NAME.
+            'brand' => ['name' => config('app.name')],
             // The organization's regional settings, so the frontend formats
             // money in its currency and date-only values in its date format.
             'regional' => fn () => self::regional($user?->organization),

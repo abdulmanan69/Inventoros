@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Source Code URL
+    |--------------------------------------------------------------------------
+    |
+    | Where users of this deployment can get the source code of the exact
+    | version it runs (GNU AGPL v3, section 13). Shown on the /legal page.
+    |
+    */
+
+    'source_url' => env('APP_SOURCE_URL', 'https://github.com/abdulmanan69/Inventoros'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

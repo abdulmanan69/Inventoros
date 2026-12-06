@@ -2,9 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 
 async function expectBottomLegalFooter(page: Page, footer: Locator, height: number) {
     await expect(footer).toBeVisible();
-    await expect(footer.locator('a[href="https://inventoros.com"]')).toHaveCount(1);
-    await expect(footer.locator('a[href="https://www.gnu.org/licenses/agpl-3.0.html"]')).toHaveCount(1);
-    await expect(footer.locator('a[href="https://github.com/Inventoros/Inventoros"]')).toHaveCount(1);
+    await expect(footer.locator('a[href="/legal"]')).toHaveCount(1);
     const layout = await footer.evaluate(element => {
         const bounds = element.getBoundingClientRect();
         const content = element.querySelector('p')!;
