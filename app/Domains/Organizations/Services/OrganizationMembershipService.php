@@ -13,6 +13,7 @@ use App\Domains\Organizations\Models\Role;
 use App\Domains\Organizations\Models\User;
 use App\Domains\Organizations\Services\SecurityEventLogger;
 use App\Domains\Organizations\Services\UserActivityAlertService;
+use App\Domains\Organizations\Support\DefaultJobRoles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

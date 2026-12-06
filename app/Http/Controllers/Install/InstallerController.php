@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Install;
 
 use App\Domains\Organizations\Models\Organization;
 use App\Domains\Organizations\Models\User;
+use App\Domains\Organizations\Support\DefaultJobRoles;
 use App\Domains\Platform\Models\SystemSetting;
 use App\Http\Controllers\Controller;
 use App\Support\AppVersion;
