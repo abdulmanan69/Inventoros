@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 
 // html5-qrcode is ~200 KB minified. It only runs when the user
 // actually opens the scanner modal, so the import is deferred to
@@ -31,50 +31,146 @@ const isScanning = ref(false);
 const lastScanTime = ref(0);
 const debounceMs = 1500; // Prevent duplicate scans
 
-const startScanner = async () => {
-    if (isScanning.value || !props.enabled) return;
+// Native path (BarcodeDetector, e.g. Chrome on Android): we own the stream.
+const videoEl = ref(null);
+const useNative = ref(false);
+let stream = null;
+let detectTimer = null;
+let starting = false;
 
-    try {
-        // Lazy-load html5-qrcode on first scanner start. Vite emits a
-        // separate chunk that only downloads when the user opens the
-        // camera, not when any page that mounts this component renders.
-        const { Html5Qrcode } = await import('html5-qrcode');
-        html5QrCode.value = new Html5Qrcode(scannerElementId);
+// The fallback decoder reads a canvas the size of its element, so a
+// 300px box leaves too few pixels per bar for dense 1D codes. It is
+// rendered this many times larger and scaled back down with CSS.
+const FALLBACK_SCALE = 3;
 
-        const config = {
-            fps: 10,
-            qrbox: { width: Math.min(250, props.width - 50), height: Math.min(150, props.height - 50) },
-            aspectRatio: props.width / props.height,
-        };
+// A sharp, high resolution frame matters more than frame rate for 1D codes.
+const videoConstraints = {
+    facingMode: { ideal: 'environment' },
+    width: { ideal: 1920 },
+    height: { ideal: 1080 },
+};
 
-        await html5QrCode.value.start(
-            { facingMode: 'environment' },
-            config,
-            (decodedText) => {
-                const now = Date.now();
-                if (now - lastScanTime.value > debounceMs) {
-                    lastScanTime.value = now;
-                    emit('scan', decodedText);
-                }
-            },
-            () => {
-                // QR code scanning in progress - ignore errors
-            }
-        );
+const NATIVE_FORMATS = [
+    'code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'ean_8',
+    'itf', 'upc_a', 'upc_e', 'qr_code', 'data_matrix', 'pdf417',
+];
 
-        isScanning.value = true;
-        emit('started');
-    } catch (err) {
-        emit('error', err.message || 'Failed to start scanner');
+const handleDecoded = (text) => {
+    const now = Date.now();
+    if (text && now - lastScanTime.value > debounceMs) {
+        lastScanTime.value = now;
+        emit('scan', text);
     }
 };
 
-const stopScanner = async () => {
-    if (!isScanning.value || !html5QrCode.value) return;
+const nativeFormats = async () => {
+    if (typeof window === 'undefined' || !('BarcodeDetector' in window)) return [];
+    try {
+        const supported = await window.BarcodeDetector.getSupportedFormats();
+        return NATIVE_FORMATS.filter((format) => supported.includes(format));
+    } catch {
+        return [];
+    }
+};
+
+const startNative = async (formats) => {
+    stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+    const [track] = stream.getVideoTracks();
+    // Best effort: keep refocusing as the label moves closer.
+    track?.applyConstraints?.({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+
+    useNative.value = true;
+    await nextTick();
+    const video = videoEl.value;
+    video.srcObject = stream;
+    await video.play();
+
+    const detector = new window.BarcodeDetector({ formats });
+    let busy = false;
+    detectTimer = setInterval(async () => {
+        if (busy || video.readyState < 2) return;
+        busy = true;
+        try {
+            const codes = await detector.detect(video);
+            if (codes.length) handleDecoded(codes[0].rawValue);
+        } catch {
+            // A frame that cannot be read is not an error.
+        } finally {
+            busy = false;
+        }
+    }, 120);
+};
+
+const startFallback = async () => {
+    // Lazy-load html5-qrcode on first scanner start. Vite emits a
+    // separate chunk that only downloads when the user opens the
+    // camera, not when any page that mounts this component renders.
+    const { Html5Qrcode, Html5QrcodeSupportedFormats: F } = await import('html5-qrcode');
+    html5QrCode.value = new Html5Qrcode(scannerElementId, {
+        formatsToSupport: [
+            F.CODE_128, F.CODE_39, F.CODE_93, F.CODABAR, F.EAN_13, F.EAN_8,
+            F.ITF, F.UPC_A, F.UPC_E, F.QR_CODE, F.DATA_MATRIX, F.PDF_417,
+        ],
+        verbose: false,
+    });
+
+    // No qrbox: the whole frame is decoded, at the enlarged element size.
+    await html5QrCode.value.start(
+        { facingMode: 'environment' },
+        { fps: 10, videoConstraints },
+        handleDecoded,
+        () => {
+            // Scanning in progress - ignore per-frame misses
+        }
+    );
+};
+
+const startScanner = async () => {
+    if (isScanning.value || starting || !props.enabled) return;
+    starting = true;
 
     try {
-        await html5QrCode.value.stop();
-        html5QrCode.value.clear();
+        const formats = await nativeFormats();
+        if (formats.length) {
+            await startNative(formats);
+        } else {
+            await startFallback();
+        }
+
+        isScanning.value = true;
+        emit('started');
+        // Closed while the camera was still starting.
+        if (!props.enabled) {
+            starting = false;
+            await stopScanner();
+        }
+    } catch (err) {
+        releaseNative();
+        emit('error', err.message || 'Failed to start scanner');
+    } finally {
+        starting = false;
+    }
+};
+
+const releaseNative = () => {
+    clearInterval(detectTimer);
+    detectTimer = null;
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    if (videoEl.value) videoEl.value.srcObject = null;
+    useNative.value = false;
+};
+
+const stopScanner = async () => {
+    if (!isScanning.value) return;
+
+    try {
+        if (useNative.value) {
+            releaseNative();
+        } else if (html5QrCode.value) {
+            await html5QrCode.value.stop();
+            html5QrCode.value.clear();
+        }
         isScanning.value = false;
         emit('stopped');
     } catch (err) {
@@ -109,11 +205,16 @@ defineExpose({
 
 <template>
     <div class="barcode-scanner">
-        <div
-            :id="scannerElementId"
-            :style="{ width: width + 'px', height: height + 'px' }"
-            class="scanner-container"
-        ></div>
+        <div :style="{ width: width + 'px', height: height + 'px' }" class="scanner-container">
+            <video v-show="useNative" ref="videoEl" class="scanner-video" playsinline muted></video>
+            <div
+                v-show="!useNative"
+                :id="scannerElementId"
+                class="scanner-fallback"
+                :style="{ width: width * FALLBACK_SCALE + 'px', transform: `scale(${1 / FALLBACK_SCALE})` }"
+            ></div>
+            <div class="scanner-guide" aria-hidden="true"></div>
+        </div>
     </div>
 </template>
 
@@ -125,9 +226,31 @@ defineExpose({
 }
 
 .scanner-container {
+    position: relative;
     border-radius: 8px;
     overflow: hidden;
     background-color: #000;
+}
+
+.scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.scanner-fallback {
+    transform-origin: top left;
+}
+
+/* Aim line: hold the barcode along it */
+.scanner-guide {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 50%;
+    height: 2px;
+    background: rgba(239, 68, 68, 0.85);
+    pointer-events: none;
 }
 
 :deep(#qr-shaded-region) {
