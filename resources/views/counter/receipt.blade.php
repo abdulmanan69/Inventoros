@@ -6,6 +6,8 @@
     <title>Receipt {{ $order->order_number }}</title>
     @php
         $cur = $order->currency ?? '';
+        // The shop's own time zone (Settings > Organization), not the server's.
+        $timezone = in_array($organization->timezone, timezone_identifiers_list(), true) ? $organization->timezone : config('app.timezone');
         $money = fn ($value) => number_format((float) $value, 2);
         $lineDiscounts = $order->items->sum(fn ($item) => (float) $item->discount_amount);
         $orderDiscount = max(0, (float) $order->discount_amount - $lineDiscounts);
@@ -149,7 +151,7 @@
 
         <table>
             <tr><td>Receipt</td><td class="num">{{ $order->order_number }}</td></tr>
-            <tr><td>Date</td><td class="num">{{ $order->created_at->timezone(config('app.timezone'))->format('d M Y H:i') }}</td></tr>
+            <tr><td>Date</td><td class="num">{{ $order->created_at->timezone($timezone)->format('d M Y H:i') }}</td></tr>
             <tr><td>Cashier</td><td class="num">{{ $cashier }}</td></tr>
             @if($order->customer_id)
                 <tr><td>Customer</td><td class="num">{{ $order->customer_name }}</td></tr>
