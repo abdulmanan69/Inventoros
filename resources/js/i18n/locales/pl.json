@@ -4082,6 +4082,11 @@
       "cancel": "Anuluj",
       "resend": "Wyślij zaproszenie ponownie",
       "revoke": "Odbierz dostęp",
+      "setPassword": "Ustaw hasło",
+      "newPassword": "Nowe hasło",
+      "confirmPassword": "Potwierdź hasło",
+      "savePassword": "Zapisz hasło",
+      "setPasswordHint": "Kontakt może od razu zalogować się tym hasłem. Przekaż je bezpiecznie i poproś o późniejszą zmianę.",
       "confirmRevoke": "Odebrać dostęp do portalu dla {email}? Ta osoba zostanie wylogowana i nie będzie mogła zalogować się ponownie bez nowego zaproszenia.",
       "empty": "Brak kontaktów w portalu.",
       "lastLogin": "Ostatnie logowanie {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "Na licencji {license}",
-    "sourceCode": "Kod źródłowy"
+    "sourceCode": "Kod źródłowy",
+    "legal": "Informacje prawne"
   },
   "reservations": {
     "title": "Rezerwacje zapasów",

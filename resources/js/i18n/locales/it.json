@@ -4082,6 +4082,11 @@
       "cancel": "Annulla",
       "resend": "Invia di nuovo l'invito",
       "revoke": "Revoca accesso",
+      "setPassword": "Imposta password",
+      "newPassword": "Nuova password",
+      "confirmPassword": "Conferma password",
+      "savePassword": "Salva password",
+      "setPasswordHint": "Il contatto può accedere subito con questa password. Condividila in modo sicuro e chiedi di cambiarla in seguito.",
       "confirmRevoke": "Revocare l'accesso al portale per {email}? Verrà disconnesso e non potrà accedere di nuovo se non invitato.",
       "empty": "Nessun contatto del portale al momento.",
       "lastLogin": "Ultimo accesso {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "Distribuito con licenza {license}",
-    "sourceCode": "Codice sorgente"
+    "sourceCode": "Codice sorgente",
+    "legal": "Note legali"
   },
   "reservations": {
     "title": "Prenotazioni di magazzino",

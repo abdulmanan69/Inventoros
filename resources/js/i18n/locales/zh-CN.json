@@ -4082,6 +4082,11 @@
       "cancel": "取消",
       "resend": "重新发送邀请",
       "revoke": "撤销访问权限",
+      "setPassword": "设置密码",
+      "newPassword": "新密码",
+      "confirmPassword": "确认密码",
+      "savePassword": "保存密码",
+      "setPasswordHint": "该联系人可立即使用此密码登录。请安全地分享密码，并请对方稍后修改。",
       "confirmRevoke": "要撤销 {email} 的门户访问权限吗？对方将被退出登录，除非再次受邀，否则无法重新登录。",
       "empty": "暂无门户联系人。",
       "lastLogin": "最近登录 {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "基于 {license} 许可",
-    "sourceCode": "源代码"
+    "sourceCode": "源代码",
+    "legal": "法律信息"
   },
   "reservations": {
     "title": "库存预留",

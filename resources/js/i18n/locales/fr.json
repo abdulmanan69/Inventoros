@@ -4082,6 +4082,11 @@
       "cancel": "Annuler",
       "resend": "Renvoyer l'invitation",
       "revoke": "Révoquer l'accès",
+      "setPassword": "Définir le mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "savePassword": "Enregistrer le mot de passe",
+      "setPasswordHint": "Le contact peut se connecter immédiatement avec ce mot de passe. Communiquez-le de façon sécurisée et demandez-lui de le changer plus tard.",
       "confirmRevoke": "Révoquer l'accès au portail pour {email} ? Cette personne sera déconnectée et ne pourra plus se connecter sans nouvelle invitation.",
       "empty": "Aucun contact sur le portail pour le moment.",
       "lastLogin": "Dernière connexion le {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "Sous licence {license}",
-    "sourceCode": "Code source"
+    "sourceCode": "Code source",
+    "legal": "Mentions légales"
   },
   "reservations": {
     "title": "Réservations de stock",

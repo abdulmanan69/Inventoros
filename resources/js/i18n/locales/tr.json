@@ -4082,6 +4082,11 @@
       "cancel": "İptal",
       "resend": "Daveti tekrar gönder",
       "revoke": "Erişimi iptal et",
+      "setPassword": "Şifre belirle",
+      "newPassword": "Yeni şifre",
+      "confirmPassword": "Şifreyi onayla",
+      "savePassword": "Şifreyi kaydet",
+      "setPasswordHint": "Kişi bu şifreyle hemen giriş yapabilir. Şifreyi güvenli şekilde paylaşın ve daha sonra değiştirilmesini isteyin.",
       "confirmRevoke": "{email} için portal erişimi iptal edilsin mi? Oturumu kapatılacak ve yeniden davet edilmedikçe tekrar giriş yapamayacak.",
       "empty": "Henüz portal kişisi yok.",
       "lastLogin": "Son giriş {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "{license} ile lisanslanmıştır",
-    "sourceCode": "Kaynak kodu"
+    "sourceCode": "Kaynak kodu",
+    "legal": "Yasal bilgiler"
   },
   "reservations": {
     "title": "Stok rezervasyonları",

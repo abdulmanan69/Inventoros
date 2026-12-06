@@ -4082,6 +4082,11 @@
       "cancel": "취소",
       "resend": "초대 다시 보내기",
       "revoke": "접근 권한 취소",
+      "setPassword": "비밀번호 설정",
+      "newPassword": "새 비밀번호",
+      "confirmPassword": "비밀번호 확인",
+      "savePassword": "비밀번호 저장",
+      "setPasswordHint": "연락처는 이 비밀번호로 바로 로그인할 수 있습니다. 안전하게 공유하고 나중에 변경하도록 요청하세요.",
       "confirmRevoke": "{email}의 포털 접근 권한을 취소하시겠습니까? 로그아웃되며 다시 초대받기 전까지 로그인할 수 없습니다.",
       "empty": "아직 포털 담당자가 없습니다.",
       "lastLogin": "마지막 로그인 {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "{license}에 따라 라이선스 부여",
-    "sourceCode": "소스 코드"
+    "sourceCode": "소스 코드",
+    "legal": "법적 고지"
   },
   "reservations": {
     "title": "재고 예약",

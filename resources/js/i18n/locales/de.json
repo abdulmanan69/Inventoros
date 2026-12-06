@@ -4082,6 +4082,11 @@
       "cancel": "Abbrechen",
       "resend": "Einladung erneut senden",
       "revoke": "Zugang widerrufen",
+      "setPassword": "Passwort festlegen",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Passwort bestätigen",
+      "savePassword": "Passwort speichern",
+      "setPasswordHint": "Der Kontakt kann sich sofort mit diesem Passwort anmelden. Teilen Sie es sicher und bitten Sie darum, es später zu ändern.",
       "confirmRevoke": "Portalzugang für {email} widerrufen? Die Person wird abgemeldet und kann sich ohne neue Einladung nicht mehr anmelden.",
       "empty": "Noch keine Portalkontakte.",
       "lastLogin": "Letzte Anmeldung {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "Lizenziert unter der {license}",
-    "sourceCode": "Quellcode"
+    "sourceCode": "Quellcode",
+    "legal": "Rechtliches"
   },
   "reservations": {
     "title": "Bestandsreservierungen",

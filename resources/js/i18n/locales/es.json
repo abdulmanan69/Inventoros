@@ -4082,6 +4082,11 @@
       "cancel": "Cancelar",
       "resend": "Reenviar invitación",
       "revoke": "Revocar acceso",
+      "setPassword": "Establecer contraseña",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "savePassword": "Guardar contraseña",
+      "setPasswordHint": "El contacto puede iniciar sesión con esta contraseña de inmediato. Compártela de forma segura y pide que la cambie más adelante.",
       "confirmRevoke": "¿Revocar el acceso al portal de {email}? Se cerrará su sesión y no podrá volver a iniciarla a menos que se le invite.",
       "empty": "Aún no hay contactos del portal.",
       "lastLogin": "Último inicio de sesión: {date}",
@@ -4108,7 +4113,8 @@
   },
   "legal": {
     "licensedUnder": "Distribuido bajo la licencia {license}",
-    "sourceCode": "Código fuente"
+    "sourceCode": "Código fuente",
+    "legal": "Aviso legal"
   },
   "reservations": {
     "title": "Reservas de stock",
