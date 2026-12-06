@@ -258,7 +258,7 @@ final class Controller
         $units = array_sum(array_column($data['items'], 'quantity'));
         $this->record($user, 'receive', $po, "Received {$units} units on {$po->po_number}");
 
-        return response()->json(['ok' => true, 'lines' => $lines] + $this->purchaseOrderPayload($po->fresh()));
+        return response()->json(['ok' => true, 'received_lines' => $lines] + $this->purchaseOrderPayload($po->fresh()));
     }
 
     /**
