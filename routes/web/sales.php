@@ -70,6 +70,11 @@ Route::post('/purchase-orders/{purchaseOrder}/exchange-rate', [PurchaseOrderCont
 Route::get('/purchase-orders/{purchaseOrder}/invoice/download', [PurchaseOrderInvoiceController::class, 'download'])->name('purchase-orders.invoice.download')->middleware('permission:view_purchase_orders');
 Route::get('/purchase-orders/{purchaseOrder}/invoice/preview', [PurchaseOrderInvoiceController::class, 'preview'])->name('purchase-orders.invoice.preview')->middleware('permission:view_purchase_orders');
 
+// Sales counter: scan, take payment, print a receipt. A sale is an order plus its payment.
+Route::get('/counter', [CounterController::class, 'index'])->name('counter.index')->middleware(['permission:create_orders', 'permission:record_payments']);
+Route::post('/counter', [CounterController::class, 'store'])->name('counter.store')->middleware(['permission:create_orders', 'permission:record_payments', 'throttle:120,1']);
+Route::get('/counter/{order}/receipt', [CounterController::class, 'receipt'])->name('counter.receipt')->middleware('permission:view_orders');
+
 // Order Management - Permission based
 Route::get('/orders', [OrderController::class, 'index'])->name('orders.index')->middleware('permission:view_orders');
 Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create')->middleware('permission:create_orders');

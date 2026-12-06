@@ -399,7 +399,8 @@
     "sectionSwitcher": "Bölümler",
     "accountMenu": "Hesap menüsü",
     "collapseSidebar": "Kenar çubuğunu daralt",
-    "expandSidebar": "Kenar çubuğunu genişlet"
+    "expandSidebar": "Kenar çubuğunu genişlet",
+    "counter": "Kasa"
   },
   "dashboard": {
     "atSellingPrice": "satış fiyatıyla",
@@ -4447,5 +4448,50 @@
       "noManualRates": "Elle girilmiş kur yok.",
       "confirmDeleteRate": "{date} tarihli {currency} kuru silinsin mi? Onu kullanan satın alma siparişleri kurlarını korur."
     }
+  },
+  "counter": {
+    "title": "Kasa",
+    "description": "Scan items, take payment and print a receipt.",
+    "needsApproval": "Order approval is turned on for this organization, so sales cannot be completed at the counter. Turn it off in Settings to use the counter.",
+    "scanLabel": "Scan a barcode or type a product name",
+    "scanPlaceholder": "Scan or search...",
+    "camera": "Scan with camera",
+    "notFound": "No product found for \"{code}\".",
+    "inStock": "{count} in stock",
+    "onlyInStock": "Only {count} in stock",
+    "bill": "Bill",
+    "items": "{count} items",
+    "clear": "Clear bill",
+    "empty": "Scan the first item to start a bill.",
+    "price": "Price",
+    "quantity": "Qty",
+    "less": "One less",
+    "more": "One more",
+    "remove": "Remove item",
+    "customer": "Customer",
+    "walkIn": "Walk-in customer",
+    "discount": "Discount",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "payment": "Payment",
+    "methods": {
+      "cash": "Cash",
+      "card": "Card",
+      "bank_transfer": "Bank transfer"
+    },
+    "cashReceived": "Cash received",
+    "exact": "Exact",
+    "changeDue": "Change due",
+    "shortBy": "{amount} short. The rest stays due on the order.",
+    "printReceipt": "Print receipt after each sale",
+    "complete": "Complete sale (F9)",
+    "saving": "Saving...",
+    "saveFailed": "The sale could not be saved. Please try again.",
+    "saved": "Sale {number} saved",
+    "savedTotal": "Total {total}",
+    "printAgain": "Print receipt again",
+    "viewOrder": "View order",
+    "receipt": "Receipt"
   }
 }

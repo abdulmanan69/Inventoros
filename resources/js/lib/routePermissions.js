@@ -8,6 +8,8 @@
 
 export const ROUTE_PERMISSIONS = {
     "orders.pick-list": ["view_orders"],
+    "counter.index": ["create_orders", "record_payments"],
+    "counter.receipt": ["view_orders"],
     "shipments.packing-slip": ["view_orders", "view_shipments"],
     "variant-replenishment.index": ["view_products"],
     "variant-replenishment.options": ["view_products", "edit_products"],

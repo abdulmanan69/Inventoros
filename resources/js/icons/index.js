@@ -71,6 +71,8 @@ export const IconOrders = icon('IconOrders', [
     path('M9 8V6.5a3 3 0 0 1 6 0V8'),
     dot(12, 14.25),
 ]);
+// A till: a display over a cash drawer.
+export const IconCounter = icon('IconCounter', [rect(3, 11, 18, 9, 2), path('M7 11V5h10v6'), path('M8 15.5h2M14 15.5h2')]);
 export const IconCustomers = icon('IconCustomers', [rect(3, 3, 18, 18, 4), circle(12, 10, 3), path('M7 18a5 5 0 0 1 10 0')]);
 // A parcel with an arrow bringing it back.
 export const IconReturns = icon('IconReturns', [rect(3, 11, 12, 10), path('M3 15h12'), path('M20 15V9a4 4 0 0 0-4-4H9'), path('M12 2 9 5l3 3')]);
@@ -134,6 +136,7 @@ export const appIcons = {
     IconDashboard,
     IconInventory,
     IconOrders,
+    IconCounter,
     IconCustomers,
     IconReturns,
     IconPurchaseOrders,
