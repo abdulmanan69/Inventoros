@@ -86,19 +86,24 @@ const startNative = async (formats) => {
     await video.play();
 
     const detector = new window.BarcodeDetector({ formats });
-    let busy = false;
-    detectTimer = setInterval(async () => {
-        if (busy || video.readyState < 2) return;
-        busy = true;
-        try {
-            const codes = await detector.detect(video);
-            if (codes.length) handleDecoded(codes[0].rawValue);
-        } catch {
-            // A frame that cannot be read is not an error.
-        } finally {
-            busy = false;
+    // Read every camera frame as it arrives, never two at once.
+    const activeStream = stream;
+    const nextFrame = (callback) => (video.requestVideoFrameCallback
+        ? video.requestVideoFrameCallback(callback)
+        : (detectTimer = setTimeout(callback, 30)));
+    const readFrame = async () => {
+        if (stream !== activeStream) return;
+        if (video.readyState >= 2) {
+            try {
+                const codes = await detector.detect(video);
+                if (codes.length) handleDecoded(codes[0].rawValue);
+            } catch {
+                // A frame that cannot be read is not an error.
+            }
         }
-    }, 120);
+        if (stream === activeStream) nextFrame(readFrame);
+    };
+    nextFrame(readFrame);
 };
 
 const startFallback = async () => {
@@ -117,7 +122,7 @@ const startFallback = async () => {
     // No qrbox: the whole frame is decoded, at the enlarged element size.
     await html5QrCode.value.start(
         { facingMode: 'environment' },
-        { fps: 10, videoConstraints },
+        { fps: 30, videoConstraints },
         handleDecoded,
         () => {
             // Scanning in progress - ignore per-frame misses
@@ -153,7 +158,7 @@ const startScanner = async () => {
 };
 
 const releaseNative = () => {
-    clearInterval(detectTimer);
+    clearTimeout(detectTimer);
     detectTimer = null;
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
