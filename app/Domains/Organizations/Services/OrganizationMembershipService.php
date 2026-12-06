@@ -395,6 +395,8 @@ final class OrganizationMembershipService
             $organization = Organization::query()->create(['is_active' => true] + $attributes);
 
             $this->add($organization, $admin, 'admin', $actor);
+            // Ready-made job roles (Cashier, Sales, ...) for the new organization.
+            DefaultJobRoles::ensureFor((int) $organization->id);
             $this->security->record(SecurityEvent::ORGANIZATION_CREATED, $organization, $actor,
                 Arr::only($context, ['source', 'created_from_organization_id']), organizationId: $organization->id);
 

@@ -505,6 +505,7 @@ class InstallerController extends Controller
                 'name' => $validated['organization_name'],
                 'is_active' => true,
             ]);
+            DefaultJobRoles::ensureFor((int) $organization->id);
 
             // Create admin user
             User::create([
