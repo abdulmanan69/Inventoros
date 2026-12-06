@@ -260,6 +260,8 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
 
 const fieldInput = 'h-9 w-full rounded-md border border-border-subtle bg-surface-canvas px-3 text-sm text-text-primary placeholder:text-text-tertiary ds-focus-ring';
+// Bill row inputs set their own width.
+const lineInput = 'h-9 shrink-0 rounded-md border border-border-subtle bg-surface-canvas text-sm text-text-primary ds-focus-ring';
 const fieldLabel = 'mb-1 block text-xs font-medium text-text-secondary';
 </script>
 
@@ -352,13 +354,13 @@ const fieldLabel = 'mb-1 block text-xs font-medium text-text-secondary';
                                 <span class="block text-xs text-text-tertiary">{{ line.sku }}</span>
                                 <span v-if="line.quantity > stockOf(line)" class="block text-xs text-status-danger">{{ t('counter.onlyInStock', { count: stockOf(line) }) }}</span>
                             </div>
-                            <input v-model="line.unit_price" type="number" min="0" step="0.01" inputmode="decimal" :class="[fieldInput, 'w-24 text-end']" :aria-label="t('counter.price')" />
+                            <input v-model="line.unit_price" type="number" min="0" step="0.01" inputmode="decimal" :class="[lineInput, 'w-24 px-2 text-end']" :aria-label="t('counter.price')" />
                             <div class="flex items-center gap-1">
                                 <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle text-text-secondary hover:bg-surface-overlay ds-focus-ring" :aria-label="t('counter.less')" @click="changeQuantity(line, -1)"><Minus :size="14" /></button>
-                                <input v-model="line.quantity" type="number" min="1" step="1" inputmode="numeric" :class="[fieldInput, 'w-14 px-1 text-center']" :aria-label="t('counter.quantity')" @blur="cleanQuantity(line)" />
+                                <input v-model="line.quantity" type="number" min="1" step="1" inputmode="numeric" :class="[lineInput, 'w-14 px-1 text-center']" :aria-label="t('counter.quantity')" @blur="cleanQuantity(line)" />
                                 <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle text-text-secondary hover:bg-surface-overlay ds-focus-ring" :aria-label="t('counter.more')" @click="changeQuantity(line, 1)"><Plus :size="14" /></button>
                             </div>
-                            <span class="w-28 text-end text-sm font-semibold tabular-nums text-text-primary">{{ money(lineNet(line)) }}</span>
+                            <span class="w-28 shrink-0 text-end text-sm font-semibold tabular-nums text-text-primary">{{ money(lineNet(line)) }}</span>
                             <button type="button" class="rounded-md p-1.5 text-text-tertiary hover:bg-surface-overlay hover:text-status-danger ds-focus-ring" :aria-label="t('counter.remove')" @click="removeLine(line)"><Trash2 :size="15" /></button>
                         </li>
                     </ul>
