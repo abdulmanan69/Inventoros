@@ -10,7 +10,7 @@ import LanguageSwitcher from '@/Components/LanguageSwitcher.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { LayoutDashboard, LogOut, Menu, Package, RotateCcw, X } from '@lucide/vue';
+import { Info, LayoutDashboard, LogOut, Menu, Package, RotateCcw, X } from '@lucide/vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -77,6 +77,15 @@ const initials = computed(() =>
 
                 <div class="ms-auto flex items-center gap-1">
                     <LanguageSwitcher />
+                    <!-- License notice and source (GNU AGPL v3, sections 5(d) and 13). -->
+                    <a
+                        href="/legal"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-overlay hover:text-text-primary ds-focus-ring"
+                        :aria-label="t('legal.about')"
+                        :title="t('legal.about')"
+                    >
+                        <Info :size="15" />
+                    </a>
                     <ThemeToggle />
                     <template v-if="contact">
                         <div class="ms-2 hidden text-end lg:block">

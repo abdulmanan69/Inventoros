@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "{license}에 따라 라이선스 부여",
     "sourceCode": "소스 코드",
-    "legal": "법적 고지"
+    "legal": "법적 고지",
+    "about": "정보 및 법적 고지"
   },
   "reservations": {
     "title": "재고 예약",

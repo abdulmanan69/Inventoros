@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "{license}のもとでライセンスされています",
     "sourceCode": "ソースコード",
-    "legal": "法的情報"
+    "legal": "法的情報",
+    "about": "概要と法的情報"
   },
   "reservations": {
     "title": "在庫引当",

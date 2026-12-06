@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "Lizenziert unter der {license}",
     "sourceCode": "Quellcode",
-    "legal": "Rechtliches"
+    "legal": "Rechtliches",
+    "about": "Über & Rechtliches"
   },
   "reservations": {
     "title": "Bestandsreservierungen",

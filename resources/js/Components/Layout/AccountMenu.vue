@@ -9,7 +9,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { leavesPage } from '@/lib/navSection';
 import { useI18n } from 'vue-i18n';
-import { LogOut, UserRound } from '@lucide/vue';
+import { Info, LogOut, UserRound } from '@lucide/vue';
 
 const { t } = useI18n();
 const page = usePage();
@@ -101,6 +101,14 @@ onBeforeUnmount(() => {
                     <UserRound :size="16" :stroke-width="1.65" aria-hidden="true" />
                     {{ t('nav.account') }}
                 </Link>
+                <!-- License notice and source (GNU AGPL v3, sections 5(d) and 13). -->
+                <a
+                    href="/legal"
+                    class="flex items-center gap-2.5 w-full h-9 px-2.5 rounded-md text-[13px] text-text-secondary hover:bg-surface-overlay hover:text-text-primary ds-focus-ring"
+                >
+                    <Info :size="16" :stroke-width="1.65" aria-hidden="true" />
+                    {{ t('legal.about') }}
+                </a>
                 <Link
                     :href="route('logout')"
                     method="post"

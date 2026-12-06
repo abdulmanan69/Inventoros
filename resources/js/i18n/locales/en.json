@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "Licensed under the {license}",
     "sourceCode": "Source code",
-    "legal": "Legal"
+    "legal": "Legal",
+    "about": "About & legal"
   },
   "reservations": {
     "title": "Stock reservations",

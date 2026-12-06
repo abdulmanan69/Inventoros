@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "基于 {license} 许可",
     "sourceCode": "源代码",
-    "legal": "法律信息"
+    "legal": "法律信息",
+    "about": "关于与法律信息"
   },
   "reservations": {
     "title": "库存预留",

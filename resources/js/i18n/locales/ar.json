@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "مرخّص بموجب {license}",
     "sourceCode": "الشيفرة المصدرية",
-    "legal": "قانوني"
+    "legal": "قانوني",
+    "about": "حول والمعلومات القانونية"
   },
   "reservations": {
     "title": "حجوزات المخزون",

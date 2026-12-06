@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "Distribuito con licenza {license}",
     "sourceCode": "Codice sorgente",
-    "legal": "Note legali"
+    "legal": "Note legali",
+    "about": "Informazioni e note legali"
   },
   "reservations": {
     "title": "Prenotazioni di magazzino",

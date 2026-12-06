@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "Gelicentieerd onder de {license}",
     "sourceCode": "Broncode",
-    "legal": "Juridisch"
+    "legal": "Juridisch",
+    "about": "Over en juridisch"
   },
   "reservations": {
     "title": "Voorraadreserveringen",

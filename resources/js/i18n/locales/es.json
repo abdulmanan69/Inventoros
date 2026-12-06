@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "Distribuido bajo la licencia {license}",
     "sourceCode": "Código fuente",
-    "legal": "Aviso legal"
+    "legal": "Aviso legal",
+    "about": "Acerca de y aviso legal"
   },
   "reservations": {
     "title": "Reservas de stock",

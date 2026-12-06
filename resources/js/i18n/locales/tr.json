@@ -4114,7 +4114,8 @@
   "legal": {
     "licensedUnder": "{license} ile lisanslanmıştır",
     "sourceCode": "Kaynak kodu",
-    "legal": "Yasal bilgiler"
+    "legal": "Yasal bilgiler",
+    "about": "Hakkında ve yasal bilgiler"
   },
   "reservations": {
     "title": "Stok rezervasyonları",
