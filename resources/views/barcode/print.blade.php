@@ -253,7 +253,8 @@
             <select id="barcode-type" name="type">
                 <option value="auto" @selected($selectedType === 'auto')>Product default</option>
                 @foreach($types as $option)
-                    <option value="{{ $option->value }}" @selected($selectedType === $option->value)>{{ $option->label() }}</option>
+                    {{-- Types this code cannot be printed as are greyed out: picking one would be a 422. --}}
+                    <option value="{{ $option->value }}" @selected($selectedType === $option->value) @disabled(! $option->isValid($code))>{{ $option->label() }}@if(! $option->isValid($code)) (not valid for this code)@endif</option>
                 @endforeach
             </select>
             <button type="submit" class="btn">Apply</button>
