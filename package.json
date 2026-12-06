@@ -13,7 +13,8 @@
         "test:e2e:headed": "playwright test --headed",
         "test:e2e:debug": "playwright test --debug",
         "test:e2e:report": "playwright show-report",
-        "test:screenshots": "playwright test e2e/tests/screenshots.spec.ts --project=setup --project=chromium"
+        "test:screenshots": "playwright test e2e/tests/screenshots.spec.ts --project=setup --project=chromium",
+        "build:plugin:scan-station": "vite build --config plugins/scan-station/ui/vite.config.js"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",

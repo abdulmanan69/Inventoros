@@ -1,0 +1,10 @@
+{
+    "name": "Scan Station",
+    "description": "One screen for scanner work: identify a product or location and see its stock, from a handheld or keyboard-wedge scanner without a mouse.",
+    "version": "0.1.0",
+    "author": "Abdul Manan",
+    "requires": "2.0.0",
+    "requires_php": "8.2",
+    "main_file": "Plugin.php",
+    "ui": { "entry": "plugin.js", "styles": ["plugin.css"] }
+}
