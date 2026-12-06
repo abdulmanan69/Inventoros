@@ -44,6 +44,7 @@ Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->
 // Customer portal contacts (invite, resend invitation, revoke access)
 Route::post('/customers/{customer}/contacts', [CustomerContactController::class, 'store'])->name('customers.contacts.store')->middleware(['permission:edit_customers', 'throttle:30,1']);
 Route::post('/customers/{customer}/contacts/{contact}/resend', [CustomerContactController::class, 'resend'])->name('customers.contacts.resend')->middleware(['permission:edit_customers', 'throttle:30,1']);
+Route::put('/customers/{customer}/contacts/{contact}/password', [CustomerContactController::class, 'setPassword'])->name('customers.contacts.password')->middleware(['permission:edit_customers', 'throttle:30,1']);
 Route::delete('/customers/{customer}/contacts/{contact}', [CustomerContactController::class, 'destroy'])->name('customers.contacts.destroy')->middleware('permission:edit_customers');
 
 // Purchase Order Management - Permission based

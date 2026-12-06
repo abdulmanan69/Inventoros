@@ -10,10 +10,12 @@ use App\Domains\Sales\Services\PortalInvitationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Staff management of a customer's portal contacts: invite, resend the
- * invitation, and revoke access. Requires edit_customers (route middleware).
+ * invitation, set a password directly, and revoke access. Requires
+ * edit_customers (route middleware).
  */
 class CustomerContactController extends Controller
 {
@@ -62,6 +64,23 @@ class CustomerContactController extends Controller
         $this->invitations->send($contact, $request->user());
 
         return back()->with('success', "Invitation sent to {$contact->email}.");
+    }
+
+    public function setPassword(Request $request, Customer $customer, CustomerContact $contact): RedirectResponse
+    {
+        $this->authorizeContact($request, $customer, $contact);
+
+        if (! $customer->organization->portal_enabled) {
+            return back()->with('error', __('Turn on the customer portal in organization settings before giving contacts access.'));
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+        ]);
+
+        $this->invitations->setPassword($contact, $validated['password'], $request->user());
+
+        return back()->with('success', "Password set for {$contact->email}. They can sign in to the portal now.");
     }
 
     public function destroy(Request $request, Customer $customer, CustomerContact $contact): RedirectResponse

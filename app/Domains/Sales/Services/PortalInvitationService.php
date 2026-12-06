@@ -11,6 +11,7 @@ use App\Domains\Sales\Models\Customer;
 use App\Domains\Sales\Models\CustomerContact;
 use App\Mail\PortalInvitationEmail;
 use App\Support\ApplicationUrl;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -102,6 +103,28 @@ final class PortalInvitationService
 
         $this->security->record(
             SecurityEvent::PORTAL_ACCESS_REVOKED,
+            $contact,
+            $actor,
+            ['customer_id' => $contact->customer_id, 'email' => $contact->email],
+        );
+    }
+
+    /**
+     * Staff set the contact's password directly, so they can sign in without
+     * an emailed link. Restores a revoked contact, ends their other sessions
+     * and stops any outstanding invitation link (it needs a null password).
+     */
+    public function setPassword(CustomerContact $contact, string $password, User $actor): void
+    {
+        $contact->forceFill([
+            'password' => Hash::make($password),
+            'activated_at' => $contact->activated_at ?? now(),
+            'revoked_at' => null,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $this->security->record(
+            SecurityEvent::PORTAL_PASSWORD_SET,
             $contact,
             $actor,
             ['customer_id' => $contact->customer_id, 'email' => $contact->email],

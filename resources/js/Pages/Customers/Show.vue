@@ -15,7 +15,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatMoney } from '@/lib/money';
 import { displayDate } from '@/lib/dates';
-import { Pencil, ArrowLeft, Trash2, ShoppingCart, Wallet, PackageOpen, UserPlus, Send, Ban, ExternalLink } from '@lucide/vue';
+import { Pencil, ArrowLeft, Trash2, ShoppingCart, Wallet, PackageOpen, UserPlus, Send, Ban, ExternalLink, KeyRound } from '@lucide/vue';
 import { usePermissions } from '@/composables/usePermissions';
 
 const { canVisit } = usePermissions();
@@ -72,6 +72,30 @@ const cancelInvite = () => {
 
 const resendInvite = (contact) => {
     router.post(route('customers.contacts.resend', [props.customer.id, contact.id]), {}, { preserveScroll: true });
+};
+
+// Staff set a contact's password directly (no email needed).
+const passwordContactId = ref(null);
+const passwordForm = useForm({ password: '', password_confirmation: '' });
+
+const openSetPassword = (contact) => {
+    passwordForm.reset();
+    passwordForm.clearErrors();
+    passwordContactId.value = contact.id;
+};
+
+const cancelSetPassword = () => {
+    passwordContactId.value = null;
+    passwordForm.reset();
+    passwordForm.clearErrors();
+};
+
+const savePassword = (contact) => {
+    passwordForm.put(route('customers.contacts.password', [props.customer.id, contact.id]), {
+        preserveScroll: true,
+        onSuccess: () => cancelSetPassword(),
+        onFinish: () => passwordForm.reset('password', 'password_confirmation'),
+    });
 };
 
 const revokeContact = (contact) => {
@@ -401,6 +425,15 @@ const thClass = 'px-4 py-2.5 text-start text-xs font-medium tracking-tight text-
                                         {{ t('portal.staff.resend') }}
                                     </Button>
                                     <Button
+                                        v-if="portal.enabled && passwordContactId !== contact.id"
+                                        variant="ghost"
+                                        size="xs"
+                                        @click="openSetPassword(contact)"
+                                    >
+                                        <KeyRound :size="12" />
+                                        {{ t('portal.staff.setPassword') }}
+                                    </Button>
+                                    <Button
                                         v-if="contact.status !== 'revoked'"
                                         variant="ghost"
                                         size="xs"
@@ -410,6 +443,45 @@ const thClass = 'px-4 py-2.5 text-start text-xs font-medium tracking-tight text-
                                         {{ t('portal.staff.revoke') }}
                                     </Button>
                                 </div>
+                                <form
+                                    v-if="portal.canManageContacts && passwordContactId === contact.id"
+                                    class="mt-2 space-y-3 rounded-md border border-border-subtle p-3"
+                                    @submit.prevent="savePassword(contact)"
+                                >
+                                    <div>
+                                        <label :for="`contact-password-${contact.id}`" class="mb-1 block text-xs font-medium text-text-secondary">{{ t('portal.staff.newPassword') }}</label>
+                                        <input
+                                            :id="`contact-password-${contact.id}`"
+                                            v-model="passwordForm.password"
+                                            type="password"
+                                            required
+                                            autocomplete="new-password"
+                                            class="h-9 w-full rounded-md border border-border-subtle bg-surface-canvas px-3 text-sm text-text-primary ds-focus-ring"
+                                        />
+                                        <InputError class="mt-1" :message="passwordForm.errors.password" />
+                                    </div>
+                                    <div>
+                                        <label :for="`contact-password-confirm-${contact.id}`" class="mb-1 block text-xs font-medium text-text-secondary">{{ t('portal.staff.confirmPassword') }}</label>
+                                        <input
+                                            :id="`contact-password-confirm-${contact.id}`"
+                                            v-model="passwordForm.password_confirmation"
+                                            type="password"
+                                            required
+                                            autocomplete="new-password"
+                                            class="h-9 w-full rounded-md border border-border-subtle bg-surface-canvas px-3 text-sm text-text-primary ds-focus-ring"
+                                        />
+                                    </div>
+                                    <p class="text-xs text-text-tertiary">{{ t('portal.staff.setPasswordHint') }}</p>
+                                    <div class="flex justify-end gap-2">
+                                        <Button variant="ghost" size="sm" @click="cancelSetPassword">
+                                            {{ t('portal.staff.cancel') }}
+                                        </Button>
+                                        <Button type="submit" size="sm" :loading="passwordForm.processing" :disabled="passwordForm.processing">
+                                            <KeyRound :size="13" />
+                                            {{ t('portal.staff.savePassword') }}
+                                        </Button>
+                                    </div>
+                                </form>
                             </li>
                         </ul>
                         <p v-else-if="portal.enabled" class="text-sm text-text-tertiary">{{ t('portal.staff.empty') }}</p>

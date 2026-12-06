@@ -37,6 +37,7 @@ enum SecurityEvent: string
     case PORTAL_LOGIN_FAILED = 'portal.failed';
     case PORTAL_INVITE_SENT = 'portal.invite_sent';
     case PORTAL_ACCESS_REVOKED = 'portal.access_revoked';
+    case PORTAL_PASSWORD_SET = 'portal.password_set';
     case ORGANIZATION_SWITCHED = 'organization.switched';
     case ORGANIZATION_CREATED = 'organization.created';
     case ORGANIZATION_STATUS_CHANGED = 'organization.status_changed';
@@ -76,6 +77,7 @@ enum SecurityEvent: string
             self::PORTAL_LOGIN_FAILED => 'Failed customer portal sign-in',
             self::PORTAL_INVITE_SENT => 'Customer portal invitation sent',
             self::PORTAL_ACCESS_REVOKED => 'Customer portal access revoked',
+            self::PORTAL_PASSWORD_SET => 'Customer portal password set by staff',
             self::ORGANIZATION_SWITCHED => 'Switched organization',
             self::ORGANIZATION_CREATED => 'Organization created',
             self::ORGANIZATION_STATUS_CHANGED => 'Organization status changed',
