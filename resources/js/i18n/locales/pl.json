@@ -553,7 +553,8 @@
       "variantStockHint": "Gdy warianty są włączone, stan jest śledzony osobno dla każdego wariantu.",
       "notesPlaceholder": "Dodatkowe notatki o produkcie...",
       "createProduct": "Utwórz produkt",
-      "subtitle": "Utwórz produkt z cenami, stanem, wariantami i zdjęciami."
+      "subtitle": "Utwórz produkt z cenami, stanem, wariantami i zdjęciami.",
+      "scanBarcode": "Skanuj"
     },
     "edit": {
       "title": "Edytuj produkt",
@@ -2885,7 +2886,8 @@
       "stock": "Stan",
       "aisle": "Alejka {value}",
       "shelf": "Półka {value}",
-      "bin": "Pojemnik {value}"
+      "bin": "Pojemnik {value}",
+      "addAsNew": "Dodaj „{code}” jako nowy produkt"
     },
     "activityTimeline": {
       "noActivity": "Brak zarejestrowanej aktywności",

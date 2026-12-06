@@ -79,6 +79,12 @@ const closeScanner = () => {
     showScannerModal.value = false;
 };
 
+// Unknown barcode: open the new product form with it filled in.
+const createFromScan = (code) => {
+    showScannerModal.value = false;
+    router.visit(route('products.create', { barcode: code }));
+};
+
 const handleProductFound = (product) => {
     router.visit(route('products.show', product.id));
 };
@@ -473,6 +479,13 @@ const thClass =
         </DialogSurface>
 
         <!-- Barcode Scanner Modal -->
-        <BarcodeScannerModal :show="showScannerModal" @close="closeScanner" @product-found="handleProductFound" @location-found="handleLocationFound" />
+        <BarcodeScannerModal
+            :show="showScannerModal"
+            :allow-create="canVisit('products.create')"
+            @close="closeScanner"
+            @product-found="handleProductFound"
+            @location-found="handleLocationFound"
+            @create="createFromScan"
+        />
     </AppLayout>
 </template>

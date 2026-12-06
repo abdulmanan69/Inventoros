@@ -9,6 +9,8 @@ import axios from 'axios';
 import { useI18n } from 'vue-i18n';
 const props = defineProps({
     raw: { type: Boolean, default: false },
+    // Offer "Add as new product" when a scanned code matches nothing.
+    allowCreate: { type: Boolean, default: false },
     show: {
         type: Boolean,
         default: false,
@@ -17,7 +19,9 @@ const props = defineProps({
 
 
 const { t } = useI18n();
-const emit = defineEmits(['close', 'product-found', 'location-found', 'code-scanned', 'error']);
+const emit = defineEmits(['close', 'product-found', 'location-found', 'code-scanned', 'error', 'create']);
+// The last scanned code that matched no product or location.
+const notFoundCode = ref('');
 
 const manualCode = ref('');
 const isLoading = ref(false);
@@ -34,6 +38,7 @@ watch(() => props.show, (newVal) => {
     if (newVal) {
         scannerEnabled.value = scannerMode.value === 'camera';
         errorMessage.value = '';
+        notFoundCode.value = '';
         foundProduct.value = null;
         foundVariant.value = null;
         foundLocation.value = null;
@@ -52,6 +57,7 @@ const lookupBarcode = async (code) => {
 
     isLoading.value = true;
     errorMessage.value = '';
+    notFoundCode.value = '';
     foundProduct.value = null;
     foundVariant.value = null;
     foundLocation.value = null;
@@ -69,10 +75,12 @@ const lookupBarcode = async (code) => {
             emit('product-found', response.data.product, foundVariant.value);
         } else {
             errorMessage.value = t('components.barcodeScanner.notFound');
+            notFoundCode.value = code;
         }
     } catch (err) {
         if (err.response?.status === 404) {
             errorMessage.value = t('components.barcodeScanner.notFoundDesc');
+            notFoundCode.value = code;
         } else if (err.response?.status === 401) {
             errorMessage.value = t('components.barcodeScanner.authRequired');
         } else {
@@ -230,6 +238,15 @@ const selectProduct = () => {
                         <div v-if="errorMessage" class="p-3 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-md text-sm">
                             {{ errorMessage }}
                         </div>
+                        <button
+                            v-if="allowCreate && notFoundCode"
+                            type="button"
+                            class="inline-flex w-full items-center justify-center rounded-md bg-brand-solid px-4 py-2 text-sm font-semibold text-brand-solid-foreground hover:bg-brand-solid-hover ds-focus-ring"
+                            data-testid="barcode-create-product"
+                            @click="emit('create', notFoundCode)"
+                        >
+                            {{ t('components.barcodeScanner.addAsNew', { code: notFoundCode }) }}
+                        </button>
 
                         <!-- Found Product -->
                         <div v-if="foundProduct" class="p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-md">

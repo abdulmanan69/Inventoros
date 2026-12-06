@@ -553,7 +553,8 @@
       "variantStockHint": "옵션이 활성화되면 재고가 옵션별로 추적됩니다.",
       "notesPlaceholder": "이 제품에 대한 추가 메모...",
       "createProduct": "제품 생성",
-      "subtitle": "가격, 재고, 옵션, 이미지와 함께 제품을 생성합니다."
+      "subtitle": "가격, 재고, 옵션, 이미지와 함께 제품을 생성합니다.",
+      "scanBarcode": "스캔"
     },
     "edit": {
       "title": "제품 편집",
@@ -2885,7 +2886,8 @@
       "stock": "재고",
       "aisle": "통로 {value}",
       "shelf": "선반 {value}",
-      "bin": "빈 {value}"
+      "bin": "빈 {value}",
+      "addAsNew": "\"{code}\"을(를) 새 제품으로 추가"
     },
     "activityTimeline": {
       "noActivity": "아직 기록된 활동이 없습니다",

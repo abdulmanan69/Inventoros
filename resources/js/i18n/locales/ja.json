@@ -553,7 +553,8 @@
       "variantStockHint": "バリエーションが有効な場合、在庫はバリエーションごとに管理されます。",
       "notesPlaceholder": "この商品に関する追加メモ...",
       "createProduct": "商品を作成",
-      "subtitle": "価格、在庫、バリエーション、画像を含む商品を作成します。"
+      "subtitle": "価格、在庫、バリエーション、画像を含む商品を作成します。",
+      "scanBarcode": "スキャン"
     },
     "edit": {
       "title": "商品を編集",
@@ -2885,7 +2886,8 @@
       "stock": "在庫",
       "aisle": "通路 {value}",
       "shelf": "棚 {value}",
-      "bin": "ビン {value}"
+      "bin": "ビン {value}",
+      "addAsNew": "「{code}」を新しい商品として追加"
     },
     "activityTimeline": {
       "noActivity": "記録されたアクティビティはまだありません",

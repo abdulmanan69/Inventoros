@@ -553,7 +553,8 @@
       "variantStockHint": "Le scorte vengono tracciate per variante quando le varianti sono attivate.",
       "notesPlaceholder": "Note aggiuntive su questo prodotto...",
       "createProduct": "Crea prodotto",
-      "subtitle": "Crea un prodotto con prezzi, scorte, varianti e immagini."
+      "subtitle": "Crea un prodotto con prezzi, scorte, varianti e immagini.",
+      "scanBarcode": "Scansiona"
     },
     "edit": {
       "title": "Modifica prodotto",
@@ -2885,7 +2886,8 @@
       "stock": "Scorte",
       "aisle": "Corsia {value}",
       "shelf": "Ripiano {value}",
-      "bin": "Vano {value}"
+      "bin": "Vano {value}",
+      "addAsNew": "Aggiungi \"{code}\" come nuovo prodotto"
     },
     "activityTimeline": {
       "noActivity": "Nessuna attività registrata al momento",

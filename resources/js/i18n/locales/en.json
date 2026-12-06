@@ -424,7 +424,8 @@
       "variantStockHint": "Stock is tracked per variant when variants are enabled.",
       "notesPlaceholder": "Additional notes about this product...",
       "createProduct": "Create Product",
-      "subtitle": "Create a product with pricing, stock, variants, and images."
+      "subtitle": "Create a product with pricing, stock, variants, and images.",
+      "scanBarcode": "Scan"
     },
     "edit": {
       "title": "Edit Product",
@@ -2756,7 +2757,8 @@
       "stock": "Stock",
       "aisle": "Aisle {value}",
       "shelf": "Shelf {value}",
-      "bin": "Bin {value}"
+      "bin": "Bin {value}",
+      "addAsNew": "Add \"{code}\" as new product"
     },
     "activityTimeline": {
       "noActivity": "No activity recorded yet",

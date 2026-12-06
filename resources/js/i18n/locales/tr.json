@@ -553,7 +553,8 @@
       "variantStockHint": "Varyantlar etkinleştirildiğinde stok varyant bazında takip edilir.",
       "notesPlaceholder": "Bu ürünle ilgili ek notlar...",
       "createProduct": "Ürün Oluştur",
-      "subtitle": "Fiyat, stok, varyant ve görsellerle bir ürün oluşturun."
+      "subtitle": "Fiyat, stok, varyant ve görsellerle bir ürün oluşturun.",
+      "scanBarcode": "Tara"
     },
     "edit": {
       "title": "Ürün Düzenle",
@@ -2885,7 +2886,8 @@
       "stock": "Stok",
       "aisle": "Koridor {value}",
       "shelf": "Raf {value}",
-      "bin": "Göz {value}"
+      "bin": "Göz {value}",
+      "addAsNew": "\"{code}\" kodunu yeni ürün olarak ekle"
     },
     "activityTimeline": {
       "noActivity": "Henüz etkinlik kaydedilmedi",

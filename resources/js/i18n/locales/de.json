@@ -553,7 +553,8 @@
       "variantStockHint": "Der Bestand wird pro Variante verfolgt, wenn Varianten aktiviert sind.",
       "notesPlaceholder": "Zusätzliche Notizen zu diesem Produkt...",
       "createProduct": "Produkt erstellen",
-      "subtitle": "Erstellen Sie ein Produkt mit Preisen, Bestand, Varianten und Bildern."
+      "subtitle": "Erstellen Sie ein Produkt mit Preisen, Bestand, Varianten und Bildern.",
+      "scanBarcode": "Scannen"
     },
     "edit": {
       "title": "Produkt bearbeiten",
@@ -2885,7 +2886,8 @@
       "stock": "Bestand",
       "aisle": "Gang {value}",
       "shelf": "Regal {value}",
-      "bin": "Fach {value}"
+      "bin": "Fach {value}",
+      "addAsNew": "\"{code}\" als neues Produkt hinzufügen"
     },
     "activityTimeline": {
       "noActivity": "Noch keine Aktivität erfasst",

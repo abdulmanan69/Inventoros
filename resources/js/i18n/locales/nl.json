@@ -553,7 +553,8 @@
       "variantStockHint": "Wanneer varianten zijn ingeschakeld, wordt de voorraad per variant bijgehouden.",
       "notesPlaceholder": "Aanvullende opmerkingen over dit product...",
       "createProduct": "Product aanmaken",
-      "subtitle": "Maak een product aan met prijzen, voorraad, varianten en afbeeldingen."
+      "subtitle": "Maak een product aan met prijzen, voorraad, varianten en afbeeldingen.",
+      "scanBarcode": "Scannen"
     },
     "edit": {
       "title": "Product bewerken",
@@ -2885,7 +2886,8 @@
       "stock": "Voorraad",
       "aisle": "Gang {value}",
       "shelf": "Schap {value}",
-      "bin": "Vak {value}"
+      "bin": "Vak {value}",
+      "addAsNew": "\"{code}\" toevoegen als nieuw product"
     },
     "activityTimeline": {
       "noActivity": "Nog geen activiteit vastgelegd",

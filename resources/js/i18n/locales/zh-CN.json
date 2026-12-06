@@ -553,7 +553,8 @@
       "variantStockHint": "启用变体后，库存将按变体分别跟踪。",
       "notesPlaceholder": "关于此产品的补充说明...",
       "createProduct": "创建产品",
-      "subtitle": "创建包含定价、库存、变体和图片的产品。"
+      "subtitle": "创建包含定价、库存、变体和图片的产品。",
+      "scanBarcode": "扫描"
     },
     "edit": {
       "title": "编辑产品",
@@ -2885,7 +2886,8 @@
       "stock": "库存",
       "aisle": "通道 {value}",
       "shelf": "货架 {value}",
-      "bin": "货位 {value}"
+      "bin": "货位 {value}",
+      "addAsNew": "将“{code}”添加为新产品"
     },
     "activityTimeline": {
       "noActivity": "暂无活动记录",

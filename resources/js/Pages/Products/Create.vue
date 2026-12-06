@@ -13,14 +13,17 @@ import ProductSupplierManager from '@/Components/ProductSupplierManager.vue';
 import QuickAddModal from '@/Components/QuickAddModal.vue';
 import SKUGeneratorModal from '@/Components/SKUGeneratorModal.vue';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatPercent } from '@/lib/reportFormat';
 import axios from 'axios';
 import ImageUploader from '@/Components/ImageUploader.vue';
 import ProductTaxFields from '@/Components/ProductTaxFields.vue';
 import { formatMoney } from '@/lib/money';
-import { ArrowLeft, Zap, X, Plus, Trash2, ChevronDown, Layers } from '@lucide/vue';
+import { ArrowLeft, Zap, X, Plus, Trash2, ChevronDown, Layers, ScanLine } from '@lucide/vue';
+
+// Camera scanning loads only when the scanner is opened.
+const BarcodeScannerModal = defineAsyncComponent(() => import('@/Components/BarcodeScannerModal.vue'));
 
 const { t } = useI18n();
 
@@ -127,6 +130,26 @@ const locationForm = ref(newLocationForm());
 const locationErrors = ref({});
 const categoryLoading = ref(false);
 const locationLoading = ref(false);
+
+// A barcode handed over from the Products scanner (?barcode=...) prefills the form.
+const scannedFromUrl = typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('barcode') || '').trim().slice(0, 255)
+    : '';
+if (scannedFromUrl) {
+    form.barcode = scannedFromUrl;
+}
+
+// Barcode scanner: fills the Barcode field, and the SKU when it is still empty.
+const showBarcodeScanner = ref(false);
+const applyScannedBarcode = (code) => {
+    const value = String(code || '').trim();
+    showBarcodeScanner.value = false;
+    if (!value) return;
+    form.barcode = value;
+    if (!form.sku) {
+        form.sku = value;
+    }
+};
 
 // SKU Generator
 const showSKUGenerator = ref(false);
@@ -264,7 +287,18 @@ const fieldError = 'mt-1 text-xs text-status-danger';
                         <div class="grid grid-cols-1 gap-4 @sm:grid-cols-2">
                             <!-- Barcode -->
                             <div>
-                                <label for="barcode" :class="fieldLabel">{{ t('products.create.barcode') }}</label>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <label for="barcode" class="block text-sm font-medium text-text-secondary">{{ t('products.create.barcode') }}</label>
+                                    <button
+                                        type="button"
+                                        class="flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover"
+                                        data-testid="product-barcode-scan"
+                                        @click="showBarcodeScanner = true"
+                                    >
+                                        <ScanLine :size="12" />
+                                        {{ t('products.create.scanBarcode') }}
+                                    </button>
+                                </div>
                                 <input id="barcode" v-model="form.barcode" type="text" :class="fieldInput" />
                                 <p v-if="form.errors.barcode" :class="fieldError">{{ form.errors.barcode }}</p>
                             </div>
@@ -740,6 +774,14 @@ const fieldError = 'mt-1 text-xs text-status-danger';
             :category-id="form.category_id"
             @apply="applySKUFromModal"
             @close="showSKUGenerator = false"
+        />
+
+        <!-- Barcode scanner: returns the raw code without looking it up -->
+        <BarcodeScannerModal
+            :show="showBarcodeScanner"
+            raw
+            @code-scanned="applyScannedBarcode"
+            @close="showBarcodeScanner = false"
         />
     </AppLayout>
 </template>

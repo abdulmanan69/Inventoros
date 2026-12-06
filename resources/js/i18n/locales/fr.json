@@ -553,7 +553,8 @@
       "variantStockHint": "Le stock est suivi par variante lorsque les variantes sont activées.",
       "notesPlaceholder": "Notes supplémentaires sur ce produit...",
       "createProduct": "Créer le produit",
-      "subtitle": "Créez un produit avec ses prix, son stock, ses variantes et ses images."
+      "subtitle": "Créez un produit avec ses prix, son stock, ses variantes et ses images.",
+      "scanBarcode": "Scanner"
     },
     "edit": {
       "title": "Modifier le produit",
@@ -2885,7 +2886,8 @@
       "stock": "Stock",
       "aisle": "Allée {value}",
       "shelf": "Étagère {value}",
-      "bin": "Casier {value}"
+      "bin": "Casier {value}",
+      "addAsNew": "Ajouter « {code} » comme nouveau produit"
     },
     "activityTimeline": {
       "noActivity": "Aucune activité enregistrée pour le moment",

@@ -553,7 +553,8 @@
       "variantStockHint": "El stock se rastrea por variante cuando las variantes están habilitadas.",
       "notesPlaceholder": "Notas adicionales sobre este producto...",
       "createProduct": "Crear producto",
-      "subtitle": "Crea un producto con precios, stock, variantes e imágenes."
+      "subtitle": "Crea un producto con precios, stock, variantes e imágenes.",
+      "scanBarcode": "Escanear"
     },
     "edit": {
       "title": "Editar producto",
@@ -2885,7 +2886,8 @@
       "stock": "Stock",
       "aisle": "Pasillo {value}",
       "shelf": "Estante {value}",
-      "bin": "Contenedor {value}"
+      "bin": "Contenedor {value}",
+      "addAsNew": "Añadir \"{code}\" como producto nuevo"
     },
     "activityTimeline": {
       "noActivity": "Aún no hay actividad registrada",
