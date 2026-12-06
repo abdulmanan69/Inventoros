@@ -2454,7 +2454,11 @@
       "password": "Password",
       "rememberMe": "Remember me",
       "forgotPassword": "Forgot your password?",
-      "submit": "Log in"
+      "submit": "Log in",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Register",
@@ -2519,6 +2523,12 @@
       "showRecoveryCodes": "Show Recovery Codes",
       "hideRecoveryCodes": "Hide Recovery Codes",
       "recoveryHint": "Save these recovery codes in a safe place. They can be used to access your account if you lose your authenticator device."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

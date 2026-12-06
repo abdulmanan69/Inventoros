@@ -2583,7 +2583,11 @@
       "password": "Wachtwoord",
       "rememberMe": "Onthoud mij",
       "forgotPassword": "Wachtwoord vergeten?",
-      "submit": "Inloggen"
+      "submit": "Inloggen",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Registreren",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "Herstelcodes tonen",
       "hideRecoveryCodes": "Herstelcodes verbergen",
       "recoveryHint": "Bewaar deze herstelcodes op een veilige plek. U kunt ze gebruiken om toegang te krijgen tot uw account als u uw authenticator-apparaat kwijtraakt."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

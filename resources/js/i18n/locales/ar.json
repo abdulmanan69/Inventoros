@@ -2583,7 +2583,11 @@
       "password": "كلمة المرور",
       "rememberMe": "تذكرني",
       "forgotPassword": "نسيت كلمة المرور؟",
-      "submit": "تسجيل الدخول"
+      "submit": "تسجيل الدخول",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "إنشاء حساب",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "إظهار رموز الاسترداد",
       "hideRecoveryCodes": "إخفاء رموز الاسترداد",
       "recoveryHint": "احفظ رموز الاسترداد هذه في مكان آمن. يمكن استخدامها للوصول إلى حسابك إذا فقدت جهاز المصادقة."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

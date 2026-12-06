@@ -2583,7 +2583,11 @@
       "password": "비밀번호",
       "rememberMe": "로그인 상태 유지",
       "forgotPassword": "비밀번호를 잊으셨나요?",
-      "submit": "로그인"
+      "submit": "로그인",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "회원가입",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "복구 코드 표시",
       "hideRecoveryCodes": "복구 코드 숨기기",
       "recoveryHint": "이 복구 코드를 안전한 곳에 보관하세요. 인증 기기를 분실한 경우 계정에 접근하는 데 사용할 수 있습니다."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

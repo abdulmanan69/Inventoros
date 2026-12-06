@@ -2583,7 +2583,11 @@
       "password": "Şifre",
       "rememberMe": "Beni hatırla",
       "forgotPassword": "Şifrenizi mi unuttunuz?",
-      "submit": "Giriş Yap"
+      "submit": "Giriş Yap",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Kayıt Ol",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "Kurtarma Kodlarını Göster",
       "hideRecoveryCodes": "Kurtarma Kodlarını Gizle",
       "recoveryHint": "Bu kurtarma kodlarını güvenli bir yerde saklayın. Doğrulama cihazınızı kaybederseniz hesabınıza erişmek için kullanılabilirler."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

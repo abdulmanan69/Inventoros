@@ -2583,7 +2583,11 @@
       "password": "Passwort",
       "rememberMe": "Angemeldet bleiben",
       "forgotPassword": "Passwort vergessen?",
-      "submit": "Anmelden"
+      "submit": "Anmelden",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Registrieren",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "Wiederherstellungscodes anzeigen",
       "hideRecoveryCodes": "Wiederherstellungscodes ausblenden",
       "recoveryHint": "Bewahren Sie diese Wiederherstellungscodes an einem sicheren Ort auf. Mit ihnen können Sie auf Ihr Konto zugreifen, wenn Sie Ihr Authenticator-Gerät verlieren."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

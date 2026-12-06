@@ -2583,7 +2583,11 @@
       "password": "密码",
       "rememberMe": "记住我",
       "forgotPassword": "忘记密码？",
-      "submit": "登录"
+      "submit": "登录",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "注册",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "显示恢复码",
       "hideRecoveryCodes": "隐藏恢复码",
       "recoveryHint": "请将这些恢复码保存在安全的地方。如果您丢失了身份验证设备，可以使用它们访问您的账户。"
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

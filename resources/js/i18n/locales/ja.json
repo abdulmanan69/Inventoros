@@ -2583,7 +2583,11 @@
       "password": "パスワード",
       "rememberMe": "ログイン状態を保持",
       "forgotPassword": "パスワードをお忘れですか？",
-      "submit": "ログイン"
+      "submit": "ログイン",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "登録",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "リカバリーコードを表示",
       "hideRecoveryCodes": "リカバリーコードを非表示",
       "recoveryHint": "これらのリカバリーコードを安全な場所に保管してください。認証デバイスを紛失した場合に、アカウントへのアクセスに使用できます。"
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

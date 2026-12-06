@@ -2583,7 +2583,11 @@
       "password": "Пароль",
       "rememberMe": "Запомнить меня",
       "forgotPassword": "Забыли пароль?",
-      "submit": "Войти"
+      "submit": "Войти",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Регистрация",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "Показать коды восстановления",
       "hideRecoveryCodes": "Скрыть коды восстановления",
       "recoveryHint": "Сохраните эти коды восстановления в надёжном месте. С их помощью можно войти в аккаунт, если вы потеряете устройство с аутентификатором."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {

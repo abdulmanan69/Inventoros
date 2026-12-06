@@ -2583,7 +2583,11 @@
       "password": "Mot de passe",
       "rememberMe": "Se souvenir de moi",
       "forgotPassword": "Mot de passe oublié ?",
-      "submit": "Se connecter"
+      "submit": "Se connecter",
+      "heading": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "register": {
       "title": "Inscription",
@@ -2648,6 +2652,12 @@
       "showRecoveryCodes": "Afficher les codes de récupération",
       "hideRecoveryCodes": "Masquer les codes de récupération",
       "recoveryHint": "Conservez ces codes de récupération en lieu sûr. Ils permettent d'accéder à votre compte si vous perdez votre appareil d'authentification."
+    },
+    "guest": {
+      "tagline": "Stock, orders and sales in one place.",
+      "pointStock": "Live stock across every warehouse",
+      "pointScan": "Scan barcodes with a phone or scanner",
+      "pointCounter": "Sell at the counter and print receipts"
     }
   },
   "profile": {
