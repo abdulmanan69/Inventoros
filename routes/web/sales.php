@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\CustomerContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\Inventory\SupplierController;
+use App\Http\Controllers\Order\CounterController;
 use App\Http\Controllers\Order\FulfillmentDocumentController;
 use App\Http\Controllers\Order\InvoiceController;
 use App\Http\Controllers\Order\OrderController;
