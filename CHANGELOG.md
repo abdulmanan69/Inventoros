@@ -6,6 +6,32 @@ Full release notes, with the pull request behind each change, are on [GitHub Rel
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-07
+
+No migrations and no new settings.
+
+### Security
+
+- Reactivating a permission set through the REST API now checks that the caller holds every permission in the set, as editing one already did. Before, a user with `edit_roles` could switch a deactivated set back on and restore its permissions to every role using it. ([#498](https://github.com/Inventoros/Inventoros/pull/498))
+- Revoking an invitation now applies the same role check as resending one, so a delegated member manager can no longer revoke an invitation that grants a higher role. ([#498](https://github.com/Inventoros/Inventoros/pull/498))
+
+### Fixed
+
+- An order that claims a reservation now consumes only the holds for products on the order. Holds for other products stay active, and an order that shares no product with the reservation is refused. ([#499](https://github.com/Inventoros/Inventoros/pull/499))
+- Order prices, quantities, shipping and tax have upper limits on every surface (web, REST, GraphQL, MCP and import), so an order too large to store gets a validation error instead of a server error. ([#499](https://github.com/Inventoros/Inventoros/pull/499))
+- The order import removes the apostrophe the order-lines export adds in front of values starting with `-`, `+`, `=` or `@`, so an exported file imports back unchanged. ([#499](https://github.com/Inventoros/Inventoros/pull/499))
+- Reports, receivables aging, exports and date filters count days in the organization's time zone instead of UTC, and orders created through the API without a date are dated with the organization's day. ([#500](https://github.com/Inventoros/Inventoros/pull/500))
+- Preorder release dates are compared with the organization's date instead of the server's. ([#500](https://github.com/Inventoros/Inventoros/pull/500))
+- A plugin hook that fails with a database error no longer aborts the surrounding order, import or stock audit on PostgreSQL: each hook runs in its own savepoint. ([#500](https://github.com/Inventoros/Inventoros/pull/500))
+
+## [3.0.1] - 2026-12-06
+
+No migrations and no new settings.
+
+### Changed
+
+- Dependencies are updated within their existing version ranges, including Inertia 3.8, the GraphQL server (graphql-php 15.52, graphql-laravel 10.3), Laravel MCP 1.3, the Sentry and AWS SDKs, Vue 3.5.47, vue-i18n 11.4.26, axios 1.22 and Vite 8.4. No dependency has a known security advisory.
+
 ## [3.0.0] - 2026-12-05
 
 No migrations and no new settings.
@@ -570,7 +596,8 @@ Before upgrading: take a database backup you have checked, run `php artisan opti
 
 Releases 1.0.0 to 1.0.8 are described on [GitHub Releases](https://github.com/Inventoros/Inventoros/releases?q=v1.0).
 
-[Unreleased]: https://github.com/Inventoros/Inventoros/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/Inventoros/Inventoros/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/Inventoros/Inventoros/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Inventoros/Inventoros/compare/v2.9.1...v3.0.0
 [2.9.1]: https://github.com/Inventoros/Inventoros/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/Inventoros/Inventoros/compare/v2.8.0...v2.9.0

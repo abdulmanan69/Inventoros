@@ -57,9 +57,9 @@ class CreateOrderTool extends McpTool
             'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('organization_id', $orgId)],
             'items.*.product_variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')->where('organization_id', $orgId)],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
-            'items.*.tax' => ['nullable', 'numeric', 'decimal:0,2', 'min:0'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+            'items.*.tax' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'items.*.tax_rate' => ['nullable', 'numeric', 'decimal:0,3', 'min:0', 'max:100'],
             'items.*.discount_type' => ['nullable', 'string', 'in:percent,fixed'],
             'items.*.discount_value' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999'],
@@ -71,7 +71,6 @@ class CreateOrderTool extends McpTool
         // The customer email given here was typed by the agent: never treat
         // it as an address on file when an MCP tool emails this order later.
         $validated['metadata'] = [McpRecipients::CREATED_VIA_KEY => McpRecipients::CREATED_VIA_MCP];
-        $validated['order_date'] ??= now();
         // No currency: OrderService uses the organization's currency.
 
         // OrderService owns the create invariant (lock → validate → ledger +
