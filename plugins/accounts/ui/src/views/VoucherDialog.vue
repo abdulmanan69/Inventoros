@@ -48,7 +48,7 @@ watch(() => store.openVoucher, (id) => id && load());
 
 <template>
     <div class="acc-overlay" role="dialog" aria-modal="true" @click.self="close">
-        <div class="acc-dialog">
+        <div class="acc-dialog acc-print">
             <p v-if="error" class="acc-message acc-message-bad">{{ error }}</p>
             <p v-if="!voucher && !error" class="acc-muted">Loading...</p>
 

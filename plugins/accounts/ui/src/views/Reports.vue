@@ -156,7 +156,7 @@ watch(() => store.openReport, (request) => {
             <p v-if="error" class="acc-message acc-message-bad">{{ error }}</p>
         </form>
 
-        <section v-if="data" ref="results" class="acc-card">
+        <section v-if="data" ref="results" class="acc-card acc-print">
             <div class="acc-head">
                 <div>
                     <h2>{{ title }}</h2>

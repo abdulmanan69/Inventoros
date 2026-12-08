@@ -16,9 +16,17 @@ const props = defineProps({
 const emit = defineEmits(['saved', 'cancel']);
 
 const PARTY_KINDS = { receivable: ['customer'], payable: ['supplier'], advance: ['employee'] };
+// Shortcuts: a payment to a supplier or a receipt from a customer on account.
+// They are saved as an ordinary cash or bank voucher.
+const SHORTCUTS = {
+    supplier_payment: { label: 'Supplier payment', key: 'payable', paying: true },
+    customer_receipt: { label: 'Customer receipt', key: 'receivable', paying: false },
+};
 
 const free = computed(() => props.type === 'journal' || props.type === 'opening');
-const paying = computed(() => ['cash_payment', 'bank_payment', 'expense'].includes(props.type));
+const shortcut = computed(() => SHORTCUTS[props.type] || null);
+const paying = computed(() => (shortcut.value ? shortcut.value.paying : ['cash_payment', 'bank_payment', 'expense'].includes(props.type)));
+const heading = computed(() => (shortcut.value ? shortcut.value.label : typeLabel(props.type)).toLowerCase());
 const moneyKinds = computed(() => {
     if (props.type.startsWith('cash_')) {
         return ['cash'];
@@ -54,6 +62,9 @@ function reset() {
     form.payee = '';
     form.moneyAccountId = moneyAccounts.value[0]?.id ?? null;
     form.lines = free.value ? [blank(), blank()] : [blank()];
+    if (shortcut.value) {
+        form.lines[0].account_id = store.accounts.find((entry) => entry.system_key === shortcut.value.key)?.id ?? null;
+    }
     error.value = '';
 }
 
@@ -142,8 +153,13 @@ async function save() {
         return;
     }
     saving.value = true;
+    let type = props.type;
+    if (shortcut.value) {
+        const bank = account(form.moneyAccountId)?.kind === 'bank';
+        type = `${bank ? 'bank' : 'cash'}_${paying.value ? 'payment' : 'receipt'}`;
+    }
     const result = await post('vouchers', {
-        type: props.type,
+        type,
         date: form.date,
         narration: form.narration || null,
         reference: form.reference || null,
@@ -163,7 +179,7 @@ async function save() {
 <template>
     <form class="acc-card" @submit.prevent="save">
         <div class="acc-head">
-            <h2>New {{ typeLabel(type).toLowerCase() }}</h2>
+            <h2>New {{ heading }}</h2>
             <button type="button" class="acc-btn acc-btn-small" @click="emit('cancel')">Cancel</button>
         </div>
 

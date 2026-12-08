@@ -419,15 +419,48 @@
     margin-top: 0;
 }
 
+/* Printing shows only the open voucher, or else the report on screen. */
 @media print {
-    .acc-nav,
+    body * {
+        visibility: hidden;
+    }
+
+    .acc-print,
+    .acc-print * {
+        visibility: visible;
+    }
+
+    .acc-print {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #fff;
+        color: #000;
+    }
+
+    body:has(.acc-dialog) .acc-card.acc-print,
+    body:has(.acc-dialog) .acc-card.acc-print * {
+        visibility: hidden;
+    }
+
+    .acc-overlay {
+        position: static;
+        padding: 0;
+        background: none;
+    }
+
     .acc-noprint,
+    .acc-noprint *,
     .acc-btn {
         display: none !important;
     }
 
-    .acc-card {
-        border: 0;
-        padding: 0;
+    .acc-link {
+        color: inherit;
     }
 }

@@ -24,9 +24,12 @@ const creatable = computed(() => {
     if (props.preset) {
         return [props.preset];
     }
-    return ['journal', 'cash_payment', 'cash_receipt', 'bank_payment', 'bank_receipt', 'expense',
+    return ['customer_receipt', 'supplier_payment', 'journal', 'cash_payment', 'cash_receipt', 'bank_payment', 'bank_receipt', 'expense',
         ...(store.can.manage ? ['opening'] : [])];
 });
+
+const LABELS = { customer_receipt: 'Customer receipt', supplier_payment: 'Supplier payment' };
+const newLabel = (type) => (LABELS[type] || typeLabel(type)).toLowerCase();
 
 const pages = computed(() => Math.max(1, Math.ceil(list.total / list.per_page)));
 
@@ -68,7 +71,7 @@ watch(() => store.voucherChanged, () => load(list.page));
                 :class="{ 'acc-btn-primary': creatable.length === 1 }"
                 @click="creating = type; notice = ''"
             >
-                New {{ typeLabel(type).toLowerCase() }}
+                New {{ newLabel(type) }}
             </button>
         </div>
 
