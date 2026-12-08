@@ -476,6 +476,8 @@ final class AccountsTest extends TestCase
 
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-10 21:00:00', 'UTC'));
         $this->assertSame('2026-03-11', \Plugins\Accounts\Books::day(null));
+        $this->getJson('/p/accounts/data/report/profit-loss')->assertOk()->assertJsonPath('to', '2026-03-11');
+        $this->getJson('/p/accounts/data/boot')->assertOk()->assertJsonPath('today', '2026-03-11');
         $this->travelBack();
 
         DB::table('organizations')->where('id', $this->admin->organization_id)->update(['timezone' => 'UTC']);

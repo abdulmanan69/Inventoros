@@ -221,12 +221,13 @@ final class Controller
             'party_type' => ['nullable', Rule::in(['customer', 'supplier', 'employee'])],
             'party_id' => 'nullable|integer',
         ]);
+        $books = $this->books($request);
         $to = Books::day($data['to'] ?? null);
         $from = ! empty($data['from']) ? Books::day($data['from']) : null;
         $start = $from ?? Carbon::parse($to)->startOfMonth()->toDateString();
 
-        return $this->guard(function () use ($request, $name, $data, $from, $to, $start) {
-            $reports = new Reports($this->books($request));
+        return $this->guard(function () use ($books, $request, $name, $data, $from, $to, $start) {
+            $reports = new Reports($books);
 
             return match ($name) {
                 'trial-balance' => $reports->trialBalance($from, $to),

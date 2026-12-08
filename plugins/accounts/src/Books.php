@@ -87,14 +87,33 @@ final class Books
 
     public function __construct(public readonly int $org)
     {
+        self::useZoneOf($org);
+    }
+
+    private static function useZoneOf(int $org): void
+    {
         $zone = DB::table('organizations')->where('id', $org)->value('timezone');
         self::$zone = is_string($zone) && in_array($zone, timezone_identifiers_list(), true) ? $zone : null;
+    }
+
+    /**
+     * The organization's time zone. A date can be asked for before any
+     * ledger is opened in this request; the signed-in user's organization
+     * answers then.
+     */
+    private static function zone(): ?string
+    {
+        if (self::$zone === null && ($user = auth()->user()) !== null) {
+            self::useZoneOf((int) $user->organization_id);
+        }
+
+        return self::$zone;
     }
 
     /** Now, in the organization's time zone. */
     public static function now(): Carbon
     {
-        return Carbon::now(self::$zone ?? config('app.timezone'));
+        return Carbon::now(self::zone() ?? config('app.timezone'));
     }
 
     public static function money(mixed $value): float
@@ -115,8 +134,9 @@ final class Books
         // A stored moment (a sale at 01:00) belongs to the organization's
         // day, not the server's. A plain date is left as it is.
         $text = $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : (string) $value;
-        if (self::$zone !== null && strlen($text) > 10 && ! str_contains($text, '00:00:00')) {
-            return Carbon::parse($text, config('app.timezone'))->setTimezone(self::$zone)->toDateString();
+        $zone = self::zone();
+        if ($zone !== null && strlen($text) > 10 && ! str_contains($text, '00:00:00')) {
+            return Carbon::parse($text, config('app.timezone'))->setTimezone($zone)->toDateString();
         }
 
         return Carbon::parse($text)->toDateString();
