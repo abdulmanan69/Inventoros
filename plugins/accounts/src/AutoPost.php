@@ -305,7 +305,9 @@ final class AutoPost
         }
 
         $inventory = $b->accountId('inventory');
-        $expense = $b->accountId('stock_adjustments');
+        // Stock entered when a product is set up or imported is opening
+        // stock, not a gain: it goes against opening balance equity.
+        $expense = $b->accountId(in_array($type, ['opening_stock', 'opening', 'imported', 'import'], true) ? 'opening' : 'stock_adjustments');
         $memo = ucfirst($type).($a->reason ? ': '.$a->reason : '');
         $b->replace('adjustment', $id, [
             'type' => 'stock', 'date' => $a->created_at,

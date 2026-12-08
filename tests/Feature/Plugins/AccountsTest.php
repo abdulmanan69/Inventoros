@@ -293,6 +293,12 @@ final class AccountsTest extends TestCase
 
         $this->assertMoney(-14, $this->balance('inventory'));
         $this->assertMoney(14, $this->balance('stock_adjustments'));
+
+        // Opening stock is equity, not profit.
+        DB::table('stock_adjustments')->where('product_id', $product->id)->update(['type' => 'opening_stock']);
+        $this->sync();
+        $this->assertMoney(0, $this->balance('stock_adjustments'));
+        $this->assertMoney(14, $this->balance('opening'));
     }
 
     public function test_an_asset_is_bought_and_depreciated(): void
