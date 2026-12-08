@@ -82,7 +82,20 @@ final class Books
 
     private ?array $settings = null;
 
-    public function __construct(public readonly int $org) {}
+    /** The time zone "today" and record dates are read in. */
+    private static ?string $zone = null;
+
+    public function __construct(public readonly int $org)
+    {
+        $zone = DB::table('organizations')->where('id', $org)->value('timezone');
+        self::$zone = is_string($zone) && in_array($zone, timezone_identifiers_list(), true) ? $zone : null;
+    }
+
+    /** Now, in the organization's time zone. */
+    public static function now(): Carbon
+    {
+        return Carbon::now(self::$zone ?? config('app.timezone'));
+    }
 
     public static function money(mixed $value): float
     {
@@ -97,10 +110,16 @@ final class Books
     public static function day(mixed $value): string
     {
         if ($value === null || $value === '') {
-            return Carbon::now()->toDateString();
+            return self::now()->toDateString();
+        }
+        // A stored moment (a sale at 01:00) belongs to the organization's
+        // day, not the server's. A plain date is left as it is.
+        $text = $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : (string) $value;
+        if (self::$zone !== null && strlen($text) > 10 && ! str_contains($text, '00:00:00')) {
+            return Carbon::parse($text, config('app.timezone'))->setTimezone(self::$zone)->toDateString();
         }
 
-        return Carbon::parse($value)->toDateString();
+        return Carbon::parse($text)->toDateString();
     }
 
     /** @return array{account_id:int,debit:float,credit:float,party_type:?string,party_id:?int,memo:?string} */

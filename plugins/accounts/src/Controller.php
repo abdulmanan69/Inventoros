@@ -57,7 +57,7 @@ final class Controller
             'accounts' => $books->accounts(),
             'settings' => $books->settings(),
             'can' => self::abilities($request->user()),
-            'today' => Carbon::now()->toDateString(),
+            'today' => Books::now()->toDateString(),
         ]);
     }
 
@@ -273,7 +273,7 @@ final class Controller
             }
             $opening = $books->accountId('opening');
             $books->post([
-                'type' => 'opening', 'date' => Carbon::now()->toDateString(),
+                'type' => 'opening', 'date' => Books::now()->toDateString(),
                 'narration' => 'Inventory matched to the value of stock on hand',
                 'lines' => $difference > 0
                     ? [Books::line($inventory, $difference, 0), Books::line($opening, 0, $difference)]

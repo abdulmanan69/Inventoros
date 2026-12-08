@@ -464,6 +464,24 @@ final class AccountsTest extends TestCase
         $this->actingAs($clerk)->postJson('/p/accounts/actions/vouchers', ['type' => 'opening', 'date' => now()->toDateString(), 'lines' => $lines])->assertStatus(422);
     }
 
+    public function test_dates_follow_the_organization_time_zone(): void
+    {
+        DB::table('organizations')->where('id', $this->admin->organization_id)->update(['timezone' => 'Asia/Karachi']);
+        new \Plugins\Accounts\Books($this->admin->organization_id);
+
+        // 20:30 UTC is 01:30 the next morning in Karachi.
+        $this->assertSame('2026-03-11', \Plugins\Accounts\Books::day('2026-03-10 20:30:00'));
+        $this->assertSame('2026-03-10', \Plugins\Accounts\Books::day('2026-03-10'));
+        $this->assertSame('2026-03-10', \Plugins\Accounts\Books::day('2026-03-10 00:00:00'));
+
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-10 21:00:00', 'UTC'));
+        $this->assertSame('2026-03-11', \Plugins\Accounts\Books::day(null));
+        $this->travelBack();
+
+        DB::table('organizations')->where('id', $this->admin->organization_id)->update(['timezone' => 'UTC']);
+        new \Plugins\Accounts\Books($this->admin->organization_id);
+    }
+
     public function test_another_organization_cannot_see_or_use_these_books(): void
     {
         $id = $this->journal([

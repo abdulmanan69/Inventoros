@@ -459,10 +459,10 @@ final class Reports
 
     public function dashboard(): array
     {
-        $today = Carbon::now()->toDateString();
-        $monthStart = Carbon::now()->startOfMonth()->toDateString();
+        $today = Books::now()->toDateString();
+        $monthStart = Books::now()->startOfMonth()->toDateString();
         $startMonth = $this->books->settings()['fiscal_start_month'];
-        $year = Carbon::now()->month >= $startMonth ? Carbon::now()->year : Carbon::now()->year - 1;
+        $year = Books::now()->month >= $startMonth ? Books::now()->year : Books::now()->year - 1;
         $yearStart = Carbon::create($year, $startMonth, 1)->toDateString();
 
         $totals = $this->books->totals(null, $today);
@@ -487,7 +487,7 @@ final class Reports
 
         $trend = [];
         for ($i = 5; $i >= 0; $i--) {
-            $start = Carbon::now()->startOfMonth()->subMonths($i);
+            $start = Books::now()->startOfMonth()->subMonths($i);
             $pl = $this->profitLoss($start->toDateString(), $start->copy()->endOfMonth()->toDateString());
             $trend[] = [
                 'month' => $start->format('Y-m'), 'income' => $pl['total_income'],
