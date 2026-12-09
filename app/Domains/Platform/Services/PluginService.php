@@ -721,13 +721,13 @@ final class PluginService
             }
 
             $backup = $staging.'/__previous';
-            if (! File::moveDirectory($live, $backup)) {
+            if (! $this->relocateDirectory($live, $backup)) {
                 $this->reactivateQuietly($slug, $wasActive);
                 throw new \RuntimeException('Could not move the installed plugin aside to update it.');
             }
 
-            if (! File::moveDirectory($staged['path'], $live)) {
-                File::moveDirectory($backup, $live);
+            if (! $this->relocateDirectory($staged['path'], $live)) {
+                $this->relocateDirectory($backup, $live);
                 $this->reactivateQuietly($slug, $wasActive);
                 throw new \RuntimeException('Could not move the new plugin version into place.');
             }
@@ -737,7 +737,7 @@ final class PluginService
                     $this->activatePlugin($slug);
                 } catch (\Throwable $e) {
                     File::deleteDirectory($live);
-                    File::moveDirectory($backup, $live);
+                    $this->relocateDirectory($backup, $live);
                     $this->reactivateQuietly($slug, true);
 
                     throw new \RuntimeException("The update was rolled back to the previous version: {$e->getMessage()}", 0, $e);
@@ -753,6 +753,32 @@ final class PluginService
         } finally {
             File::deleteDirectory($staging);
         }
+    }
+
+    /**
+     * Move a directory, also from one disk to another: the plugins directory
+     * is often its own volume, where a plain rename from the staging area
+     * fails. Falls back to copy-then-delete.
+     */
+    private function relocateDirectory(string $from, string $to): bool
+    {
+        if (File::exists($to) || ! File::isDirectory($from)) {
+            return false;
+        }
+
+        if (@rename($from, $to)) {
+            return true;
+        }
+
+        if (! File::copyDirectory($from, $to)) {
+            File::deleteDirectory($to);
+
+            return false;
+        }
+
+        File::deleteDirectory($from);
+
+        return true;
     }
 
     private function reactivateQuietly(string $slug, bool $wasActive): void
