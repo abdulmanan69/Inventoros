@@ -12,6 +12,10 @@ const FALLBACK = {
     noResults: 'No results found',
     previous: 'Previous',
     next: 'Next',
+    chooseFile: 'Choose file',
+    noFileChosen: 'No file chosen',
+    choose: 'Select',
+    selected: '{count} selected',
 };
 
 let translate = null;
@@ -23,16 +27,17 @@ export function configureLabels({ t, locale } = {}) {
 }
 
 /** A word from the `common` translations. */
-export function label(key) {
+export function label(key, params = undefined) {
     const path = `common.${key}`;
     let text = null;
     try {
-        text = translate ? translate(path) : null;
+        text = translate ? translate(path, params) : null;
     } catch {
         text = null;
     }
+    if (text && text !== path) return text;
 
-    return text && text !== path ? text : FALLBACK[key] || key;
+    return (FALLBACK[key] || key).replace(/\{(\w+)\}/g, (_, name) => params?.[name] ?? '');
 }
 
 export const locale = () => currentLocale() || 'en';

@@ -19,7 +19,7 @@ installPluginRuntime();
 
 // The app's own dropdown lists, calendars and confirm boxes, on every screen
 // (core and plugins) in place of the browser's.
-installControls({ t: (key) => i18n.global.t(key), locale: () => i18n.global.locale.value });
+installControls({ t: (key, params) => (params ? i18n.global.t(key, params) : i18n.global.t(key)), locale: () => i18n.global.locale.value });
 
 // Glob patterns for pages
 const pages = import.meta.glob('./Pages/**/*.vue');

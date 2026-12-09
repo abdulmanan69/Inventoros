@@ -1,10 +1,11 @@
-// The app draws its own form controls: dropdown lists, calendars and clocks,
-// and confirm/alert/prompt boxes, all in the app's look (resources/css/
+// The app draws its own form controls: dropdown lists, multi-selects, file
+// fields, calendars and clocks, and confirm/alert/prompt boxes, all in the app's look (resources/css/
 // controls.css) instead of the browser's. Installed once from app.js; it
 // works on the whole document, so plugin screens are covered too.
 
 import { installDatePickers, refreshDateFields } from './datepicker.js';
 import { alertDialog } from './dialogs.js';
+import { installFields } from './fields.js';
 import { configureLabels } from './labels.js';
 import { closePanel } from './panel.js';
 import { installSelects } from './select.js';
@@ -21,6 +22,7 @@ export function installControls(options = {}) {
 
     installSelects();
     installDatePickers();
+    installFields();
 
     // Any alert() left in the app or in a plugin shows the app's own box.
     window.alert = (message) => {

@@ -4,8 +4,9 @@
 // validation are untouched); only the list the browser would draw is
 // replaced: a styled, searchable, keyboard-driven list in the app's look.
 // Works through event delegation, so it also covers plugin screens and
-// selects added later. A <select multiple>, a list box (size > 1) and
-// anything marked data-native keep the browser's behaviour.
+// selects added later. A <select multiple> gets a closed field of its own
+// (./fields.js) that opens the same list with a tick box per entry. A list
+// box (size > 1) and anything marked data-native keep the browser's behaviour.
 
 import { label, locale } from './labels.js';
 import { closePanel, el, openPanel, uid } from './panel.js';
@@ -34,7 +35,7 @@ function buildItems(select, list) {
             class: 'ctl-option',
             role: 'option',
             id: uid('ctl-option'),
-            'aria-selected': option.index === select.selectedIndex ? 'true' : 'false',
+            'aria-selected': (select.multiple ? option.selected : option.index === select.selectedIndex) ? 'true' : 'false',
             'aria-disabled': option.disabled || groupDisabled ? 'true' : null,
         }, [el('span', { class: 'ctl-option-label', text: text || '\u00a0' })]);
         if (option.value === '') node.classList.add('is-placeholder');
@@ -70,7 +71,7 @@ function setActive(item, { scroll = true } = {}) {
     if (!open) return;
     open.active?.node.classList.remove('is-active');
     open.active = item || null;
-    const owner = open.search || open.select;
+    const owner = open.search || open.anchor;
     if (item) {
         item.node.classList.add('is-active');
         owner.setAttribute('aria-activedescendant', item.node.id);
@@ -110,6 +111,17 @@ function filter(query) {
 function choose(item) {
     if (!open || !item || item.disabled) return;
     const { select } = open;
+
+    if (open.multi) {
+        // Tick or untick; the list stays open for the next one.
+        const option = select.options[item.index];
+        option.selected = !option.selected;
+        item.node.setAttribute('aria-selected', option.selected ? 'true' : 'false');
+        setActive(item, { scroll: false });
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+    }
     const changed = select.selectedIndex !== item.index;
 
     close();
@@ -122,19 +134,27 @@ function choose(item) {
 
 function close({ focus = true } = {}) {
     if (!open) return;
-    const { select, handle } = open;
+    const { anchor, handle } = open;
     open = null;
     handle.close();
-    select.removeAttribute('data-ctl-open');
-    select.removeAttribute('aria-activedescendant');
-    if (focus) select.focus({ preventScroll: true });
+    anchor.removeAttribute('data-ctl-open');
+    anchor.removeAttribute('aria-activedescendant');
+    if (anchor.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'false');
+    if (focus) anchor.focus({ preventScroll: true });
 }
 
-function openSelect(select) {
+function openSelect(select, anchor = select) {
     closePanel();
 
+    const multi = select.multiple;
     const listId = uid('ctl-list');
-    const list = el('div', { class: 'ctl-list', role: 'listbox', id: listId, tabindex: '-1' });
+    const list = el('div', {
+        class: 'ctl-list',
+        role: 'listbox',
+        id: listId,
+        tabindex: '-1',
+        'aria-multiselectable': multi ? 'true' : null,
+    });
     const items = buildItems(select, list);
     const empty = el('div', { class: 'ctl-empty', text: label('noResults'), hidden: true });
     const selectable = items.filter((item) => !item.disabled);
@@ -157,8 +177,8 @@ function openSelect(select) {
         searchBox = el('div', { class: 'ctl-search' }, [search]);
     }
 
-    const panel = el('div', { class: 'ctl-select' }, [searchBox, list, empty]);
-    const state = { select, panel, list, items, empty, search, active: null, typed: '', typedAt: 0, handle: null };
+    const panel = el('div', { class: multi ? 'ctl-select is-multi' : 'ctl-select' }, [searchBox, list, empty]);
+    const state = { select, anchor, multi, panel, list, items, empty, search, active: null, typed: '', typedAt: 0, handle: null };
 
     // Keep the keyboard focus where it is while the pointer works the list.
     panel.addEventListener('mousedown', (event) => {
@@ -180,22 +200,29 @@ function openSelect(select) {
     }
 
     open = state;
-    state.handle = openPanel(select, panel, {
+    state.handle = openPanel(anchor, panel, {
         matchWidth: true,
         onClose: () => {
             if (open === state) close({ focus: false });
         },
     });
-    select.setAttribute('data-ctl-open', '');
+    anchor.setAttribute('data-ctl-open', '');
+    if (anchor.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'true');
 
-    setActive(items.find((item) => item.index === select.selectedIndex && !item.disabled) || selectable[0]);
-    (search || select).focus({ preventScroll: true });
+    const first = multi
+        ? items.find((item) => select.options[item.index].selected && !item.disabled)
+        : items.find((item) => item.index === select.selectedIndex && !item.disabled);
+    setActive(first || selectable[0]);
+    (search || anchor).focus({ preventScroll: true });
 }
 
-function toggle(select) {
+function toggle(select, anchor = select) {
     if (open?.select === select) close();
-    else openSelect(select);
+    else openSelect(select, anchor);
 }
+
+/** Open or close the list of a select from its own closed field (a multi-select). */
+export const toggleSelectList = toggle;
 
 function typeahead(key) {
     const now = Date.now();
@@ -275,7 +302,7 @@ export function installSelects() {
 
     document.addEventListener('keydown', (event) => {
         if (open) {
-            if (event.target === open.select || open.panel.contains(event.target)) onOpenKey(event);
+            if (event.target === open.anchor || open.panel.contains(event.target)) onOpenKey(event);
             return;
         }
         if (!eligible(event.target) || event.ctrlKey || event.metaKey) return;
@@ -287,7 +314,7 @@ export function installSelects() {
 
     document.addEventListener('focusout', (event) => {
         if (!open || !(event.relatedTarget instanceof Node)) return;
-        if (event.relatedTarget === open.select || open.panel.contains(event.relatedTarget)) return;
+        if (event.relatedTarget === open.anchor || open.panel.contains(event.relatedTarget)) return;
         close({ focus: false });
     });
 }
