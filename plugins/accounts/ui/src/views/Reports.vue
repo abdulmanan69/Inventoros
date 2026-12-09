@@ -22,6 +22,8 @@ const REPORTS = [
     { group: 'Trading', name: 'income', label: 'Income report', needs: ['range'] },
     { group: 'Trading', name: 'expenses', label: 'Expense report', needs: ['range'] },
     { group: 'Trading', name: 'tax', label: 'Sales tax summary', needs: ['range'] },
+    { group: 'Planning', name: 'budget', label: 'Budget against actual', needs: ['range'] },
+    { group: 'Planning', name: 'cost-centres', label: 'Cost centre report', needs: ['range'] },
 ];
 const GROUPS = [...new Set(REPORTS.map((report) => report.group))];
 
@@ -464,6 +466,77 @@ watch(() => store.openReport, (request) => {
                             <td class="acc-num">{{ figure(Math.abs(data.payable)) || '0.00' }}</td>
                         </tr>
                     </tbody>
+                </table>
+            </div>
+
+            <!-- Budget against actual -->
+            <div v-else-if="shown === 'budget'" class="acc-table-wrap">
+                <table class="acc-table">
+                    <thead>
+                        <tr><th>Account</th><th class="acc-num">Budget</th><th class="acc-num">Actual</th><th class="acc-num">Better or worse</th><th class="acc-num">Used</th></tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="kind in ['income', 'expense']" :key="kind">
+                            <tr class="acc-group"><td colspan="5">{{ kind === 'income' ? 'Income' : 'Costs and expenses' }}</td></tr>
+                            <tr v-for="row in data.rows.filter((r) => r.type === kind)" :key="row.id">
+                                <td><button type="button" class="acc-link" @click="ledgerOf(row.id)">{{ row.code }} {{ row.name }}</button></td>
+                                <td class="acc-num">{{ figure(row.budget) }}</td>
+                                <td class="acc-num">{{ figure(row.actual) }}</td>
+                                <td class="acc-num" :class="row.variance < 0 ? 'acc-neg' : 'acc-pos'">{{ figure(row.variance) }}</td>
+                                <td class="acc-num">{{ row.used === null ? '' : `${row.used}%` }}</td>
+                            </tr>
+                            <tr class="acc-total">
+                                <td>Total {{ kind === 'income' ? 'income' : 'costs and expenses' }}</td>
+                                <td class="acc-num">{{ figure(data[`${kind}_budget`]) || '0.00' }}</td>
+                                <td class="acc-num">{{ figure(data[`${kind}_actual`]) || '0.00' }}</td>
+                                <td /><td />
+                            </tr>
+                        </template>
+                        <tr v-if="!data.rows.length"><td colspan="5" class="acc-muted">No budget and nothing posted in this period.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Profit</td>
+                            <td class="acc-num">{{ figure(data.profit_budget) || '0.00' }}</td>
+                            <td class="acc-num">{{ figure(data.profit_actual) || '0.00' }}</td>
+                            <td class="acc-num">{{ figure(data.profit_actual - data.profit_budget) }}</td>
+                            <td />
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Cost centres -->
+            <div v-else-if="shown === 'cost-centres'" class="acc-table-wrap">
+                <table class="acc-table">
+                    <thead>
+                        <tr><th>Cost centre</th><th class="acc-num">Income</th><th class="acc-num">Costs and expenses</th><th class="acc-num">Net</th></tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="(row, index) in data.rows" :key="index">
+                            <tr class="acc-group">
+                                <td>{{ row.code }} {{ row.name }}</td>
+                                <td class="acc-num">{{ figure(row.income) }}</td>
+                                <td class="acc-num">{{ figure(row.expense) }}</td>
+                                <td class="acc-num">{{ figure(row.net) }}</td>
+                            </tr>
+                            <tr v-for="account in row.accounts" :key="`${index}-${account.id}`">
+                                <td style="padding-left: 28px;">{{ account.code }} {{ account.name }}</td>
+                                <td class="acc-num">{{ account.type === 'income' ? figure(account.amount) : '' }}</td>
+                                <td class="acc-num">{{ account.type === 'expense' ? figure(account.amount) : '' }}</td>
+                                <td />
+                            </tr>
+                        </template>
+                        <tr v-if="!data.rows.length"><td colspan="4" class="acc-muted">Nothing posted in this period.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total</td>
+                            <td class="acc-num">{{ figure(data.total_income) || '0.00' }}</td>
+                            <td class="acc-num">{{ figure(data.total_expense) || '0.00' }}</td>
+                            <td class="acc-num">{{ figure(data.total_net) || '0.00' }}</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
 

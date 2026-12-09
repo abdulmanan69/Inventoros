@@ -56,6 +56,7 @@ final class Controller
         return response()->json([
             'accounts' => $books->accounts(),
             'settings' => $books->settings(),
+            'cost_centres' => (new Extras($books))->costCentres(),
             'can' => self::abilities($request->user()),
             'today' => Books::now()->toDateString(),
         ]);
@@ -102,15 +103,67 @@ final class Controller
             'lines.*.party_type' => ['nullable', Rule::in(['customer', 'supplier', 'employee'])],
             'lines.*.party_id' => 'nullable|integer',
             'lines.*.memo' => 'nullable|string|max:255',
+            'lines.*.cost_centre_id' => 'nullable|integer',
+            'currency' => 'nullable|string|size:3',
+            'rate' => 'nullable|numeric|gt:0|max:1000000',
         ]);
 
         return $this->guard(function () use ($request, $data) {
             $books = $this->books($request);
             $this->checkManualLines($books, $data['type'], $data['lines']);
+            $data = $this->inBaseCurrency($books, $data);
             $id = $books->post($data, (int) $request->user()->id);
 
             return ['ok' => true, 'voucher' => $books->voucher($id)];
         });
+    }
+
+    /**
+     * A voucher entered in another currency is kept in the organization's
+     * own: each line is multiplied by the rate, the foreign amount is kept
+     * beside it, and the cents lost to rounding go to exchange gain or loss.
+     */
+    private function inBaseCurrency(Books $books, array $data): array
+    {
+        $currency = strtoupper(trim((string) ($data['currency'] ?? '')));
+        $base = strtoupper((string) (DB::table('organizations')->where('id', $books->org)->value('currency') ?: ''));
+        $data['currency'] = null;
+        $rate = (float) ($data['rate'] ?? 0);
+        $data['rate'] = null;
+        if ($currency === '' || $currency === $base) {
+            return $data;
+        }
+        if ($rate <= 0) {
+            throw new BooksException("Enter the exchange rate for {$currency}.");
+        }
+
+        $debit = 0.0;
+        $credit = 0.0;
+        foreach ($data['lines'] as $index => $line) {
+            $d = Books::money($line['debit'] ?? 0);
+            $c = Books::money($line['credit'] ?? 0);
+            $data['lines'][$index]['fc_debit'] = $d;
+            $data['lines'][$index]['fc_credit'] = $c;
+            $data['lines'][$index]['debit'] = Books::money($d * $rate);
+            $data['lines'][$index]['credit'] = Books::money($c * $rate);
+            if ($d * $rate > 9999999999999 || $c * $rate > 9999999999999) {
+                throw new BooksException('That amount is too large at this exchange rate.');
+            }
+            $debit += $data['lines'][$index]['debit'];
+            $credit += $data['lines'][$index]['credit'];
+        }
+        $gap = Books::money($debit - $credit);
+        if (abs($gap) >= 0.01 && abs($gap) <= 0.01 * count($data['lines'])) {
+            $data['lines'][] = [
+                'account_id' => $books->accountId('exchange'),
+                'debit' => $gap < 0 ? -$gap : 0, 'credit' => $gap > 0 ? $gap : 0,
+                'memo' => 'Rounding on currency conversion',
+            ];
+        }
+        $data['currency'] = $currency;
+        $data['rate'] = $rate;
+
+        return $data;
     }
 
     /** Rules that only apply to vouchers typed in by a person. */
@@ -245,6 +298,8 @@ final class Controller
                 'purchases' => $reports->trade('purchases', $start, $to),
                 'tax' => $reports->tax($start, $to),
                 'day-book' => $reports->dayBook($start, $to),
+                'budget' => (new Extras($books))->budgetReport($start, $to),
+                'cost-centres' => (new Extras($books))->costCentreReport($start, $to),
                 default => abort(404),
             };
         });
@@ -373,6 +428,8 @@ final class Controller
             'national_id' => 'nullable|string|max:40',
             'joined_on' => 'nullable|date',
             'salary' => 'nullable|numeric|min:0|max:9999999999999',
+            'allowance' => 'nullable|numeric|min:0|max:9999999999999',
+            'tax' => 'nullable|numeric|min:0|max:9999999999999',
             'is_active' => 'nullable|boolean',
             'notes' => 'nullable|string|max:255',
         ]);

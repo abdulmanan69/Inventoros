@@ -30,7 +30,7 @@ final class Books
         'sales' => 'SI', 'receipt' => 'RC', 'refund' => 'RF', 'purchase' => 'PI',
         'sales_return' => 'SR', 'purchase_return' => 'PR', 'stock' => 'ST',
         'opening' => 'OB', 'depreciation' => 'DEP', 'asset' => 'FA',
-        'disposal' => 'DSP', 'salary' => 'SAL',
+        'disposal' => 'DSP', 'salary' => 'SAL', 'cheque' => 'CHQ',
     ];
 
     /** Sources that mirror a warehouse record and so cannot be voided by hand. */
@@ -40,6 +40,7 @@ final class Books
     public const DEFAULT_CHART = [
         ['1000', 'Cash in hand', 'asset', 'cash', 'cash'],
         ['1010', 'Bank account', 'asset', 'bank', 'bank'],
+        ['1050', 'Cheques in hand', 'asset', null, 'cheques_in_hand'],
         ['1100', 'Accounts receivable', 'asset', 'receivable', 'receivable'],
         ['1150', 'Employee advances', 'asset', 'advance', 'advances'],
         ['1200', 'Inventory', 'asset', 'inventory', 'inventory'],
@@ -50,6 +51,8 @@ final class Books
         ['1530', 'Computers and equipment', 'asset', 'fixed_asset', null],
         ['1590', 'Accumulated depreciation', 'asset', 'accumulated_depreciation', 'accumulated_depreciation'],
         ['2000', 'Accounts payable', 'liability', 'payable', 'payable'],
+        ['2050', 'Post-dated cheques issued', 'liability', null, 'cheques_issued'],
+        ['2150', 'Salary tax payable', 'liability', null, 'payroll_tax'],
         ['2100', 'Sales tax payable', 'liability', 'tax', 'output_tax'],
         ['2200', 'Salaries payable', 'liability', null, null],
         ['2300', 'Loans payable', 'liability', null, null],
@@ -74,6 +77,7 @@ final class Books
         ['6800', 'Bank charges', 'expense', null, null],
         ['6850', 'Depreciation', 'expense', null, 'depreciation'],
         ['6860', 'Loss or gain on asset disposal', 'expense', null, 'disposal'],
+        ['6870', 'Exchange gain or loss', 'expense', null, 'exchange'],
         ['6900', 'Miscellaneous expenses', 'expense', null, null],
     ];
 
@@ -398,6 +402,8 @@ final class Books
                         'payee' => $voucher['payee'] ?? null,
                         'source_type' => $voucher['source_type'] ?? null,
                         'source_id' => $voucher['source_id'] ?? null,
+                        'currency' => $voucher['currency'] ?? null,
+                        'rate' => $voucher['rate'] ?? null,
                         'amount' => self::fmt($amount), 'status' => 'posted', 'created_by' => $userId,
                         'created_at' => now(), 'updated_at' => now(),
                     ]));
@@ -452,6 +458,18 @@ final class Books
             return (int) $existing->id;
         }
 
+        // A rewritten line keeps the day it was ticked off against the bank statement.
+        $cleared = [];
+        foreach (DB::table('acc_lines')->where('voucher_id', $existing->id)->whereNotNull('cleared_on')->get() as $old) {
+            $cleared[$old->account_id.'|'.self::fmt($old->debit).'|'.self::fmt($old->credit)] = substr((string) $old->cleared_on, 0, 10);
+        }
+        foreach ($lines as $index => $line) {
+            $key = $line['account_id'].'|'.self::fmt($line['debit']).'|'.self::fmt($line['credit']);
+            if (isset($cleared[$key])) {
+                $lines[$index]['cleared_on'] = $cleared[$key];
+            }
+        }
+
         return DB::transaction(function () use ($existing, $voucher, $date, $lines, $amount) {
             DB::table('acc_vouchers')->where('id', $existing->id)->update([
                 'date' => $date,
@@ -482,7 +500,7 @@ final class Books
         if ($voucher->source_type !== null) {
             throw new BooksException(in_array($voucher->source_type, self::WAREHOUSE_SOURCES, true)
                 ? 'This voucher follows a warehouse record. Cancel or change that record and the voucher follows.'
-                : 'This voucher belongs to another screen (asset, salary or purchase return). Undo it there.');
+                : 'This voucher belongs to another screen (asset, cheque, payslip or purchase return). Undo it there.');
         }
         if ($this->locked(self::day($voucher->date))) {
             throw new BooksException('The books are closed for that date.');
@@ -524,6 +542,10 @@ final class Books
                 'party_type' => ($line['party_id'] ?? null) ? ($line['party_type'] ?? null) : null,
                 'party_id' => ($line['party_id'] ?? null) ? (int) $line['party_id'] : null,
                 'memo' => isset($line['memo']) && $line['memo'] !== '' ? mb_substr((string) $line['memo'], 0, 255) : null,
+                'cost_centre_id' => ! empty($line['cost_centre_id']) ? (int) $line['cost_centre_id'] : null,
+                'fc_debit' => (float) ($line['fc_debit'] ?? 0) > 0 ? self::money($line['fc_debit']) : null,
+                'fc_credit' => (float) ($line['fc_credit'] ?? 0) > 0 ? self::money($line['fc_credit']) : null,
+                'cleared_on' => null,
             ];
             $debit += $d;
             $credit += $c;
@@ -540,6 +562,13 @@ final class Books
         if ($known !== count($ids)) {
             throw new BooksException('A line uses an account that does not exist.');
         }
+        $centres = array_values(array_unique(array_filter(array_column($lines, 'cost_centre_id'))));
+        if ($centres !== []) {
+            $found = DB::table('acc_cost_centres')->where('organization_id', $this->org)->whereIn('id', $centres)->count();
+            if ($found !== count($centres)) {
+                throw new BooksException('A line uses a cost centre that does not exist.');
+            }
+        }
 
         return [$lines, self::money($debit)];
     }
@@ -553,6 +582,10 @@ final class Books
                 'date' => $date, 'debit' => self::fmt($line['debit']), 'credit' => self::fmt($line['credit']),
                 'party_type' => $line['party_type'], 'party_id' => $line['party_id'],
                 'memo' => $line['memo'], 'posted' => true,
+                'cost_centre_id' => $line['cost_centre_id'] ?? null,
+                'cleared_on' => $line['cleared_on'] ?? null,
+                'fc_debit' => isset($line['fc_debit']) ? self::fmt($line['fc_debit']) : null,
+                'fc_credit' => isset($line['fc_credit']) ? self::fmt($line['fc_credit']) : null,
             ];
         }
         DB::table('acc_lines')->insert($rows);
@@ -594,8 +627,9 @@ final class Books
             return null;
         }
         $lines = DB::table('acc_lines')->join('acc_accounts', 'acc_accounts.id', '=', 'acc_lines.account_id')
+            ->leftJoin('acc_cost_centres', 'acc_cost_centres.id', '=', 'acc_lines.cost_centre_id')
             ->where('acc_lines.voucher_id', $id)->orderBy('acc_lines.id')
-            ->get(['acc_lines.*', 'acc_accounts.code as account_code', 'acc_accounts.name as account_name']);
+            ->get(['acc_lines.*', 'acc_accounts.code as account_code', 'acc_accounts.name as account_name', 'acc_cost_centres.name as cost_centre_name']);
         $names = $this->partyNames($lines->map(fn ($l) => [$l->party_type, $l->party_id])->all());
 
         return $this->voucherRow($v) + [
@@ -606,6 +640,10 @@ final class Books
                 'party_type' => $l->party_type, 'party_id' => $l->party_id ? (int) $l->party_id : null,
                 'party' => $l->party_id ? ($names[$l->party_type.':'.$l->party_id] ?? null) : null,
                 'memo' => $l->memo,
+                'cost_centre_id' => $l->cost_centre_id ? (int) $l->cost_centre_id : null,
+                'cost_centre' => $l->cost_centre_name,
+                'fc_debit' => $l->fc_debit !== null ? self::money($l->fc_debit) : null,
+                'fc_credit' => $l->fc_credit !== null ? self::money($l->fc_credit) : null,
             ])->all(),
         ];
     }
@@ -617,6 +655,7 @@ final class Books
             'narration' => $v->narration, 'reference' => $v->reference, 'payee' => $v->payee,
             'amount' => self::money($v->amount), 'status' => $v->status,
             'source_type' => $v->source_type, 'source_id' => $v->source_id ? (int) $v->source_id : null,
+            'currency' => $v->currency ?? null, 'rate' => isset($v->rate) ? (float) $v->rate : null,
         ];
     }
 

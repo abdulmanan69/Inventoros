@@ -11,6 +11,10 @@ import Chart from './views/Chart.vue';
 import Assets from './views/Assets.vue';
 import Employees from './views/Employees.vue';
 import PurchaseReturns from './views/PurchaseReturns.vue';
+import Cheques from './views/Cheques.vue';
+import Reconcile from './views/Reconcile.vue';
+import Payroll from './views/Payroll.vue';
+import Budgets from './views/Budgets.vue';
 import Reports from './views/Reports.vue';
 import Settings from './views/Settings.vue';
 import VoucherDialog from './views/VoucherDialog.vue';
@@ -39,8 +43,12 @@ const sections = computed(() => [
     { name: 'vouchers', label: 'Vouchers' },
     { name: 'expenses', label: 'Expenses' },
     { name: 'purchase-returns', label: 'Purchase returns' },
+    { name: 'cheques', label: 'Cheques' },
+    { name: 'reconcile', label: 'Bank reconciliation' },
     { name: 'assets', label: 'Assets' },
     { name: 'employees', label: 'Employees' },
+    { name: 'payroll', label: 'Payroll' },
+    { name: 'budgets', label: 'Budgets and cost centres' },
     { name: 'chart', label: 'Accounts and banks' },
     { name: 'reports', label: 'Reports' },
     ...(store.can.manage ? [{ name: 'settings', label: 'Settings' }] : []),
@@ -82,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', readHash));
         <div class="acc">
             <PageHeader
                 title="Accounts"
-                description="Vouchers, cash and bank, parties, and the books up to the balance sheet."
+                description="Vouchers, cash and bank, cheques, payroll, budgets, and the books up to the balance sheet."
             />
 
             <p v-if="error" class="acc-message acc-message-bad">{{ error }}</p>
@@ -106,6 +114,10 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', readHash));
                 <Vouchers v-else-if="section === 'vouchers'" key="all" />
                 <Vouchers v-else-if="section === 'expenses'" key="expense" preset="expense" />
                 <PurchaseReturns v-else-if="section === 'purchase-returns'" />
+                <Cheques v-else-if="section === 'cheques'" />
+                <Reconcile v-else-if="section === 'reconcile'" />
+                <Payroll v-else-if="section === 'payroll'" />
+                <Budgets v-else-if="section === 'budgets'" @report="showReport" />
                 <Assets v-else-if="section === 'assets'" />
                 <Employees v-else-if="section === 'employees'" @report="showReport" />
                 <Chart v-else-if="section === 'chart'" @report="showReport" />

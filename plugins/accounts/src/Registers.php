@@ -189,6 +189,7 @@ final class Registers
                 'phone' => $e->phone, 'national_id' => $e->national_id,
                 'joined_on' => $e->joined_on ? Books::day($e->joined_on) : null,
                 'salary' => Books::money($e->salary), 'is_active' => (bool) $e->is_active, 'notes' => $e->notes,
+                'allowance' => Books::money($e->allowance ?? 0), 'tax' => Books::money($e->tax ?? 0),
                 'advance' => $advances[(int) $e->id] ?? 0.0,
             ])->all();
     }
@@ -201,6 +202,7 @@ final class Registers
             'national_id' => $data['national_id'] ?? null,
             'joined_on' => ! empty($data['joined_on']) ? Books::day($data['joined_on']) : null,
             'salary' => Books::fmt($data['salary'] ?? 0), 'is_active' => (bool) ($data['is_active'] ?? true),
+            'allowance' => Books::fmt($data['allowance'] ?? 0), 'tax' => Books::fmt($data['tax'] ?? 0),
             'notes' => $data['notes'] ?? null, 'updated_at' => now(),
         ];
         if ($id === null) {

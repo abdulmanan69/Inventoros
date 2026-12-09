@@ -14,7 +14,7 @@ const table = ref(null);
 const moneyAccounts = computed(() => accountsOf((a) => ['cash', 'bank'].includes(a.kind)));
 const advancesAccount = computed(() => store.accounts.find((a) => a.system_key === 'advances'));
 
-const form = reactive({ id: null, name: '', code: '', designation: '', phone: '', national_id: '', joined_on: '', salary: '', is_active: true, notes: '' });
+const form = reactive({ id: null, name: '', code: '', designation: '', phone: '', national_id: '', joined_on: '', salary: '', allowance: '', tax: '', is_active: true, notes: '' });
 const pay = reactive({ employee_id: null, name: '', month: store.today.slice(0, 7), date: store.today, amount: '', deduct_advance: '', account_id: null, advance: 0 });
 const advance = reactive({ employee_id: null, name: '', date: store.today, amount: '', account_id: null });
 
@@ -37,13 +37,14 @@ function edit(employee = null) {
     open('form');
     Object.assign(form, employee
         ? { ...employee, code: employee.code || '', designation: employee.designation || '', phone: employee.phone || '', national_id: employee.national_id || '', joined_on: employee.joined_on || '', notes: employee.notes || '' }
-        : { id: null, name: '', code: '', designation: '', phone: '', national_id: '', joined_on: '', salary: '', is_active: true, notes: '' });
+        : { id: null, name: '', code: '', designation: '', phone: '', national_id: '', joined_on: '', salary: '', allowance: '', tax: '', is_active: true, notes: '' });
 }
 
 async function save() {
     const result = await post(form.id ? `employees/${form.id}` : 'employees', {
         name: form.name, code: form.code || null, designation: form.designation || null, phone: form.phone || null,
         national_id: form.national_id || null, joined_on: form.joined_on || null, salary: form.salary || 0,
+        allowance: form.allowance || 0, tax: form.tax || 0,
         is_active: form.is_active, notes: form.notes || null,
     });
     if (!result.ok) {
@@ -153,6 +154,14 @@ onMounted(load);
                 <label class="acc-field">
                     <span>Monthly salary</span>
                     <input v-model="form.salary" type="number" min="0" step="0.01" class="acc-input acc-num">
+                </label>
+                <label class="acc-field">
+                    <span>Monthly allowances</span>
+                    <input v-model="form.allowance" type="number" min="0" step="0.01" class="acc-input acc-num">
+                </label>
+                <label class="acc-field">
+                    <span>Monthly income tax to hold back</span>
+                    <input v-model="form.tax" type="number" min="0" step="0.01" class="acc-input acc-num">
                 </label>
             </div>
             <label class="acc-field" style="margin-top: 12px;">

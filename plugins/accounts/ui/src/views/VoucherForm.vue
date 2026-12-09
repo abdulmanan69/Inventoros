@@ -42,13 +42,16 @@ const lineAccounts = computed(() => accountsOf((account) => {
     return free.value || account.id !== form.moneyAccountId;
 }));
 
-const blank = () => ({ account_id: null, party: null, amount: '', debit: '', credit: '', memo: '' });
+const blank = () => ({ account_id: null, party: null, amount: '', debit: '', credit: '', memo: '', cost_centre_id: null });
+const centres = computed(() => store.costCentres.filter((entry) => entry.is_active));
 
 const form = reactive({
     date: store.today,
     narration: '',
     reference: '',
     payee: '',
+    currency: '',
+    rate: '',
     moneyAccountId: null,
     lines: [blank(), blank()],
 });
@@ -60,6 +63,8 @@ function reset() {
     form.narration = '';
     form.reference = '';
     form.payee = '';
+    form.currency = '';
+    form.rate = '';
     form.moneyAccountId = moneyAccounts.value[0]?.id ?? null;
     form.lines = free.value ? [blank(), blank()] : [blank()];
     if (shortcut.value) {
@@ -95,6 +100,13 @@ const totals = computed(() => {
     return { debit: amount, credit: amount, difference: 0 };
 });
 
+// A currency other than the organization's own: amounts are typed in it and
+// kept in the books at the rate given.
+const foreign = computed(() => {
+    const code = form.currency.trim().toUpperCase();
+    return code.length === 3 && code !== String(store.currency).toUpperCase() ? code : '';
+});
+
 function addLine() {
     form.lines.push(blank());
 }
@@ -121,6 +133,7 @@ function buildLines() {
             party_type: line.party?.type || null,
             party_id: line.party?.id || null,
             memo: line.memo || null,
+            cost_centre_id: line.cost_centre_id || null,
         });
     });
     if (!free.value && lines.length) {
@@ -152,6 +165,10 @@ async function save() {
         error.value = 'Debits and credits must be equal.';
         return;
     }
+    if (foreign.value && !(Number(form.rate) > 0)) {
+        error.value = `Enter how many ${store.currency} one ${foreign.value} is worth.`;
+        return;
+    }
     saving.value = true;
     let type = props.type;
     if (shortcut.value) {
@@ -164,6 +181,8 @@ async function save() {
         narration: form.narration || null,
         reference: form.reference || null,
         payee: form.payee || null,
+        currency: foreign.value || null,
+        rate: foreign.value ? Number(form.rate) : null,
         lines,
     });
     saving.value = false;
@@ -204,6 +223,14 @@ async function save() {
                 <span>Reference (cheque, bill or slip number)</span>
                 <input v-model="form.reference" type="text" class="acc-input" maxlength="120">
             </label>
+            <label class="acc-field">
+                <span>Currency (leave empty for {{ store.currency }})</span>
+                <input v-model="form.currency" type="text" class="acc-input" maxlength="3" placeholder="USD" style="text-transform: uppercase;">
+            </label>
+            <label v-if="foreign" class="acc-field">
+                <span>{{ store.currency }} for one {{ foreign }}</span>
+                <input v-model="form.rate" type="number" min="0" step="0.000001" class="acc-input acc-num" required>
+            </label>
         </div>
 
         <div class="acc-table-wrap" style="margin-top: 16px;">
@@ -213,6 +240,7 @@ async function save() {
                         <th style="min-width: 220px;">{{ type === 'expense' ? 'Expense head' : 'Account' }}</th>
                         <th style="min-width: 220px;">Party</th>
                         <th style="min-width: 160px;">Note</th>
+                        <th v-if="centres.length" style="min-width: 160px;">Cost centre</th>
                         <template v-if="free">
                             <th class="acc-num" style="width: 130px;">Debit</th>
                             <th class="acc-num" style="width: 130px;">Credit</th>
@@ -241,6 +269,12 @@ async function save() {
                         </td>
                         <td>
                             <input v-model="line.memo" type="text" class="acc-input" maxlength="255" aria-label="Note">
+                        </td>
+                        <td v-if="centres.length">
+                            <select v-model="line.cost_centre_id" class="acc-select" aria-label="Cost centre">
+                                <option :value="null">None</option>
+                                <option v-for="entry in centres" :key="entry.id" :value="entry.id">{{ entry.code }} {{ entry.name }}</option>
+                            </select>
                         </td>
                         <template v-if="free">
                             <td>
@@ -290,7 +324,7 @@ async function save() {
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3">
+                        <td :colspan="centres.length ? 4 : 3">
                             <button type="button" class="acc-btn acc-btn-small" @click="addLine">Add line</button>
                         </td>
                         <template v-if="free">
@@ -306,6 +340,10 @@ async function save() {
 
         <p v-if="free && totals.difference !== 0" class="acc-small acc-neg">
             Out of balance by {{ figure(Math.abs(totals.difference)) }}
+        </p>
+
+        <p v-if="foreign && Number(form.rate) > 0" class="acc-small acc-muted">
+            Amounts are in {{ foreign }}. In the books: {{ figure(totals.debit * Number(form.rate)) || '0.00' }} {{ store.currency }}.
         </p>
 
         <label class="acc-field" style="margin-top: 12px;">

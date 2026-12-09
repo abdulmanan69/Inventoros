@@ -484,6 +484,280 @@ final class AccountsTest extends TestCase
         new \Plugins\Accounts\Books($this->admin->organization_id);
     }
 
+    public function test_cost_centres_split_income_and_expense(): void
+    {
+        $centres = $this->postJson('/p/accounts/actions/cost-centres', ['code' => 'LHR', 'name' => 'Lahore branch'])
+            ->assertOk()->json('cost_centres');
+        $this->postJson('/p/accounts/actions/cost-centres', ['code' => 'LHR', 'name' => 'Again'])->assertStatus(422);
+        $centre = $centres[0]['id'];
+        $this->assertSame('LHR', $this->getJson('/p/accounts/data/boot')->json('cost_centres.0.code'));
+
+        $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'expense', 'date' => now()->toDateString(),
+            'lines' => [
+                ['account_id' => $this->account('6100'), 'debit' => 700, 'credit' => 0, 'cost_centre_id' => $centre],
+                ['account_id' => $this->account('6200'), 'debit' => 300, 'credit' => 0],
+                ['account_id' => $this->account('cash'), 'debit' => 0, 'credit' => 1000],
+            ],
+        ])->assertOk()->assertJsonPath('voucher.lines.0.cost_centre', 'Lahore branch');
+
+        // A cost centre that is not this organization's is refused.
+        $this->journal([
+            ['account_id' => $this->account('cash'), 'debit' => 10, 'credit' => 0, 'cost_centre_id' => 999999],
+            ['account_id' => $this->account('capital'), 'debit' => 0, 'credit' => 10],
+        ])->assertStatus(422);
+
+        $report = $this->getJson('/p/accounts/data/report/cost-centres')->assertOk()->json();
+        $this->assertSame('LHR', $report['rows'][0]['code']);
+        $this->assertMoney(700, $report['rows'][0]['expense']);
+        $this->assertSame('No cost centre', $report['rows'][1]['name']);
+        $this->assertMoney(300, $report['rows'][1]['expense']);
+        $this->assertMoney(1000, $report['total_expense']);
+
+        // One with entries is kept.
+        $this->postJson("/p/accounts/actions/cost-centres/{$centre}/delete")->assertStatus(422);
+    }
+
+    public function test_a_budget_is_compared_with_what_was_spent(): void
+    {
+        $rent = $this->account('6100');
+        $year = (int) now()->year;
+
+        $this->postJson('/p/accounts/actions/budgets', [
+            'year' => $year, 'rows' => [['account_id' => $rent, 'months' => array_fill(0, 12, 1000)]],
+        ])->assertOk();
+        // Only income and expense accounts take a budget.
+        $this->postJson('/p/accounts/actions/budgets', [
+            'year' => $year, 'rows' => [['account_id' => $this->account('cash'), 'months' => array_fill(0, 12, 5)]],
+        ])->assertStatus(422);
+
+        $stored = collect($this->getJson('/p/accounts/data/budgets?year='.$year)->assertOk()->json('rows'))->firstWhere('account_id', $rent);
+        $this->assertMoney(1000, $stored['months'][0]);
+        $this->assertMoney(1000, $stored['months'][11]);
+
+        $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'expense', 'date' => now()->toDateString(),
+            'lines' => [
+                ['account_id' => $rent, 'debit' => 1200, 'credit' => 0],
+                ['account_id' => $this->account('cash'), 'debit' => 0, 'credit' => 1200],
+            ],
+        ])->assertOk();
+
+        $report = $this->getJson('/p/accounts/data/report/budget')->assertOk()->json();
+        $row = collect($report['rows'])->firstWhere('id', $rent);
+        $this->assertMoney(1000, $row['budget']);
+        $this->assertMoney(1200, $row['actual']);
+        $this->assertMoney(-200, $row['variance']);
+        $this->assertMoney(120, $row['used']);
+        $this->assertMoney(1000, $report['expense_budget']);
+        $this->assertMoney(-1200, $report['profit_actual']);
+    }
+
+    public function test_cheques_wait_in_hand_until_they_clear_or_bounce(): void
+    {
+        $organization = $this->admin->organization;
+        $customer = $this->makeCustomer($organization, 'Cheque Buyer');
+        $supplier = Supplier::create(['organization_id' => $organization->id, 'name' => 'Wholesaler', 'email' => 'w@example.test', 'is_active' => true]);
+        $bank = $this->account('bank');
+        $today = now()->toDateString();
+        $due = now()->addDays(10)->toDateString();
+        $find = fn (array $list, string $number) => collect($list['rows'])->firstWhere('cheque_no', $number);
+
+        $this->journal([
+            ['account_id' => $this->account('receivable'), 'debit' => 500, 'credit' => 0, 'party_type' => 'customer', 'party_id' => $customer->id],
+            ['account_id' => $this->account('sales'), 'debit' => 0, 'credit' => 500],
+        ])->assertOk();
+
+        // A post-dated cheque from the customer settles what they owe, but is not money in the bank yet.
+        $list = $this->postJson('/p/accounts/actions/cheques', [
+            'direction' => 'received', 'cheque_no' => 'C-100', 'bank_name' => 'HBL', 'cheque_date' => $due, 'date' => $today,
+            'amount' => 500, 'party_type' => 'customer', 'party_id' => $customer->id,
+        ])->assertOk()->json();
+        $this->assertMoney(500, $list['pending_received']);
+        $this->assertMoney(0, $this->balance('receivable'));
+        $this->assertMoney(500, $this->balance('cheques_in_hand'));
+        $this->assertMoney(0, $this->balance('bank'));
+        $id = $find($list, 'C-100')['id'];
+        $this->assertSame('Cheque Buyer', $find($list, 'C-100')['party_name']);
+
+        // It cannot clear before the date written on it.
+        $this->postJson("/p/accounts/actions/cheques/{$id}/clear", ['date' => $today, 'bank_account_id' => $bank])->assertStatus(422);
+        $list = $this->postJson("/p/accounts/actions/cheques/{$id}/clear", ['date' => $due, 'bank_account_id' => $bank])->assertOk()->json();
+        $this->assertSame('cleared', $find($list, 'C-100')['status']);
+        $this->assertMoney(500, $this->balance('bank'));
+        $this->assertMoney(0, $this->balance('cheques_in_hand'));
+        $this->postJson("/p/accounts/actions/cheques/{$id}/clear", ['date' => $due, 'bank_account_id' => $bank])->assertStatus(422);
+
+        // A cheque given to a supplier that the bank returns: the debt comes back.
+        $this->postJson('/p/accounts/actions/cheques', [
+            'direction' => 'issued', 'cheque_no' => 'P-7', 'cheque_date' => $today, 'date' => $today, 'amount' => 300,
+            'party_type' => 'supplier', 'party_id' => $supplier->id,
+        ])->assertStatus(422);
+        $list = $this->postJson('/p/accounts/actions/cheques', [
+            'direction' => 'issued', 'cheque_no' => 'P-7', 'cheque_date' => $today, 'date' => $today, 'amount' => 300,
+            'party_type' => 'supplier', 'party_id' => $supplier->id, 'bank_account_id' => $bank,
+        ])->assertOk()->json();
+        $this->assertMoney(300, $list['pending_issued']);
+        $this->assertMoney(300, $this->balance('payable'));
+        $this->assertMoney(-300, $this->balance('cheques_issued'));
+        $issued = $find($list, 'P-7')['id'];
+        $list = $this->postJson("/p/accounts/actions/cheques/{$issued}/bounce", ['date' => $today])->assertOk()->json();
+        $this->assertSame('bounced', $find($list, 'P-7')['status']);
+        $this->assertMoney(0, $this->balance('payable'));
+        $this->assertMoney(0, $this->balance('cheques_issued'));
+        $this->assertMoney(500, $this->balance('bank'));
+
+        // One entered by mistake is withdrawn with its voucher.
+        $list = $this->postJson('/p/accounts/actions/cheques', [
+            'direction' => 'received', 'cheque_no' => 'C-101', 'cheque_date' => $today, 'date' => $today, 'amount' => 50,
+            'account_id' => $this->account('capital'), 'party_name' => 'Owner',
+        ])->assertOk()->json();
+        $this->assertMoney(50, $this->balance('cheques_in_hand'));
+        $mistake = $find($list, 'C-101')['id'];
+        $list = $this->postJson("/p/accounts/actions/cheques/{$mistake}/cancel")->assertOk()->json();
+        $this->assertSame('cancelled', $find($list, 'C-101')['status']);
+        $this->assertMoney(0, $this->balance('cheques_in_hand'));
+        $this->assertMoney(0, $list['pending_received']);
+    }
+
+    public function test_bank_entries_are_ticked_off_against_the_statement(): void
+    {
+        $bank = $this->account('bank');
+        $today = now()->toDateString();
+        $url = '/p/accounts/data/reconciliation?account_id='.$bank;
+
+        $this->journal([
+            ['account_id' => $bank, 'debit' => 1000, 'credit' => 0],
+            ['account_id' => $this->account('capital'), 'debit' => 0, 'credit' => 1000],
+        ])->assertOk();
+        $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'bank_payment', 'date' => $today, 'payee' => 'Landlord',
+            'lines' => [
+                ['account_id' => $this->account('6100'), 'debit' => 400, 'credit' => 0],
+                ['account_id' => $bank, 'debit' => 0, 'credit' => 400],
+            ],
+        ])->assertOk();
+
+        $open = $this->getJson($url)->assertOk()->json();
+        $this->assertMoney(600, $open['book_balance']);
+        $this->assertMoney(1000, $open['uncleared_deposits']);
+        $this->assertMoney(400, $open['uncleared_payments']);
+        $this->assertMoney(0, $open['cleared_balance']);
+        $this->assertCount(2, $open['lines']);
+        $deposit = collect($open['lines'])->first(fn ($line) => (float) $line['debit'] > 0)['id'];
+
+        $this->postJson('/p/accounts/actions/reconcile', ['account_id' => $bank, 'line_ids' => [$deposit], 'cleared_on' => $today])
+            ->assertOk()->assertJsonPath('changed', 1);
+        $after = $this->getJson($url)->assertOk()->json();
+        $this->assertMoney(1000, $after['cleared_balance']);
+        $this->assertMoney(0, $after['uncleared_deposits']);
+        $this->assertCount(1, $after['lines']);
+
+        $all = $this->getJson($url.'&all=1')->assertOk()->json('lines');
+        $this->assertCount(2, $all);
+        $this->assertSame($today, collect($all)->firstWhere('id', $deposit)['cleared_on']);
+
+        $this->postJson('/p/accounts/actions/reconcile', ['account_id' => $bank, 'line_ids' => [$deposit], 'cleared_on' => null])
+            ->assertOk()->assertJsonPath('changed', 1);
+        $this->assertMoney(0, $this->getJson($url)->json('cleared_balance'));
+
+        // Only cash and bank accounts are reconciled.
+        $this->getJson('/p/accounts/data/reconciliation?account_id='.$this->account('6100'))->assertStatus(422);
+    }
+
+    public function test_attendance_feeds_a_payslip_that_posts_the_salary(): void
+    {
+        $employee = $this->postJson('/p/accounts/actions/employees', ['name' => 'Sana', 'salary' => 3000, 'allowance' => 500, 'tax' => 100])
+            ->assertOk()->json('employees.0');
+        $this->assertMoney(500, $employee['allowance']);
+        $cash = $this->account('cash');
+        $month = '2026-04';
+
+        foreach (['2026-04-01' => 'present', '2026-04-02' => 'absent', '2026-04-03' => 'half'] as $date => $status) {
+            $this->postJson('/p/accounts/actions/attendance', [
+                'date' => $date, 'rows' => [['employee_id' => $employee['id'], 'status' => $status]],
+            ])->assertOk()->assertJsonPath('rows.0.status', $status);
+        }
+        $this->postJson('/p/accounts/actions/attendance', [
+            'date' => '2026-04-04', 'rows' => [['employee_id' => $employee['id'], 'status' => 'asleep']],
+        ])->assertStatus(422);
+
+        $row = $this->getJson('/p/accounts/data/payroll?month='.$month)->assertOk()->json('rows.0');
+        $this->assertMoney(1.5, $row['attendance']['present']);
+        $this->assertMoney(1.5, $row['attendance']['absent']);
+        // 3000 over 30 days, for a day and a half.
+        $this->assertMoney(150, $row['suggested']['absent_deduction']);
+        $this->assertNull($row['payslip']);
+
+        $slip = [
+            'employee_id' => $employee['id'], 'month' => $month, 'date' => '2026-04-30', 'account_id' => $cash,
+            'basic' => 3000, 'allowances' => 500, 'overtime' => 0, 'absent_deduction' => 150, 'other_deduction' => 0,
+            'tax' => 100, 'deduct_advance' => 0,
+        ];
+        $paid = $this->postJson('/p/accounts/actions/payslips', $slip)->assertOk()->json('rows.0.payslip');
+        $this->assertMoney(3250, $paid['net']);
+        $this->assertMoney(1.5, $paid['absent']);
+        $this->assertMoney(3350, $this->balance('salaries'));
+        $this->assertMoney(-100, $this->balance('payroll_tax'));
+        $this->assertMoney(-3250, $this->balance('cash'));
+
+        // One payslip per employee per month.
+        $this->postJson('/p/accounts/actions/payslips', $slip)->assertStatus(422);
+
+        $after = $this->postJson("/p/accounts/actions/payslips/{$paid['id']}/void", ['month' => $month])->assertOk()->json('rows.0');
+        $this->assertNull($after['payslip']);
+        $this->assertMoney(0, $this->balance('salaries'));
+        $this->assertMoney(0, $this->balance('cash'));
+    }
+
+    public function test_a_voucher_in_another_currency_is_kept_in_the_organization_currency(): void
+    {
+        $cash = $this->account('cash');
+        $today = now()->toDateString();
+
+        $voucher = $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'cash_receipt', 'date' => $today, 'currency' => 'eur', 'rate' => 1.1,
+            'lines' => [
+                ['account_id' => $cash, 'debit' => 100.33, 'credit' => 0],
+                ['account_id' => $this->account('other_income'), 'debit' => 0, 'credit' => 100.33],
+            ],
+        ])->assertOk()->json('voucher');
+        $this->assertSame('EUR', $voucher['currency']);
+        $this->assertMoney(1.1, $voucher['rate']);
+        $this->assertMoney(110.36, $voucher['amount']);
+        $this->assertMoney(100.33, $voucher['lines'][0]['fc_debit']);
+        $this->assertMoney(110.36, $this->balance('cash'));
+
+        // The organization's own currency needs no rate and keeps none.
+        $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'cash_receipt', 'date' => $today, 'currency' => 'USD', 'rate' => 5,
+            'lines' => [
+                ['account_id' => $cash, 'debit' => 10, 'credit' => 0],
+                ['account_id' => $this->account('other_income'), 'debit' => 0, 'credit' => 10],
+            ],
+        ])->assertOk()->assertJsonPath('voucher.currency', null);
+        $this->assertMoney(120.36, $this->balance('cash'));
+
+        // Another currency without a rate is refused.
+        $this->postJson('/p/accounts/actions/vouchers', [
+            'type' => 'cash_receipt', 'date' => $today, 'currency' => 'EUR',
+            'lines' => [
+                ['account_id' => $cash, 'debit' => 10, 'credit' => 0],
+                ['account_id' => $this->account('other_income'), 'debit' => 0, 'credit' => 10],
+            ],
+        ])->assertStatus(422);
+
+        // Cents lost to rounding go to exchange gain or loss, so the voucher still balances.
+        $rounded = $this->journal([
+            ['account_id' => $cash, 'debit' => 10.01, 'credit' => 0],
+            ['account_id' => $this->account('bank'), 'debit' => 10.01, 'credit' => 0],
+            ['account_id' => $this->account('capital'), 'debit' => 0, 'credit' => 20.02],
+        ], ['currency' => 'EUR', 'rate' => 3.333])->assertOk()->json('voucher');
+        $this->assertCount(4, $rounded['lines']);
+        $this->assertMoney(0.01, $this->balance('exchange'));
+        $this->assertTrue($this->getJson('/p/accounts/data/report/balance-sheet')->json('balanced'));
+    }
+
     public function test_another_organization_cannot_see_or_use_these_books(): void
     {
         $id = $this->journal([

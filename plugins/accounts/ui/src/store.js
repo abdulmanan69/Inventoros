@@ -8,6 +8,7 @@ export const store = reactive({
     organization: '',
     accounts: [],
     settings: {},
+    costCentres: [],
     can: { post: false, manage: false, stock: false },
     today: new Date().toISOString().slice(0, 10),
     ready: false,
@@ -70,6 +71,7 @@ export async function loadBoot() {
     if (result.ok) {
         store.accounts = result.data.accounts;
         store.settings = result.data.settings;
+        store.costCentres = result.data.cost_centres || [];
         store.can = result.data.can;
         store.today = result.data.today;
         store.ready = true;
@@ -109,7 +111,7 @@ export const TYPE_LABELS = {
     sales: 'Sale', receipt: 'Customer payment', refund: 'Customer refund', purchase: 'Purchase',
     sales_return: 'Sales return', purchase_return: 'Purchase return', stock: 'Stock adjustment',
     opening: 'Opening balance', depreciation: 'Depreciation', asset: 'Asset purchase',
-    disposal: 'Asset disposal', salary: 'Salary',
+    disposal: 'Asset disposal', salary: 'Salary', cheque: 'Cheque',
 };
 
 export const typeLabel = (type) => TYPE_LABELS[type] || type;

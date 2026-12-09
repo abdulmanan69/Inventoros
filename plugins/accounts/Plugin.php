@@ -4,18 +4,21 @@ use App\Http\Middleware\EnsurePluginActive;
 use Illuminate\Support\Facades\Route;
 use Plugins\Accounts\AutoPost;
 use Plugins\Accounts\Controller;
+use Plugins\Accounts\ExtrasController;
 
 require_once __DIR__.'/src/Tables.php';
 require_once __DIR__.'/src/Books.php';
 require_once __DIR__.'/src/AutoPost.php';
 require_once __DIR__.'/src/Reports.php';
 require_once __DIR__.'/src/Registers.php';
+require_once __DIR__.'/src/Extras.php';
 require_once __DIR__.'/src/Controller.php';
+require_once __DIR__.'/src/ExtrasController.php';
 
 return function (): void {
     register_permission('accounts.view', 'View accounts', 'Can open Accounts and read vouchers, ledgers and reports', 'Accounts');
-    register_permission('accounts.post', 'Post vouchers', 'Can enter vouchers, expenses, salaries, assets and purchase returns', 'Accounts');
-    register_permission('accounts.manage', 'Manage accounts', 'Can change the chart of accounts and settings, void vouchers and close periods', 'Accounts');
+    register_permission('accounts.post', 'Post vouchers', 'Can enter vouchers, expenses, cheques, attendance, salaries, assets and purchase returns', 'Accounts');
+    register_permission('accounts.manage', 'Manage accounts', 'Can change the chart of accounts, cost centres, budgets and settings, void vouchers and close periods', 'Accounts');
 
     $base = ['web', 'auth', EnsurePluginActive::class.':accounts', 'permission:accounts.view', 'throttle:600,1'];
 
@@ -30,6 +33,11 @@ return function (): void {
         Route::get('/employees', [Controller::class, 'employees'])->name('employees');
         Route::get('/purchase-returns', [Controller::class, 'purchaseReturns'])->name('purchase-returns');
         Route::get('/products', [Controller::class, 'products'])->name('products');
+        Route::get('/budgets', [ExtrasController::class, 'budgets'])->name('budgets');
+        Route::get('/cheques', [ExtrasController::class, 'cheques'])->name('cheques');
+        Route::get('/reconciliation', [ExtrasController::class, 'reconciliation'])->name('reconciliation');
+        Route::get('/attendance', [ExtrasController::class, 'attendance'])->name('attendance');
+        Route::get('/payroll', [ExtrasController::class, 'payroll'])->name('payroll');
     });
 
     Route::middleware($base)->prefix('/p/accounts/actions')->name('plg.accounts.')->group(function () {
@@ -43,6 +51,12 @@ return function (): void {
             Route::post('/salary', [Controller::class, 'paySalary'])->name('salary');
             Route::post('/purchase-returns', [Controller::class, 'storePurchaseReturn'])
                 ->middleware('permission:manage_stock')->name('purchase-returns.store');
+            Route::post('/cheques', [ExtrasController::class, 'storeCheque'])->name('cheques.store');
+            Route::post('/cheques/{id}/clear', [ExtrasController::class, 'clearCheque'])->whereNumber('id')->name('cheques.clear');
+            Route::post('/cheques/{id}/bounce', [ExtrasController::class, 'bounceCheque'])->whereNumber('id')->name('cheques.bounce');
+            Route::post('/reconcile', [ExtrasController::class, 'reconcile'])->name('reconcile');
+            Route::post('/attendance', [ExtrasController::class, 'saveAttendance'])->name('attendance.store');
+            Route::post('/payslips', [ExtrasController::class, 'storePayslip'])->name('payslips.store');
         });
 
         Route::middleware('permission:accounts.manage')->group(function () {
@@ -53,6 +67,12 @@ return function (): void {
             Route::post('/sync', [Controller::class, 'sync'])->name('sync');
             Route::post('/opening-stock', [Controller::class, 'openingStock'])->name('opening-stock');
             Route::post('/settings', [Controller::class, 'saveSettings'])->name('settings');
+            Route::post('/cost-centres', [ExtrasController::class, 'saveCostCentre'])->name('cost-centres.store');
+            Route::post('/cost-centres/{id}', [ExtrasController::class, 'saveCostCentre'])->whereNumber('id')->name('cost-centres.update');
+            Route::post('/cost-centres/{id}/delete', [ExtrasController::class, 'deleteCostCentre'])->whereNumber('id')->name('cost-centres.delete');
+            Route::post('/budgets', [ExtrasController::class, 'saveBudgets'])->name('budgets.store');
+            Route::post('/cheques/{id}/cancel', [ExtrasController::class, 'cancelCheque'])->whereNumber('id')->name('cheques.cancel');
+            Route::post('/payslips/{id}/void', [ExtrasController::class, 'voidPayslip'])->whereNumber('id')->name('payslips.void');
             Route::post('/purchase-returns/{id}/void', [Controller::class, 'voidPurchaseReturn'])
                 ->whereNumber('id')->middleware('permission:manage_stock')->name('purchase-returns.void');
         });

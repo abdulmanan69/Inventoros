@@ -1,12 +1,13 @@
 <script setup>
 /** One voucher with its lines; void and print from here. */
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { figure, get, money, post, store, typeLabel } from '../store.js';
 
 const voucher = ref(null);
 const error = ref('');
 const reason = ref('');
 const voiding = ref(false);
+const hasCentres = computed(() => (voucher.value?.lines || []).some((line) => line.cost_centre_id));
 
 async function load() {
     voucher.value = null;
@@ -70,6 +71,7 @@ watch(() => store.openVoucher, (id) => id && load());
                     <div><span class="acc-muted acc-small">Amount</span><br>{{ money(voucher.amount) }}</div>
                     <div v-if="voucher.payee"><span class="acc-muted acc-small">Party</span><br>{{ voucher.payee }}</div>
                     <div v-if="voucher.reference"><span class="acc-muted acc-small">Reference</span><br>{{ voucher.reference }}</div>
+                    <div v-if="voucher.currency"><span class="acc-muted acc-small">Entered in</span><br>{{ voucher.currency }} at {{ voucher.rate }}</div>
                 </div>
                 <p v-if="voucher.narration" style="margin: 12px 0 0;">{{ voucher.narration }}</p>
                 <p v-if="voucher.void_reason" class="acc-message acc-message-bad">Void: {{ voucher.void_reason }}</p>
@@ -81,6 +83,8 @@ watch(() => store.openVoucher, (id) => id && load());
                                 <th>Account</th>
                                 <th>Party</th>
                                 <th>Note</th>
+                                <th v-if="hasCentres">Cost centre</th>
+                                <th v-if="voucher.currency" class="acc-num">{{ voucher.currency }}</th>
                                 <th class="acc-num">Debit</th>
                                 <th class="acc-num">Credit</th>
                             </tr>
@@ -90,13 +94,15 @@ watch(() => store.openVoucher, (id) => id && load());
                                 <td>{{ line.account }}</td>
                                 <td>{{ line.party }}</td>
                                 <td>{{ line.memo }}</td>
+                                <td v-if="hasCentres">{{ line.cost_centre }}</td>
+                                <td v-if="voucher.currency" class="acc-num">{{ figure(line.fc_debit || line.fc_credit) }}</td>
                                 <td class="acc-num">{{ figure(line.debit) }}</td>
                                 <td class="acc-num">{{ figure(line.credit) }}</td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="3">Total</td>
+                                <td :colspan="3 + (hasCentres ? 1 : 0) + (voucher.currency ? 1 : 0)">Total</td>
                                 <td class="acc-num">{{ figure(voucher.amount) }}</td>
                                 <td class="acc-num">{{ figure(voucher.amount) }}</td>
                             </tr>
@@ -105,7 +111,7 @@ watch(() => store.openVoucher, (id) => id && load());
                 </div>
 
                 <p v-if="voucher.source_type" class="acc-muted acc-small" style="margin-top: 12px;">
-                    This voucher belongs to another record (a sale, purchase, asset or purchase return) and follows it. Change or cancel that record instead.
+                    This voucher belongs to another record (a sale, purchase, asset, cheque, payslip or purchase return) and follows it. Change or cancel that record instead.
                 </p>
                 <div
                     v-else-if="store.can.manage && voucher.status === 'posted'"

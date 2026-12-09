@@ -1,7 +1,7 @@
 {
     "name": "Accounts",
-    "description": "Double-entry accounting for the warehouse: vouchers, cash and bank books, expenses, assets, employees, purchase returns, party ledgers, trial balance, profit and loss and balance sheet. Sales, payments, receipts and returns post themselves.",
-    "version": "1.0.3",
+    "description": "Double-entry accounting for the warehouse: vouchers, cash and bank books, expenses, cheques, bank reconciliation, assets, employees, attendance and payslips, budgets, cost centres, purchase returns, party ledgers, trial balance, profit and loss and balance sheet. Sales, payments, receipts and returns post themselves.",
+    "version": "1.1.0",
     "author": "Abdul Manan",
     "requires": "2.0.0",
     "requires_php": "8.4.1",
