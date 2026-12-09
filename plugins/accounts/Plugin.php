@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Middleware\EnsurePluginActive;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Plugins\Accounts\AutoPost;
 use Plugins\Accounts\Controller;
 use Plugins\Accounts\ExtrasController;
+use Plugins\Accounts\Roles;
+use Plugins\Accounts\Tables;
 
 require_once __DIR__.'/src/Tables.php';
+require_once __DIR__.'/src/Roles.php';
 require_once __DIR__.'/src/Books.php';
 require_once __DIR__.'/src/AutoPost.php';
 require_once __DIR__.'/src/Reports.php';
@@ -16,6 +20,28 @@ require_once __DIR__.'/src/Controller.php';
 require_once __DIR__.'/src/ExtrasController.php';
 
 return function (): void {
+    // After an update in place the new files are live without the plugin
+    // being activated again, so bring the tables and the default roles up
+    // to date here, once per version.
+    try {
+        if (Cache::get('accounts.setup') !== Tables::VERSION) {
+            Tables::create();
+            Roles::ensureAll();
+            Cache::forever('accounts.setup', Tables::VERSION);
+        }
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    // A new organization gets the accounts roles straight away.
+    add_action('organization_created', function ($organization): void {
+        try {
+            Roles::ensureFor((int) $organization->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    });
+
     register_permission('accounts.view', 'View accounts', 'Can open Accounts and read vouchers, ledgers and reports', 'Accounts');
     register_permission('accounts.post', 'Post vouchers', 'Can enter vouchers, expenses, cheques, attendance, salaries, assets and purchase returns', 'Accounts');
     register_permission('accounts.manage', 'Manage accounts', 'Can change the chart of accounts, cost centres, budgets and settings, void vouchers and close periods', 'Accounts');

@@ -127,6 +127,7 @@
     "Approval settings saved.": "승인 설정을 저장했습니다.",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "이 인스턴스에서는 플러그인 업로드가 비활성화되어 있습니다. 활성화하려면 환경에서 INVENTOROS_ALLOW_PLUGIN_UPLOADS=true를 설정하세요. 주의: 이렇게 하면 모든 관리자가 이 서버에서 원격으로 코드를 실행할 수 있습니다. SECURITY.md를 참고하세요.",
     "Plugin uploaded successfully. You can now activate it.": "플러그인을 업로드했습니다. 이제 활성화할 수 있습니다.",
+    "Plugin updated. Its settings, data and role permissions were kept.": "플러그인을 업데이트했습니다. 설정, 데이터 및 역할 권한은 그대로 유지됩니다.",
     "Failed to upload plugin: ": "플러그인 업로드 실패: ",
     "Failed to deactivate plugin: ": "플러그인 비활성화 실패: ",
     "Failed to delete plugin: ": "플러그인 삭제 실패: ",

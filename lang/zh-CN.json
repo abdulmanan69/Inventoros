@@ -127,6 +127,7 @@
     "Approval settings saved.": "审批设置已保存。",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "此实例已禁用插件上传。要启用，请在环境中设置INVENTOROS_ALLOW_PLUGIN_UPLOADS=true。注意：这将允许任何管理员在此服务器上远程执行代码。请参阅SECURITY.md。",
     "Plugin uploaded successfully. You can now activate it.": "插件已上传，现在可以启用。",
+    "Plugin updated. Its settings, data and role permissions were kept.": "插件已更新。其设置、数据和角色权限均已保留。",
     "Failed to upload plugin: ": "插件上传失败：",
     "Failed to deactivate plugin: ": "停用插件失败：",
     "Failed to delete plugin: ": "删除插件失败：",

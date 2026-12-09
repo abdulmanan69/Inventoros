@@ -572,7 +572,7 @@ final class PluginService
      * @param  string|null  $signature  Optional base64 detached Ed25519 signature
      *                                  over the ZIP bytes. Required when
      *                                  plugins.signature.required is enabled.
-     * @return array{slug: string, path: string} The extracted plugin slug and path
+     * @return array{slug: string, path: string, updated: bool, warning: string|null} The plugin slug and path, and whether an installed plugin was updated in place
      *
      * @throws \Exception If uploads disabled, signature required/invalid, ZIP
      *                    cannot be opened, contains path-traversal entries,
@@ -602,8 +602,19 @@ final class PluginService
         // must not leave the temp file behind or touch the plugins directory.
         $this->verifyPluginSignature($tempPath, $signature);
 
+        // A package of a plugin that is already installed is an update: its
+        // files are replaced in place, so its settings, its data and the
+        // permissions granted to roles all stay. (Deleting it first would
+        // strip its permissions from every role.)
+        $installed = $this->archiveRootFolder($tempPath);
+        $updating = $installed !== null
+            && $this->isSafeSlug($installed)
+            && File::isDirectory($this->pluginsPath.'/'.$installed);
+
         try {
-            $result = $this->installFromZip($tempPath);
+            $result = $updating
+                ? $this->replaceFromZip($tempPath, $installed)
+                : $this->installFromZip($tempPath);
         } finally {
             @unlink($tempPath);
         }
@@ -611,7 +622,39 @@ final class PluginService
         // An uploaded plugin is local: the marketplace must never update it.
         Plugin::where('slug', $result['slug'])->update(['source' => null]);
 
-        return ['slug' => $result['slug'], 'path' => $result['path']];
+        return [
+            'slug' => $result['slug'],
+            'path' => $result['path'],
+            'updated' => $updating,
+            'warning' => $result['warning'] ?? null,
+        ];
+    }
+
+    /**
+     * The single top-level folder of a plugin archive (its slug), or null
+     * when the archive cannot be read. Only a peek: the archive is fully
+     * validated when it is installed.
+     */
+    private function archiveRootFolder(string $zipPath): ?string
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($zipPath) !== true) {
+            return null;
+        }
+
+        try {
+            $first = $zip->numFiles > 0 ? $zip->getNameIndex(0) : false;
+        } finally {
+            $zip->close();
+        }
+
+        if (! is_string($first)) {
+            return null;
+        }
+
+        $root = explode('/', str_replace('\\', '/', $first))[0];
+
+        return $root !== '' ? $root : null;
     }
 
     /**

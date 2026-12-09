@@ -13,8 +13,19 @@ use Illuminate\Support\Facades\Schema;
  */
 final class Tables
 {
+    /** Bumped with every change to the tables or the default roles. */
+    public const VERSION = '1.2.0';
+
     public static function create(): void
     {
+        if (! Schema::hasTable('acc_role_defaults')) {
+            // Organizations whose default roles (see Roles) are set up.
+            Schema::create('acc_role_defaults', function (Blueprint $table) {
+                $table->unsignedBigInteger('organization_id')->primary();
+                $table->timestamp('created_at')->nullable();
+            });
+        }
+
         if (! Schema::hasTable('acc_accounts')) {
             Schema::create('acc_accounts', function (Blueprint $table) {
                 $table->id();

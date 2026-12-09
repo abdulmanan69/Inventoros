@@ -127,6 +127,7 @@
     "Approval settings saved.": "Ustawienia zatwierdzania zapisane.",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "Przesyłanie wtyczek jest wyłączone w tej instancji. Ustaw INVENTOROS_ALLOW_PLUGIN_UPLOADS=true w środowisku, aby je włączyć. Uwaga: pozwala to każdemu administratorowi zdalnie wykonywać kod na tym serwerze. Zobacz SECURITY.md.",
     "Plugin uploaded successfully. You can now activate it.": "Wtyczka przesłana. Możesz ją teraz aktywować.",
+    "Plugin updated. Its settings, data and role permissions were kept.": "Wtyczka zaktualizowana. Jej ustawienia, dane i uprawnienia ról zostały zachowane.",
     "Failed to upload plugin: ": "Nie udało się przesłać wtyczki: ",
     "Failed to deactivate plugin: ": "Nie udało się dezaktywować wtyczki: ",
     "Failed to delete plugin: ": "Nie udało się usunąć wtyczki: ",

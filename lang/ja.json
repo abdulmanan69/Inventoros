@@ -127,6 +127,7 @@
     "Approval settings saved.": "承認設定を保存しました。",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "この環境ではプラグインのアップロードが無効です。有効にするには環境変数にINVENTOROS_ALLOW_PLUGIN_UPLOADS=trueを設定してください。注意：これにより、すべての管理者がこのサーバー上でリモートからコードを実行できるようになります。SECURITY.mdを参照してください。",
     "Plugin uploaded successfully. You can now activate it.": "プラグインをアップロードしました。有効化できます。",
+    "Plugin updated. Its settings, data and role permissions were kept.": "プラグインを更新しました。設定、データ、ロールの権限はそのまま保持されています。",
     "Failed to upload plugin: ": "プラグインのアップロードに失敗しました：",
     "Failed to deactivate plugin: ": "プラグインの無効化に失敗しました：",
     "Failed to delete plugin: ": "プラグインの削除に失敗しました：",

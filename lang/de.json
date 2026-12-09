@@ -127,6 +127,7 @@
     "Approval settings saved.": "Genehmigungseinstellungen gespeichert.",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "Plugin-Uploads sind auf dieser Instanz deaktiviert. Setzen Sie INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in Ihrer Umgebung, um sie zu aktivieren. Hinweis: Dadurch können alle Administratoren Code auf diesem Server aus der Ferne ausführen. Siehe SECURITY.md.",
     "Plugin uploaded successfully. You can now activate it.": "Plugin hochgeladen. Sie können es jetzt aktivieren.",
+    "Plugin updated. Its settings, data and role permissions were kept.": "Plugin aktualisiert. Einstellungen, Daten und Rollenberechtigungen wurden beibehalten.",
     "Failed to upload plugin: ": "Plugin-Upload fehlgeschlagen: ",
     "Failed to deactivate plugin: ": "Plugin-Deaktivierung fehlgeschlagen: ",
     "Failed to delete plugin: ": "Plugin-Löschung fehlgeschlagen: ",

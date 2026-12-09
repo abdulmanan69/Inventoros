@@ -127,6 +127,7 @@
     "Approval settings saved.": "تم حفظ إعدادات الموافقة.",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "رفع الإضافات معطّل في هذه النسخة. عيّن INVENTOROS_ALLOW_PLUGIN_UPLOADS=true في بيئتك لتفعيله. تنبيه: يمنح ذلك أي مسؤول إمكانية تنفيذ تعليمات برمجية عن بُعد على هذا الخادم. راجع SECURITY.md.",
     "Plugin uploaded successfully. You can now activate it.": "تم رفع الإضافة. يمكنك تفعيلها الآن.",
+    "Plugin updated. Its settings, data and role permissions were kept.": "تم تحديث الإضافة. تم الاحتفاظ بإعداداتها وبياناتها وصلاحيات الأدوار.",
     "Failed to upload plugin: ": "تعذّر رفع الإضافة: ",
     "Failed to deactivate plugin: ": "تعذّر إلغاء تفعيل الإضافة: ",
     "Failed to delete plugin: ": "تعذّر حذف الإضافة: ",

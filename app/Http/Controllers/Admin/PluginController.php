@@ -73,7 +73,9 @@ class PluginController extends Controller
             $result = $this->pluginService->uploadPlugin($request->file('plugin'), $request->input('signature'));
 
             return redirect()->route('plugins.index')
-                ->with('success', __('Plugin uploaded successfully. You can now activate it.'));
+                ->with('success', $result['updated']
+                    ? __('Plugin updated. Its settings, data and role permissions were kept.')
+                    : __('Plugin uploaded successfully. You can now activate it.'));
         } catch (\Exception $e) {
             Log::error('Plugin upload failed', [
                 'error' => $e->getMessage(),

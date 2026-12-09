@@ -127,6 +127,7 @@
     "Approval settings saved.": "Onay ayarları kaydedildi.",
     "Plugin uploads are disabled on this instance. Set INVENTOROS_ALLOW_PLUGIN_UPLOADS=true in your environment to enable. Note: this grants any admin user remote code execution on this server — see SECURITY.md.": "Bu kurulumda eklenti yükleme devre dışıdır. Etkinleştirmek için ortamınızda INVENTOROS_ALLOW_PLUGIN_UPLOADS=true ayarlayın. Dikkat: bu, tüm yöneticilere bu sunucuda uzaktan kod çalıştırma yetkisi verir. SECURITY.md dosyasına bakın.",
     "Plugin uploaded successfully. You can now activate it.": "Eklenti yüklendi. Artık etkinleştirebilirsiniz.",
+    "Plugin updated. Its settings, data and role permissions were kept.": "Eklenti güncellendi. Ayarları, verileri ve rol izinleri korundu.",
     "Failed to upload plugin: ": "Eklenti yüklenemedi: ",
     "Failed to deactivate plugin: ": "Eklenti devre dışı bırakılamadı: ",
     "Failed to delete plugin: ": "Eklenti silinemedi: ",

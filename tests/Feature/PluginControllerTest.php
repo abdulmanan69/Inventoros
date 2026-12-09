@@ -183,6 +183,43 @@ class PluginControllerTest extends TestCase
         $this->assertTrue(File::isFile(base_path('plugins/p4-happy-path/plugin.json')));
     }
 
+    public function test_uploading_an_installed_plugin_updates_it_and_keeps_role_permissions(): void
+    {
+        config(['plugins.upload_enabled' => true]);
+
+        $this->createdPluginDirs[] = base_path('plugins/p4-update');
+
+        $package = fn (string $version) => $this->makePluginZip([
+            'p4-update/plugin.json' => json_encode([
+                'name' => 'Update me', 'version' => $version, 'main_file' => 'Plugin.php',
+            ]),
+            'p4-update/Plugin.php' => "<?php
+// noop
+",
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('plugins.upload'), ['plugin' => $package('1.0.0')])
+            ->assertSessionHas('success');
+
+        $role = Role::create([
+            'organization_id' => $this->admin->organization_id,
+            'name' => 'Uses the plugin',
+            'slug' => 'uses-the-plugin',
+            'is_system' => false,
+            'permissions' => ['view_products', 'p4-update.use'],
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->post(route('plugins.upload'), ['plugin' => $package('1.1.0')]);
+
+        $response->assertRedirect(route('plugins.index'));
+        $response->assertSessionHas('success', 'Plugin updated. Its settings, data and role permissions were kept.');
+        $manifest = json_decode(File::get(base_path('plugins/p4-update/plugin.json')), true);
+        $this->assertSame('1.1.0', $manifest['version']);
+        $this->assertSame(['view_products', 'p4-update.use'], $role->refresh()->permissions);
+    }
+
     public function test_upload_rejects_zipslip_parent_directory_entry(): void
     {
         config(['plugins.upload_enabled' => true]);

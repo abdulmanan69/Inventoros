@@ -778,4 +778,44 @@ final class AccountsTest extends TestCase
             ['account_id' => $this->account('capital'), 'debit' => 0, 'credit' => 100],
         ])->assertStatus(422);
     }
+
+    public function test_default_accounts_roles_are_set_up_once_per_organization(): void
+    {
+        $org = $this->makeOrganization('Second Shop');
+        \App\Domains\Organizations\Support\DefaultJobRoles::ensureFor($org->id);
+
+        \Plugins\Accounts\Roles::ensureFor($org->id);
+
+        $permissions = fn (string $name) => json_decode((string) DB::table('roles')
+            ->where('organization_id', $org->id)->where('name', $name)->value('permissions'), true);
+
+        $accountant = $permissions('Accountant');
+        foreach (['accounts.view', 'accounts.post', 'accounts.manage', 'view_reports'] as $permission) {
+            $this->assertContains($permission, $accountant);
+        }
+        $assistant = $permissions('Accounts assistant');
+        $this->assertContains('accounts.view', $assistant);
+        $this->assertContains('accounts.post', $assistant);
+        $this->assertNotContains('accounts.manage', $assistant);
+        $this->assertNotContains('accounts.view', $permissions('Cashier'));
+
+        // An administrator's later change is never undone.
+        DB::table('roles')->where('organization_id', $org->id)->where('name', 'Accountant')
+            ->update(['permissions' => json_encode(['view_reports'])]);
+        DB::table('roles')->where('organization_id', $org->id)->where('name', 'Accounts assistant')->delete();
+
+        \Plugins\Accounts\Roles::ensureFor($org->id);
+        \Plugins\Accounts\Roles::ensureAll();
+
+        $this->assertSame(['view_reports'], $permissions('Accountant'));
+        $this->assertSame(0, DB::table('roles')->where('organization_id', $org->id)->where('name', 'Accounts assistant')->count());
+    }
+
+    public function test_the_organization_of_the_test_was_set_up_on_activation(): void
+    {
+        $org = $this->admin->organization_id;
+
+        $this->assertSame(1, DB::table('acc_role_defaults')->where('organization_id', $org)->count());
+        $this->assertSame(1, DB::table('roles')->where('organization_id', $org)->where('name', 'Accounts assistant')->count());
+    }
 }
