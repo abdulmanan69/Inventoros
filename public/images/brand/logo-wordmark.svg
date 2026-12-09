@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 256" role="img" aria-label="ApnaWarehouse">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e4496"/>
+      <stop offset="1" stop-color="#0f2454"/>
+    </linearGradient>
+  </defs>
+  <g transform="scale(0.5)">
+    <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+    <path d="M256 104 L418 400 L360 400 L256 210 L152 400 L94 400 Z" fill="#ffffff" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M256 296 L302 319 L256 342 L210 319 Z" fill="#ffd166"/>
+    <path d="M210 319 L256 342 L256 409 L210 386 Z" fill="#f5a524"/>
+    <path d="M256 342 L302 319 L302 386 L256 409 Z" fill="#d4860b"/>
+  </g>
+  <text x="304" y="166" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="112" letter-spacing="-3">
+    <tspan font-weight="500" fill="#16306b">Apna</tspan><tspan font-weight="800" fill="#0f2454">Warehouse</tspan>
+  </text>
+</svg>

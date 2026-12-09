@@ -2,7 +2,7 @@
     "name": "Scan Station",
     "description": "One screen for scanner work: look up, move, adjust, receive, count and pick stock from a handheld or keyboard-wedge scanner without a mouse.",
     "version": "1.0.0",
-    "author": "Abdul Manan",
+    "author": "ApnaWarehouse",
     "requires": "2.0.0",
     "requires_php": "8.2",
     "main_file": "Plugin.php",

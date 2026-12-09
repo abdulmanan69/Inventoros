@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/images/brand/logo-512.png" alt="Abdul Manan" width="88" height="88">
+  <img src="public/images/brand/logo-512.png" alt="ApnaWarehouse" width="88" height="88">
 </p>
 
 <h1 align="center">Inventoros</h1>
