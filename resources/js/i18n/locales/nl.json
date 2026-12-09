@@ -3033,7 +3033,9 @@
       "activeProducts": "Actieve producten",
       "orders30d": "Aangemaakte orders (30 dagen)",
       "shipments30d": "Verzonden zendingen (30 dagen)",
-      "receipts30d": "Inkoopontvangsten (30 dagen)"
+      "receipts30d": "Inkoopontvangsten (30 dagen)",
+      "deleteTitle": "Organisatie verwijderen",
+      "deletePrompt": "Typ \"{name}\" om deze organisatie te verwijderen. De leden verliezen hun toegang en de organisatie verdwijnt uit elke lijst. Dit kan niet ongedaan worden gemaakt vanuit de app."
     },
     "create": {
       "title": "Organisatie aanmaken",

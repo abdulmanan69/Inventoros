@@ -12,6 +12,7 @@ import EmptyState from '@/Components/ui/EmptyState.vue';
 import Input from '@/Components/ui/Input.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
 import Pagination from '@/Components/ui/Pagination.vue';
+import { promptDialog } from '@/lib/controls/dialogs';
 
 const props = defineProps({
     organizations: { type: Object, required: true },
@@ -43,6 +44,16 @@ function filter() {
 }
 function visit(organization, destination) {
     router.post(route('organizations.switch'), { organization_id: organization.id, destination }, { preserveState: false });
+}
+// The name must be typed: this closes the organization for everyone.
+async function remove(organization) {
+    const typed = await promptDialog(t('organizations.overview.deletePrompt', { name: organization.name }), {
+        title: t('organizations.overview.deleteTitle'),
+        confirmText: t('common.delete'),
+        danger: true,
+    });
+    if (typed === null) return;
+    router.delete(route('organizations.destroy', organization.id), { data: { name: typed }, preserveScroll: true });
 }
 </script>
 
@@ -89,6 +100,7 @@ function visit(organization, destination) {
                         <PluginSlot slot="organization-actions" :components="pluginComponents?.organizationActions" :context="{ organization }" />
                         <Button v-if="organization.id !== page.props.auth.organization?.id" variant="secondary" size="sm" @click="visit(organization)">{{ t('organizations.overview.switch') }}</Button>
                         <Badge v-else size="sm" variant="brand">{{ t('common.active') }}</Badge>
+                        <Button v-if="organization.canDelete" variant="link" size="sm" class="text-status-danger" @click="remove(organization)">{{ t('common.delete') }}</Button>
                     </div>
                 </li>
             </ul>

@@ -2904,7 +2904,9 @@
       "activeProducts": "Active products",
       "orders30d": "Orders created (30 days)",
       "shipments30d": "Shipments sent (30 days)",
-      "receipts30d": "Purchase receipts (30 days)"
+      "receipts30d": "Purchase receipts (30 days)",
+      "deleteTitle": "Delete organization",
+      "deletePrompt": "Type \"{name}\" to delete this organization. Its members lose access and it disappears from every list. This cannot be undone from the app."
     },
     "create": {
       "title": "Create organization",

@@ -3033,7 +3033,9 @@
       "activeProducts": "Aktive Produkte",
       "orders30d": "Erstellte Aufträge (30 Tage)",
       "shipments30d": "Versandte Sendungen (30 Tage)",
-      "receipts30d": "Wareneingänge aus Bestellungen (30 Tage)"
+      "receipts30d": "Wareneingänge aus Bestellungen (30 Tage)",
+      "deleteTitle": "Organisation löschen",
+      "deletePrompt": "Geben Sie \"{name}\" ein, um diese Organisation zu löschen. Ihre Mitglieder verlieren den Zugriff und sie verschwindet aus allen Listen. Das lässt sich in der App nicht rückgängig machen."
     },
     "create": {
       "title": "Organisation erstellen",

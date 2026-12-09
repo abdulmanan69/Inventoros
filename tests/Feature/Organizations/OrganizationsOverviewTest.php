@@ -56,10 +56,10 @@ final class OrganizationsOverviewTest extends TestCase
         $response->assertInertia(fn ($page) => $page->component('Organizations/Index')->missing('metrics')
             ->has('organizations.data', 2)
             ->where('organizations.data.0', [
-                'id' => $home->id, 'name' => 'Home', 'home' => true, 'role' => 'admin', 'canManageMembers' => true, 'canViewSettings' => true,
+                'id' => $home->id, 'name' => 'Home', 'home' => true, 'role' => 'admin', 'canManageMembers' => true, 'canViewSettings' => true, 'canDelete' => false,
             ])
             ->where('organizations.data.1', [
-                'id' => $client->id, 'name' => 'Client', 'home' => false, 'role' => 'member', 'canManageMembers' => false, 'canViewSettings' => false,
+                'id' => $client->id, 'name' => 'Client', 'home' => false, 'role' => 'member', 'canManageMembers' => false, 'canViewSettings' => false, 'canDelete' => false,
             ])
             ->where('pluginComponents.organizationActions.0.component', 'AccountLink')
             ->loadDeferredProps(fn ($deferred) => $deferred

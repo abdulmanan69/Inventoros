@@ -84,7 +84,19 @@ final class Roles
             }
 
             $slug = "accounts-assistant-org-{$organizationId}";
-            if (! $named(self::ASSISTANT['name']) && ! DB::table('roles')->where('slug', $slug)->exists()) {
+            $assistant = $roles->firstWhere('slug', $slug) ?? $named(self::ASSISTANT['name']);
+            if ($assistant) {
+                // Left from an earlier install: give it its accounts permissions back.
+                $current = json_decode((string) $assistant->permissions, true);
+                $current = is_array($current) ? $current : [];
+                $next = array_values(array_unique(array_merge($current, ['accounts.view', 'accounts.post'])));
+                if ($next !== $current) {
+                    DB::table('roles')->where('id', $assistant->id)->update([
+                        'permissions' => json_encode($next),
+                        'updated_at' => now(),
+                    ]);
+                }
+            } elseif (! DB::table('roles')->where('slug', $slug)->exists()) {
                 DB::table('roles')->insert([
                     'organization_id' => $organizationId,
                     'name' => self::ASSISTANT['name'],

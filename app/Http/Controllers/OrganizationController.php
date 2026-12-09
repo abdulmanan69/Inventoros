@@ -10,6 +10,7 @@ use App\Domains\Organizations\Models\User;
 use App\Domains\Organizations\Services\ActiveOrganization;
 use App\Domains\Organizations\Services\OrganizationMembershipService;
 use App\Domains\Organizations\Support\OrganizationCreation;
+use App\Domains\Platform\Support\PluginAdministration;
 use App\Domains\Reporting\Services\OrganizationOverviewService;
 use App\Domains\Stock\Services\WarehouseService;
 use App\Http\Requests\Organizations\StoreOrganizationRequest;
@@ -38,9 +39,10 @@ final class OrganizationController extends Controller
         $page = $query->when($search !== '', fn ($q) => $q->whereLike('name', '%'.$search.'%'))
             ->paginate(25)->withQueryString();
         $organizations = collect($page->items());
+        $mayDelete = OrganizationCreation::allows($viewer);
 
         return Inertia::render('Organizations/Index', [
-            'organizations' => fn () => $page->through(function (Organization $organization) use ($viewer, $active): array {
+            'organizations' => fn () => $page->through(function (Organization $organization) use ($viewer, $active, $mayDelete): array {
                 $member = $active->userIn($viewer, $organization->id);
 
                 return [
@@ -50,6 +52,9 @@ final class OrganizationController extends Controller
                     'role' => $member?->role,
                     'canManageMembers' => $member?->hasPermission(Permission::MANAGE_MEMBERS) ?? false,
                     'canViewSettings' => $member?->hasPermission(Permission::VIEW_SETTINGS) ?? false,
+                    'canDelete' => $mayDelete
+                        && $this->administers($member)
+                        && ! $this->isProtected($viewer, $organization),
                 ];
             }),
             'filters' => ['search' => $search],
@@ -103,5 +108,51 @@ final class OrganizationController extends Controller
         $active->switchTo($request, $actor, $organization->id);
 
         return redirect()->route('organization.members.index')->with('success', __('Organization created successfully.'));
+    }
+
+    /**
+     * Delete an organization the actor administers. Three are off limits:
+     * the one they are working in, their home organization and the
+     * installation's main (plugin administrator) organization. The name must
+     * be typed to confirm.
+     */
+    public function destroy(
+        Request $request,
+        int $organization,
+        OrganizationMembershipService $memberships,
+        ActiveOrganization $active,
+    ): RedirectResponse {
+        $actor = $request->user();
+        abort_unless(OrganizationCreation::allows($actor), 403);
+
+        $target = $memberships->organizationsForQuery($actor)->whereKey($organization)->firstOrFail();
+        abort_unless($this->administers($active->userIn($actor, $target->id)), 403);
+
+        if ($this->isProtected($actor, $target)) {
+            return back()->with('error', __('This organization cannot be deleted: it is the one you are working in, your home organization or the main organization of this installation. Switch to another organization first.'));
+        }
+
+        $typed = trim((string) $request->input('name'));
+        if ($typed === '' || $typed !== trim((string) $target->name)) {
+            return back()->with('error', __('The name you typed does not match. Nothing was deleted.'));
+        }
+
+        $memberships->deleteOrganization($target, $actor);
+
+        return to_route('organizations.index')->with('success', __('Organization deleted.'));
+    }
+
+    private function administers(?User $member): bool
+    {
+        return $member !== null && $member->is_admin && $member->hasPermission('manage_organization');
+    }
+
+    private function isProtected(User $actor, Organization $organization): bool
+    {
+        $id = (int) $organization->id;
+
+        return $id === (int) $actor->organization_id
+            || $id === (int) $actor->homeOrganizationId()
+            || $id === PluginAdministration::organizationId();
     }
 }

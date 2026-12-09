@@ -105,6 +105,28 @@ final class ScanStationTest extends TestCase
         $this->actingAs($member)->get('/p/scan-station')->assertForbidden();
     }
 
+    public function test_warehouse_staff_get_the_station_once_per_organization(): void
+    {
+        $org = $this->makeOrganization('Second Shop');
+        \App\Domains\Organizations\Support\DefaultJobRoles::ensureFor($org->id);
+        $permissions = fn (string $name) => json_decode((string) \Illuminate\Support\Facades\DB::table('roles')
+            ->where('organization_id', $org->id)->where('name', $name)->value('permissions'), true);
+        $this->assertNotContains('scan-station.use', $permissions('Warehouse staff'));
+
+        \Plugins\ScanStation\Roles::ensureFor($org->id);
+
+        $this->assertContains('scan-station.use', $permissions('Warehouse staff'));
+        $this->assertContains('view_products', $permissions('Warehouse staff'));
+        $this->assertNotContains('scan-station.use', $permissions('Cashier'));
+
+        // An administrator's later change is never undone.
+        \Illuminate\Support\Facades\DB::table('roles')->where('organization_id', $org->id)->where('name', 'Warehouse staff')
+            ->update(['permissions' => json_encode(['view_products'])]);
+        \Plugins\ScanStation\Roles::ensureFor($org->id);
+        \Plugins\ScanStation\Roles::ensureAll();
+        $this->assertSame(['view_products'], $permissions('Warehouse staff'));
+    }
+
     /**
      * A product with all 12 units in bin A-01, and an empty bin B-01.
      *

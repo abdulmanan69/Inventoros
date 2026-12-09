@@ -24,6 +24,8 @@ Route::get('/organizations/none', [OrganizationController::class, 'none'])->name
 Route::get('/organizations/create', [OrganizationController::class, 'create'])->name('organizations.create');
 Route::post('/organizations', [OrganizationController::class, 'store'])
     ->middleware('throttle:10,1')->name('organizations.store');
+Route::delete('/organizations/{organization}', [OrganizationController::class, 'destroy'])
+    ->whereNumber('organization')->middleware('throttle:10,1')->name('organizations.destroy');
 
 // Organization switcher (users who belong to more than one organization)
 Route::post('/organizations/switch', OrganizationSwitchController::class)

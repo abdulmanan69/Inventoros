@@ -3033,7 +3033,9 @@
       "activeProducts": "Aktywne produkty",
       "orders30d": "Utworzone zamówienia (30 dni)",
       "shipments30d": "Nadane przesyłki (30 dni)",
-      "receipts30d": "Przyjęcia zakupionych towarów (30 dni)"
+      "receipts30d": "Przyjęcia zakupionych towarów (30 dni)",
+      "deleteTitle": "Usuń organizację",
+      "deletePrompt": "Wpisz \"{name}\", aby usunąć tę organizację. Jej członkowie stracą dostęp, a organizacja zniknie ze wszystkich list. Tej operacji nie można cofnąć z poziomu aplikacji."
     },
     "create": {
       "title": "Utwórz organizację",

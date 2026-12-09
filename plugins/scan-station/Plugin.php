@@ -1,12 +1,37 @@
 <?php
 
 use App\Http\Middleware\EnsurePluginActive;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Plugins\ScanStation\Controller;
+use Plugins\ScanStation\Roles;
 
 require_once __DIR__.'/src/Controller.php';
+require_once __DIR__.'/src/Roles.php';
 
 return function (): void {
+    // After an update in place the new files are live without the plugin
+    // being activated again, so set up the default grant here, once per
+    // version.
+    try {
+        if (Cache::get('scan-station.setup') !== Roles::VERSION) {
+            Roles::createTable();
+            Roles::ensureAll();
+            Cache::forever('scan-station.setup', Roles::VERSION);
+        }
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    // A new organization's Warehouse staff role gets the station straight away.
+    add_action('organization_created', function ($organization): void {
+        try {
+            Roles::ensureFor((int) $organization->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    });
+
     register_permission('scan-station.use', 'Use the scan station', 'Can open the scan station and scan products and locations', 'Scan Station');
 
     // Each action also needs the permission its own screen asks for, so the

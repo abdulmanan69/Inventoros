@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 final class Tables
 {
     /** Bumped with every change to the tables or the default roles. */
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.2.1';
 
     public static function create(): void
     {

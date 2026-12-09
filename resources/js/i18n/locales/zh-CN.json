@@ -3033,7 +3033,9 @@
       "activeProducts": "启用的产品",
       "orders30d": "已创建订单（近 30 天）",
       "shipments30d": "已发货件（近 30 天）",
-      "receipts30d": "采购收货记录（近 30 天）"
+      "receipts30d": "采购收货记录（近 30 天）",
+      "deleteTitle": "删除组织",
+      "deletePrompt": "输入“{name}”以删除此组织。其成员将失去访问权限，该组织会从所有列表中消失。此操作无法在应用内撤销。"
     },
     "create": {
       "title": "创建组织",

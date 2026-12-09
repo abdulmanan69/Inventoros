@@ -408,6 +408,29 @@ final class OrganizationMembershipService
     }
 
     /**
+     * Close an organization for good. It is switched off and soft-deleted:
+     * it leaves every list and switcher and nobody can work in it any more,
+     * while its records stay in the database (nothing is purged, so the
+     * books and the audit trail survive). The observer records the status
+     * change and plugins hear `organization_status_changed` (false).
+     *
+     * The caller decides who may do this and which organizations are off
+     * limits (see OrganizationController::destroy).
+     *
+     * @api
+     */
+    public function deleteOrganization(Organization $organization, User $actor): void
+    {
+        DB::transaction(function () use ($organization) {
+            $target = Organization::query()->lockForUpdate()->findOrFail($organization->id);
+
+            // Off first, without a second status event: delete() records it.
+            $target->forceFill(['is_active' => false])->saveQuietly();
+            $target->delete();
+        });
+    }
+
+    /**
      * Every organization the user holds a membership row for (home
      * included), with the base role there, whether or not the organization
      * is active; deleted organizations are left out. For checks that must
