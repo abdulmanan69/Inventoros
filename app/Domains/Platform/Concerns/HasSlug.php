@@ -125,6 +125,13 @@ trait HasSlug
     {
         $query = static::where('slug', $slug);
 
+        // A soft-deleted row still holds its slug in the database, so it
+        // counts: otherwise a new record with a deleted one's name collides
+        // with the unique index.
+        if (method_exists($this, 'bootSoftDeletes')) {
+            $query->withTrashed();
+        }
+
         // Apply scope if defined
         $scopeColumn = $this->getSlugScopeColumn();
         if ($scopeColumn && isset($this->{$scopeColumn})) {

@@ -66,6 +66,18 @@ final class DeleteOrganizationTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_a_deleted_organizations_name_can_be_used_again(): void
+    {
+        $this->actingAs($this->admin)
+            ->delete(route('organizations.destroy', $this->client->id), ['name' => 'Client'])
+            ->assertSessionHas('success');
+
+        $again = $this->organization('Client');
+
+        $this->assertNotSame($this->client->id, $again->id);
+        $this->assertNotSame($this->client->fresh()?->slug ?? Organization::withTrashed()->find($this->client->id)->slug, $again->slug);
+    }
+
     public function test_a_wrong_or_missing_name_deletes_nothing(): void
     {
         foreach ([['name' => 'client'], ['name' => 'Clien'], ['name' => ''], []] as $payload) {
