@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
@@ -67,7 +68,7 @@ const checkForUpdates = async () => {
 };
 
 const performUpdate = async () => {
-    if (!confirm(t('admin.update.confirmUpdate'))) {
+    if (!await confirmDialog(t('admin.update.confirmUpdate'))) {
         return;
     }
 
@@ -99,7 +100,7 @@ const performUpdate = async () => {
 };
 
 const createBackup = async () => {
-    if (!confirm(t('admin.update.confirmBackup'))) {
+    if (!await confirmDialog(t('admin.update.confirmBackup'))) {
         return;
     }
 
@@ -121,7 +122,7 @@ const createBackup = async () => {
 };
 
 const restoreBackup = async (backupFile) => {
-    if (!confirm(t('admin.update.confirmRestore', { file: backupFile }))) {
+    if (!await confirmDialog(t('admin.update.confirmRestore', { file: backupFile }), { danger: true })) {
         return;
     }
 
@@ -151,7 +152,7 @@ const restoreBackup = async (backupFile) => {
 };
 
 const deleteBackup = async (backupFile) => {
-    if (!confirm(t('admin.update.confirmDeleteBackup', { file: backupFile }))) {
+    if (!await confirmDialog(t('admin.update.confirmDeleteBackup', { file: backupFile }), { danger: true })) {
         return;
     }
 

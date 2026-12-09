@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import { IconWarehouses } from '@/icons';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -48,14 +49,14 @@ const clearFilters = () => {
     searchWarehouses();
 };
 
-const makeDefault = (warehouse) => {
-    if (confirm(t('warehouses.default.confirm', { name: warehouse.name }))) {
+const makeDefault = async (warehouse) => {
+    if (await confirmDialog(t('warehouses.default.confirm', { name: warehouse.name }))) {
         router.post(route('warehouses.set-default', warehouse.id), {}, { preserveScroll: true });
     }
 };
 
-const deleteWarehouse = (warehouse) => {
-    if (confirm(t('warehouses.confirmDelete', { name: warehouse.name }))) {
+const deleteWarehouse = async (warehouse) => {
+    if (await confirmDialog(t('warehouses.confirmDelete', { name: warehouse.name }), { danger: true })) {
         router.delete(route('warehouses.destroy', warehouse.id));
     }
 };

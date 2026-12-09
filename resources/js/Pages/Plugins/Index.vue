@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
 import Card from '@/Components/ui/Card.vue';
@@ -48,8 +49,8 @@ const connect = () => {
     });
 };
 
-const disconnect = () => {
-    if (confirm(t('plugins.marketplace.confirmDisconnect'))) {
+const disconnect = async () => {
+    if (await confirmDialog(t('plugins.marketplace.confirmDisconnect'), { danger: true })) {
         router.delete(route('plugins.marketplace.disconnect'), { preserveScroll: true });
     }
 };
@@ -132,8 +133,8 @@ const deactivatePlugin = (slug) => {
     });
 };
 
-const deletePlugin = (slug, name) => {
-    if (confirm(t('plugins.confirmDelete', { name }))) {
+const deletePlugin = async (slug, name) => {
+    if (await confirmDialog(t('plugins.confirmDelete', { name }), { danger: true })) {
         router.delete(route('plugins.destroy', slug), {
             preserveScroll: true,
         });

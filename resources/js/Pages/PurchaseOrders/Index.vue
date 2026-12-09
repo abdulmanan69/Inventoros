@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { IconPurchaseOrders } from '@/icons';
 import TableFilters from '@/Components/ui/TableFilters.vue';
@@ -50,8 +51,8 @@ const clearFilters = () => {
     searchPOs();
 };
 
-const deletePO = (po) => {
-    if (confirm(t('purchaseOrders.confirmDelete', { number: po.po_number }))) {
+const deletePO = async (po) => {
+    if (await confirmDialog(t('purchaseOrders.confirmDelete', { number: po.po_number }), { danger: true })) {
         router.delete(route('purchase-orders.destroy', po.id));
     }
 };

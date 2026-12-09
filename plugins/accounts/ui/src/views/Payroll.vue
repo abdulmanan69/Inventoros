@@ -5,7 +5,7 @@
  * recovered and the net amount paid out.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
-import { accountLabel, accountsOf, downloadTable, figure, get, money, post, store } from '../store.js';
+import { accountLabel, accountsOf, confirmBox, downloadTable, figure, get, money, post, store } from '../store.js';
 
 const STATUSES = [
     { value: '', label: 'Not marked' },
@@ -123,7 +123,7 @@ function view(row) {
 }
 
 async function cancelSlip(row) {
-    if (!window.confirm(`Cancel the ${month.value} payslip of ${row.name}? Its salary voucher will be voided.`)) {
+    if (!await confirmBox(`Cancel the ${month.value} payslip of ${row.name}? Its salary voucher will be voided.`)) {
         return;
     }
     error.value = '';

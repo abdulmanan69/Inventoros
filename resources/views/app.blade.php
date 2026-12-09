@@ -21,7 +21,29 @@
         <link rel="icon" type="image/png" sizes="32x32" href="{{ $iconUrl('images/brand/favicon-32.png') }}">
         <link rel="icon" type="image/png" sizes="16x16" href="{{ $iconUrl('images/brand/favicon-16.png') }}">
         <link rel="apple-touch-icon" href="{{ $iconUrl('apple-touch-icon.png') }}">
-        <meta name="theme-color" content="#2563eb">
+        <meta name="theme-color" content="#1e4496">
+
+        <!-- Link previews (WhatsApp, Slack, LinkedIn, X). Fixed text only:
+             nothing from the page itself, which sits behind the sign-in. -->
+        @php
+            $shareName = config('app.name', 'Inventoros');
+            $shareText = __('Stock, orders, purchasing and accounts in one place.');
+        @endphp
+        <meta name="description" content="{{ $shareText }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ $shareName }}">
+        <meta property="og:title" content="{{ $shareName }}">
+        <meta property="og:description" content="{{ $shareText }}">
+        <meta property="og:url" content="{{ url('/') }}">
+        <meta property="og:image" content="{{ $iconUrl('images/brand/og-image.png') }}">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="{{ $shareName }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $shareName }}">
+        <meta name="twitter:description" content="{{ $shareText }}">
+        <meta name="twitter:image" content="{{ $iconUrl('images/brand/og-image.png') }}">
 
         <!-- Scripts -->
         @routes(nonce: \Illuminate\Support\Facades\Vite::cspNonce())

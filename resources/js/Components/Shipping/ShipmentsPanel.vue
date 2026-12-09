@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { displayCalendarDate, displayDate } from '@/lib/dates';
 import { formatMoney as formatAppMoney } from '@/lib/money';
 import Card from '@/Components/ui/Card.vue';
@@ -46,8 +47,8 @@ const openShip = (shipment = null) => {
     showModal.value = true;
 };
 
-const post = (name, shipment, confirmMessage = null) => {
-    if (confirmMessage && !window.confirm(confirmMessage)) return;
+const post = async (name, shipment, confirmMessage = null) => {
+    if (confirmMessage && !await confirmDialog(confirmMessage)) return;
     acting.value = shipment.id;
     router.post(route(name, shipment.id), {}, {
         preserveScroll: true,

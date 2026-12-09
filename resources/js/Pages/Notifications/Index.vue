@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
 import Card from '@/Components/ui/Card.vue';
@@ -69,23 +70,23 @@ const viewNotification = (notification) => {
     else router.visit(notification.action_url);
 };
 
-const markAllAsRead = () => {
+const markAllAsRead = async () => {
     if (pendingAction.value) return;
-    if (confirm(t('notifications.confirmMarkAllRead'))) {
+    if (await confirmDialog(t('notifications.confirmMarkAllRead'))) {
         router.post(route('notifications.mark-all-read'), {}, visitOptions('all'));
     }
 };
 
-const deleteNotification = (notification) => {
+const deleteNotification = async (notification) => {
     if (pendingAction.value) return;
-    if (confirm(t('notifications.confirmDelete'))) {
+    if (await confirmDialog(t('notifications.confirmDelete'), { danger: true })) {
         router.delete(route('notifications.destroy', notification.id), visitOptions(`delete:${notification.id}`));
     }
 };
 
-const clearRead = () => {
+const clearRead = async () => {
     if (pendingAction.value) return;
-    if (confirm(t('notifications.confirmClearRead'))) {
+    if (await confirmDialog(t('notifications.confirmClearRead'), { danger: true })) {
         router.delete(route('notifications.clear-read'), visitOptions('clear'));
     }
 };

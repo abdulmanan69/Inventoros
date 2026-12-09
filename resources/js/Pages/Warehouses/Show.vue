@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -23,14 +24,14 @@ const props = defineProps({
     stats: Object,
 });
 
-const makeDefault = () => {
-    if (confirm(t('warehouses.default.confirm', { name: props.warehouse.name }))) {
+const makeDefault = async () => {
+    if (await confirmDialog(t('warehouses.default.confirm', { name: props.warehouse.name }))) {
         router.post(route('warehouses.set-default', props.warehouse.id), {}, { preserveScroll: true });
     }
 };
 
-const deleteWarehouse = () => {
-    if (confirm(t('warehouses.confirmDelete', { name: props.warehouse.name }))) {
+const deleteWarehouse = async () => {
+    if (await confirmDialog(t('warehouses.confirmDelete', { name: props.warehouse.name }), { danger: true })) {
         router.delete(route('warehouses.destroy', props.warehouse.id));
     }
 };

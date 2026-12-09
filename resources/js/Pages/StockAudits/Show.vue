@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -166,8 +167,8 @@ const canEdit = computed(() => props.audit.status === 'draft' && hasPermission('
 const canDelete = computed(() => props.audit.status === 'draft' && hasPermission('manage_stock_audits'));
 const canCount = computed(() => props.audit.status === 'in_progress' && hasPermission('manage_stock_audits'));
 
-const startAudit = () => {
-    if (!confirm(t('stockAudits.show.startConfirm'))) return;
+const startAudit = async () => {
+    if (!await confirmDialog(t('stockAudits.show.startConfirm'))) return;
     processing.value = true;
     router.post(route('stock-audits.start', props.audit.id), {}, {
         onFinish: () => { processing.value = false; },
@@ -178,22 +179,22 @@ const startAudit = () => {
 // confirmation, which the server also requires (allow_uncounted).
 const uncountedCount = computed(() => props.summary.total_items - props.summary.counted_items);
 
-const completeAudit = () => {
+const completeAudit = async () => {
     if (draftCount.value > 0 || savingCount.value || syncingDrafts.value || pendingScans.value > 0 || !online.value) return;
     const total = props.summary.total_items;
     const uncounted = uncountedCount.value;
     const message = uncounted > 0
         ? t('stockAudits.completeUncountedConfirm', { uncounted, total })
         : t('stockAudits.completeConfirm');
-    if (!confirm(message)) return;
+    if (!await confirmDialog(message)) return;
     processing.value = true;
     router.post(route('stock-audits.complete', props.audit.id), { allow_uncounted: uncounted > 0 }, {
         onFinish: () => { processing.value = false; },
     });
 };
 
-const deleteAudit = () => {
-    if (!confirm(t('stockAudits.show.deleteConfirm'))) return;
+const deleteAudit = async () => {
+    if (!await confirmDialog(t('stockAudits.show.deleteConfirm'), { danger: true })) return;
     processing.value = true;
     router.delete(route('stock-audits.destroy', props.audit.id), {
         onFinish: () => { processing.value = false; },
@@ -324,23 +325,23 @@ const sendDrafts = async () => {
     }
 };
 
-const discardDraft = (item) => {
-    if (savingCount.value || syncingDrafts.value || pendingScans.value > 0 || !confirm(t('stockAudits.drafts.discardConfirm'))) return;
+const discardDraft = async (item) => {
+    if (savingCount.value || syncingDrafts.value || pendingScans.value > 0 || !await confirmDialog(t('stockAudits.drafts.discardConfirm'), { danger: true })) return;
     if (editingItemId.value === item.id) cancelCounting();
     forget(item.id);
     draftMessage.value = '';
 };
 
-const discardAllDrafts = () => {
-    if (savingCount.value || syncingDrafts.value || pendingScans.value > 0 || !confirm(t('stockAudits.drafts.discardAllConfirm'))) return;
+const discardAllDrafts = async () => {
+    if (savingCount.value || syncingDrafts.value || pendingScans.value > 0 || !await confirmDialog(t('stockAudits.drafts.discardAllConfirm'), { danger: true })) return;
     cancelCounting();
     clearDrafts();
     draftMessage.value = '';
 };
 
-const reviewLatestCount = (item) => {
+const reviewLatestCount = async (item) => {
     if (savingCount.value || syncingDrafts.value) return;
-    if (!confirm(t('stockAudits.drafts.reviewConfirm', { count: item.counted_quantity ?? t('auditLabels.notCounted'), notes: item.notes || '-' }))) return;
+    if (!await confirmDialog(t('stockAudits.drafts.reviewConfirm', { count: item.counted_quantity ?? t('auditLabels.notCounted'), notes: item.notes || '-' }))) return;
     editingRevision.value = item.count_revision;
     remember(item, countValue.value, countNotes.value, editingRevision.value);
 };

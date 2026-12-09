@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import { useCurrency } from '@/composables/useCurrency';
 
@@ -98,8 +99,8 @@ const savePassword = (contact) => {
     });
 };
 
-const revokeContact = (contact) => {
-    if (confirm(t('portal.staff.confirmRevoke', { email: contact.email }))) {
+const revokeContact = async (contact) => {
+    if (await confirmDialog(t('portal.staff.confirmRevoke', { email: contact.email }), { danger: true })) {
         router.delete(route('customers.contacts.destroy', [props.customer.id, contact.id]), { preserveScroll: true });
     }
 };
@@ -117,8 +118,8 @@ const contactDetail = (contact) => {
         : t('portal.staff.neverSignedIn');
 };
 
-const deleteCustomer = () => {
-    if (confirm(t('products.confirmDelete', { name: props.customer.name }))) {
+const deleteCustomer = async () => {
+    if (await confirmDialog(t('products.confirmDelete', { name: props.customer.name }), { danger: true })) {
         router.delete(route('customers.destroy', props.customer.id));
     }
 };

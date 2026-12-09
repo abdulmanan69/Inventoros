@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import TableFilters from '@/Components/ui/TableFilters.vue';
 import TableViewport from '@/Components/ui/TableViewport.vue';
@@ -58,8 +59,8 @@ const heldIn = (reservation) => {
     return t('reservations.productTotal');
 };
 
-const release = (reservation) => {
-    if (!confirm(t('reservations.confirmRelease', { reference: reservation.owner_reference, owner: reservation.owner_type }))) {
+const release = async (reservation) => {
+    if (!await confirmDialog(t('reservations.confirmRelease', { reference: reservation.owner_reference, owner: reservation.owner_type }))) {
         return;
     }
     router.post(route('reservations.release', reservation.id), {}, { preserveScroll: true });

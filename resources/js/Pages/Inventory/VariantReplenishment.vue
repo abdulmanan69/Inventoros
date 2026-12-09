@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import axios from 'axios';
@@ -90,8 +91,8 @@ function draft(policy) {
     router.post(route('variant-replenishment.draft', policy.id), {}, { onFinish: () => { processingId.value = null; } });
 }
 
-function remove(policy) {
-    if (confirm(t('variantReplenishment.confirmDelete'))) router.delete(route('variant-replenishment.destroy', policy.id));
+async function remove(policy) {
+    if (await confirmDialog(t('variantReplenishment.confirmDelete'), { danger: true })) router.delete(route('variant-replenishment.destroy', policy.id));
 }
 </script>
 

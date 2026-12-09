@@ -8,6 +8,7 @@ import { ZiggyVue } from 'ziggy-js';
 import i18n, { applyServerLocale, initializeLocale, loadLocaleMessages } from './i18n';
 import { applyRegionalProp } from './lib/formatSettings';
 import { applyActiveOrganization, withOrganizationHeader } from './lib/activeOrganization';
+import { installControls, refreshDateFields } from './lib/controls';
 import { installPluginRuntime, loadPluginAssets, resolveRuntimePage } from './plugins/runtime';
 
 const appName = document.querySelector('meta[name="application-name"]')?.content || 'Inventoros';
@@ -15,6 +16,10 @@ const appName = document.querySelector('meta[name="application-name"]')?.content
 // window.Inventoros: Vue plus the plugin SDK, for pre-built plugin bundles
 // that are imported at runtime (see ./plugins/runtime.js).
 installPluginRuntime();
+
+// The app's own dropdown lists, calendars and confirm boxes, on every screen
+// (core and plugins) in place of the browser's.
+installControls({ t: (key) => i18n.global.t(key), locale: () => i18n.global.locale.value });
 
 // Glob patterns for pages
 const pages = import.meta.glob('./Pages/**/*.vue');
@@ -61,7 +66,10 @@ createInertiaApp({
 
         // Money and dates follow the organization's regional settings.
         applyRegionalProp(props.initialPage?.props?.regional);
-        router.on('navigate', (event) => applyRegionalProp(event.detail.page.props.regional));
+        router.on('navigate', (event) => {
+            applyRegionalProp(event.detail.page.props.regional);
+            refreshDateFields();
+        });
 
         // Send the organization each page was rendered for with every
         // request, so a stale tab cannot write into another organization.

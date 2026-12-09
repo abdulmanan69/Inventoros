@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
@@ -29,8 +30,8 @@ const dataSourceLabel = (key) => {
     return props.dataSources?.[key]?.label || key;
 };
 
-const deleteReport = (report) => {
-    if (confirm(t('reportBuilder.confirmDelete'))) {
+const deleteReport = async (report) => {
+    if (await confirmDialog(t('reportBuilder.confirmDelete'), { danger: true })) {
         router.delete(route('reports.builder.destroy', report.id));
     }
 };

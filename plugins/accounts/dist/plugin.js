@@ -127,27 +127,38 @@ function $(e, t) {
 	let r = new Blob([`﻿${n.join("\r\n")}`], { type: "text/csv;charset=utf-8" }), i = document.createElement("a");
 	i.href = URL.createObjectURL(r), i.download = `${t}.csv`, document.body.appendChild(i), i.click(), i.remove(), URL.revokeObjectURL(i.href);
 }
+function Tn(e, t = { danger: !0 }) {
+	let n = window.Inventoros?.dialogs;
+	return n ? n.confirm(e, t) : Promise.resolve(window.confirm(e));
+}
+function En(e, t = "") {
+	let n = window.Inventoros?.dialogs;
+	return n ? n.prompt(e, {
+		value: t,
+		type: "number"
+	}) : Promise.resolve(window.prompt(e, t));
+}
 // plugins/accounts/ui/src/views/Dashboard.vue
-var Tn = {
+var Dn = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, En = {
+}, On = {
 	key: 1,
 	class: "acc-muted"
-}, Dn = { class: "acc-tiles" }, On = { class: "acc-tile" }, kn = { class: "acc-tile" }, An = { class: "acc-tile" }, jn = { class: "acc-tile" }, Mn = { class: "acc-tile" }, Nn = {
+}, kn = { class: "acc-tiles" }, An = { class: "acc-tile" }, jn = { class: "acc-tile" }, Mn = { class: "acc-tile" }, Nn = { class: "acc-tile" }, Pn = { class: "acc-tile" }, Fn = {
 	class: "acc-two",
 	style: { "margin-top": "16px" }
-}, Pn = { class: "acc-card" }, Fn = { class: "acc-tiles" }, In = { class: "acc-tile" }, Ln = { class: "acc-tile" }, Rn = { class: "acc-tile" }, zn = {
+}, In = { class: "acc-card" }, Ln = { class: "acc-tiles" }, Rn = { class: "acc-tile" }, zn = { class: "acc-tile" }, Bn = { class: "acc-tile" }, Vn = {
 	class: "acc-small acc-muted",
 	style: { margin: "12px 0 0" }
-}, Bn = { class: "acc-card" }, Vn = {
+}, Hn = { class: "acc-card" }, Un = {
 	class: "acc-bars",
 	role: "img",
 	"aria-label": "Income and expenses for the last six months"
-}, Hn = { class: "acc-bar-pair" }, Un = ["title"], Wn = ["title"], Gn = {
+}, Wn = { class: "acc-bar-pair" }, Gn = ["title"], Kn = ["title"], qn = {
 	class: "acc-card",
 	style: { "margin-top": "16px" }
-}, Kn = { class: "acc-head" }, qn = { class: "acc-table-wrap" }, Jn = { class: "acc-table" }, Yn = { style: { "white-space": "nowrap" } }, Xn = ["onClick"], Zn = { class: "acc-num" }, Qn = { key: 0 }, $n = {
+}, Jn = { class: "acc-head" }, Yn = { class: "acc-table-wrap" }, Xn = { class: "acc-table" }, Zn = { style: { "white-space": "nowrap" } }, Qn = ["onClick"], $n = { class: "acc-num" }, er = { key: 0 }, tr = {
 	__name: "Dashboard",
 	emits: ["report", "go"],
 	setup(e, { emit: t }) {
@@ -161,13 +172,13 @@ var Tn = {
 			to: G.today
 		});
 		return (e, t) => (N(), O("div", null, [
-			i.value ? (N(), O("p", Tn, L(i.value), 1)) : D("", !0),
-			!r.value && !i.value ? (N(), O("p", En, "Loading...")) : D("", !0),
+			i.value ? (N(), O("p", Dn, L(i.value), 1)) : D("", !0),
+			!r.value && !i.value ? (N(), O("p", On, "Loading...")) : D("", !0),
 			r.value ? (N(), O(s, { key: 2 }, [
-				k("div", Dn, [
-					k("div", On, [t[4] ||= k("span", null, "Cash in hand", -1), k("strong", { class: j({ "acc-neg": r.value.cash < 0 }) }, L(R(J)(r.value.cash)), 3)]),
-					k("div", kn, [t[5] ||= k("span", null, "Bank balance", -1), k("strong", { class: j({ "acc-neg": r.value.bank < 0 }) }, L(R(J)(r.value.bank)), 3)]),
-					k("div", An, [
+				k("div", kn, [
+					k("div", An, [t[4] ||= k("span", null, "Cash in hand", -1), k("strong", { class: j({ "acc-neg": r.value.cash < 0 }) }, L(R(J)(r.value.cash)), 3)]),
+					k("div", jn, [t[5] ||= k("span", null, "Bank balance", -1), k("strong", { class: j({ "acc-neg": r.value.bank < 0 }) }, L(R(J)(r.value.bank)), 3)]),
+					k("div", Mn, [
 						t[6] ||= k("span", null, "Customers owe you", -1),
 						k("strong", null, L(R(J)(r.value.receivable)), 1),
 						k("small", null, [k("button", {
@@ -176,7 +187,7 @@ var Tn = {
 							onClick: t[0] ||= (e) => n("report", { name: "receivables" })
 						}, " Who owes ")])
 					]),
-					k("div", jn, [
+					k("div", Nn, [
 						t[7] ||= k("span", null, "You owe suppliers", -1),
 						k("strong", null, L(R(J)(r.value.payable)), 1),
 						k("small", null, [k("button", {
@@ -185,16 +196,16 @@ var Tn = {
 							onClick: t[1] ||= (e) => n("report", { name: "payables" })
 						}, " Who to pay ")])
 					]),
-					k("div", Mn, [t[8] ||= k("span", null, "Stock value in the books", -1), k("strong", null, L(R(J)(r.value.inventory)), 1)])
+					k("div", Pn, [t[8] ||= k("span", null, "Stock value in the books", -1), k("strong", null, L(R(J)(r.value.inventory)), 1)])
 				]),
-				k("div", Nn, [k("section", Pn, [
+				k("div", Fn, [k("section", In, [
 					t[11] ||= k("h2", null, "This month", -1),
-					k("div", Fn, [
-						k("div", In, [t[9] ||= k("span", null, "Income", -1), k("strong", null, L(R(J)(r.value.month.income)), 1)]),
-						k("div", Ln, [t[10] ||= k("span", null, "Costs and expenses", -1), k("strong", null, L(R(J)(r.value.month.expenses)), 1)]),
-						k("div", Rn, [k("span", null, L(r.value.month.profit < 0 ? "Loss" : "Profit"), 1), k("strong", { class: j(r.value.month.profit < 0 ? "acc-neg" : "acc-pos") }, L(R(J)(Math.abs(r.value.month.profit))), 3)])
+					k("div", Ln, [
+						k("div", Rn, [t[9] ||= k("span", null, "Income", -1), k("strong", null, L(R(J)(r.value.month.income)), 1)]),
+						k("div", zn, [t[10] ||= k("span", null, "Costs and expenses", -1), k("strong", null, L(R(J)(r.value.month.expenses)), 1)]),
+						k("div", Bn, [k("span", null, L(r.value.month.profit < 0 ? "Loss" : "Profit"), 1), k("strong", { class: j(r.value.month.profit < 0 ? "acc-neg" : "acc-pos") }, L(R(J)(Math.abs(r.value.month.profit))), 3)])
 					]),
-					k("p", zn, [A(" Year so far (from " + L(r.value.year.from) + "): income " + L(R(J)(r.value.year.income)) + ", " + L(r.value.year.profit < 0 ? "loss" : "profit") + " " + L(R(J)(Math.abs(r.value.year.profit))) + ". ", 1), k("button", {
+					k("p", Vn, [A(" Year so far (from " + L(r.value.year.from) + "): income " + L(R(J)(r.value.year.income)) + ", " + L(r.value.year.profit < 0 ? "loss" : "profit") + " " + L(R(J)(Math.abs(r.value.year.profit))) + ". ", 1), k("button", {
 						type: "button",
 						class: "acc-link",
 						onClick: t[2] ||= (e) => n("report", {
@@ -202,54 +213,54 @@ var Tn = {
 							params: c()
 						})
 					}, " Profit and loss ")])
-				]), k("section", Bn, [
+				]), k("section", Hn, [
 					t[12] ||= k("h2", null, "Last six months", -1),
-					k("div", Vn, [(N(!0), O(s, null, I(r.value.trend, (e) => (N(), O("div", { key: e.month }, [k("div", Hn, [k("i", {
+					k("div", Un, [(N(!0), O(s, null, I(r.value.trend, (e) => (N(), O("div", { key: e.month }, [k("div", Wn, [k("i", {
 						style: nt({ height: o(e.income) }),
 						title: `Income ${R(Y)(e.income) || "0"}`
-					}, null, 12, Un), k("i", {
+					}, null, 12, Gn), k("i", {
 						style: nt({ height: o(e.expenses) }),
 						title: `Expenses ${R(Y)(e.expenses) || "0"}`
-					}, null, 12, Wn)]), k("small", null, L(e.month.slice(5)) + "/" + L(e.month.slice(2, 4)), 1)]))), 128))]),
+					}, null, 12, Kn)]), k("small", null, L(e.month.slice(5)) + "/" + L(e.month.slice(2, 4)), 1)]))), 128))]),
 					t[13] ||= k("p", {
 						class: "acc-small acc-muted",
 						style: { margin: "8px 0 0" }
 					}, "Green is income, red is costs and expenses.", -1)
 				])]),
-				k("section", Gn, [k("div", Kn, [t[14] ||= k("h2", null, "Latest vouchers", -1), k("button", {
+				k("section", qn, [k("div", Jn, [t[14] ||= k("h2", null, "Latest vouchers", -1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: t[3] ||= (e) => n("go", "vouchers")
-				}, "All vouchers")]), k("div", qn, [k("table", Jn, [k("tbody", null, [(N(!0), O(s, null, I(r.value.recent, (e) => (N(), O("tr", { key: e.id }, [
-					k("td", Yn, L(e.date), 1),
+				}, "All vouchers")]), k("div", Yn, [k("table", Xn, [k("tbody", null, [(N(!0), O(s, null, I(r.value.recent, (e) => (N(), O("tr", { key: e.id }, [
+					k("td", Zn, L(e.date), 1),
 					k("td", null, [k("button", {
 						type: "button",
 						class: "acc-link",
 						onClick: (t) => R(G).openVoucher = e.id
-					}, L(e.number), 9, Xn)]),
+					}, L(e.number), 9, Qn)]),
 					k("td", null, L(R(Q)(e.type)), 1),
 					k("td", null, L(e.payee || e.narration), 1),
-					k("td", Zn, L(R(Y)(e.amount)), 1)
-				]))), 128)), r.value.recent.length ? D("", !0) : (N(), O("tr", Qn, [...t[15] ||= [k("td", { class: "acc-muted" }, " Nothing posted yet. Sales and purchases post themselves; use Settings to bring in records made before Accounts was switched on. ", -1)]]))])])])])
+					k("td", $n, L(R(Y)(e.amount)), 1)
+				]))), 128)), r.value.recent.length ? D("", !0) : (N(), O("tr", er, [...t[15] ||= [k("td", { class: "acc-muted" }, " Nothing posted yet. Sales and purchases post themselves; use Settings to bring in records made before Accounts was switched on. ", -1)]]))])])])])
 			], 64)) : D("", !0)
 		]));
 	}
-}, er = {
+}, nr = {
 	class: "acc-row",
 	style: {
 		"flex-wrap": "nowrap",
 		gap: "6px"
 	}
-}, tr = ["value"], nr = {
+}, rr = ["value"], ir = {
 	class: "acc-picker",
 	style: {
 		flex: "1",
 		"min-width": "0"
 	}
-}, rr = ["placeholder"], ir = {
+}, ar = ["placeholder"], or = {
 	key: 0,
 	class: "acc-picker-list"
-}, ar = ["onMousedown"], or = {
+}, sr = ["onMousedown"], cr = {
 	__name: "PartyPicker",
 	props: {
 		modelValue: {
@@ -301,7 +312,7 @@ var Tn = {
 				c.value = !1;
 			}, 150);
 		}
-		return (t, n) => (N(), O("div", er, [e.types.length > 1 ? U((N(), O("select", {
+		return (t, n) => (N(), O("div", nr, [e.types.length > 1 ? U((N(), O("select", {
 			key: 0,
 			"onUpdate:modelValue": n[0] ||= (e) => i.value = e,
 			class: "acc-select",
@@ -314,7 +325,7 @@ var Tn = {
 		}, [(N(!0), O(s, null, I(e.types, (e) => (N(), O("option", {
 			key: e,
 			value: e
-		}, L(e.charAt(0).toUpperCase() + e.slice(1)), 9, tr))), 128))], 544)), [[B, i.value]]) : D("", !0), k("div", nr, [U(k("input", {
+		}, L(e.charAt(0).toUpperCase() + e.slice(1)), 9, rr))), 128))], 544)), [[B, i.value]]) : D("", !0), k("div", ir, [U(k("input", {
 			"onUpdate:modelValue": n[1] ||= (e) => a.value = e,
 			type: "text",
 			class: "acc-input",
@@ -323,49 +334,49 @@ var Tn = {
 			onInput: d,
 			onFocus: u,
 			onBlur: h
-		}, null, 40, rr), [[V, a.value]]), c.value && o.value.length ? (N(), O("ul", ir, [(N(!0), O(s, null, I(o.value, (e) => (N(), O("li", { key: e.id }, [k("button", {
+		}, null, 40, ar), [[V, a.value]]), c.value && o.value.length ? (N(), O("ul", or, [(N(!0), O(s, null, I(o.value, (e) => (N(), O("li", { key: e.id }, [k("button", {
 			type: "button",
 			onMousedown: W((t) => f(e), ["prevent"])
-		}, L(e.name), 41, ar)]))), 128))])) : D("", !0)])]));
+		}, L(e.name), 41, sr)]))), 128))])) : D("", !0)])]));
 	}
-}, sr = { class: "acc-head" }, cr = { class: "acc-grid" }, lr = { class: "acc-field" }, ur = {
+}, lr = { class: "acc-head" }, ur = { class: "acc-grid" }, dr = { class: "acc-field" }, fr = {
 	key: 0,
 	class: "acc-field"
-}, dr = ["value"], fr = {
+}, pr = ["value"], mr = {
 	key: 1,
 	class: "acc-field"
-}, pr = { class: "acc-field" }, mr = { class: "acc-field" }, hr = {
+}, hr = { class: "acc-field" }, gr = { class: "acc-field" }, _r = {
 	key: 2,
 	class: "acc-field"
-}, gr = {
+}, vr = {
 	class: "acc-table-wrap",
 	style: { "margin-top": "16px" }
-}, _r = { class: "acc-table" }, vr = { style: { "min-width": "220px" } }, yr = {
+}, yr = { class: "acc-table" }, br = { style: { "min-width": "220px" } }, xr = {
 	key: 0,
 	style: { "min-width": "160px" }
-}, br = {
+}, Sr = {
 	key: 2,
 	class: "acc-num",
 	style: { width: "150px" }
-}, xr = ["onUpdate:modelValue", "onChange"], Sr = ["value"], Cr = ["onUpdate:modelValue"], wr = { key: 0 }, Tr = ["onUpdate:modelValue"], Er = ["value"], Dr = ["onUpdate:modelValue", "onInput"], Or = ["onUpdate:modelValue", "onInput"], kr = { key: 2 }, Ar = ["onUpdate:modelValue"], jr = ["onClick"], Mr = ["colspan"], Nr = { class: "acc-num" }, Pr = { class: "acc-num" }, Fr = {
+}, Cr = ["onUpdate:modelValue", "onChange"], wr = ["value"], Tr = ["onUpdate:modelValue"], Er = { key: 0 }, Dr = ["onUpdate:modelValue"], Or = ["value"], kr = ["onUpdate:modelValue", "onInput"], Ar = ["onUpdate:modelValue", "onInput"], jr = { key: 2 }, Mr = ["onUpdate:modelValue"], Nr = ["onClick"], Pr = ["colspan"], Fr = { class: "acc-num" }, Ir = { class: "acc-num" }, Lr = {
 	key: 1,
 	class: "acc-num"
-}, Ir = {
+}, Rr = {
 	key: 0,
 	class: "acc-small acc-neg"
-}, Lr = {
+}, zr = {
 	key: 1,
 	class: "acc-small acc-muted"
-}, Rr = {
+}, Br = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, zr = {
+}, Vr = {
 	key: 2,
 	class: "acc-message acc-message-bad"
-}, Br = {
+}, Hr = {
 	class: "acc-row",
 	style: { "margin-top": "16px" }
-}, Vr = ["disabled"], Hr = {
+}, Ur = ["disabled"], Wr = {
 	__name: "VoucherForm",
 	props: { type: {
 		type: String,
@@ -510,39 +521,39 @@ var Tn = {
 			class: "acc-card",
 			onSubmit: W(ie, ["prevent"])
 		}, [
-			k("div", sr, [k("h2", null, "New " + L(u.value), 1), k("button", {
+			k("div", lr, [k("h2", null, "New " + L(u.value), 1), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small",
 				onClick: n[0] ||= (e) => r("cancel")
 			}, "Cancel")]),
-			k("div", cr, [
-				k("label", lr, [n[8] ||= k("span", null, "Date", -1), U(k("input", {
+			k("div", ur, [
+				k("label", dr, [n[8] ||= k("span", null, "Date", -1), U(k("input", {
 					"onUpdate:modelValue": n[1] ||= (e) => g.date = e,
 					type: "date",
 					class: "acc-input",
 					required: ""
 				}, null, 512), [[V, g.date]])]),
-				o.value ? D("", !0) : (N(), O("label", ur, [k("span", null, L(l.value ? "Paid from" : "Received in"), 1), U(k("select", {
+				o.value ? D("", !0) : (N(), O("label", fr, [k("span", null, L(l.value ? "Paid from" : "Received in"), 1), U(k("select", {
 					"onUpdate:modelValue": n[2] ||= (e) => g.moneyAccountId = e,
 					class: "acc-select",
 					required: ""
 				}, [(N(!0), O(s, null, I(f.value, (e) => (N(), O("option", {
 					key: e.id,
 					value: e.id
-				}, L(R(X)(e)), 9, dr))), 128))], 512), [[B, g.moneyAccountId]])])),
-				o.value ? D("", !0) : (N(), O("label", fr, [k("span", null, L(l.value ? "Paid to" : "Received from"), 1), U(k("input", {
+				}, L(R(X)(e)), 9, pr))), 128))], 512), [[B, g.moneyAccountId]])])),
+				o.value ? D("", !0) : (N(), O("label", mr, [k("span", null, L(l.value ? "Paid to" : "Received from"), 1), U(k("input", {
 					"onUpdate:modelValue": n[3] ||= (e) => g.payee = e,
 					type: "text",
 					class: "acc-input",
 					maxlength: "160"
 				}, null, 512), [[V, g.payee]])])),
-				k("label", pr, [n[9] ||= k("span", null, "Reference (cheque, bill or slip number)", -1), U(k("input", {
+				k("label", hr, [n[9] ||= k("span", null, "Reference (cheque, bill or slip number)", -1), U(k("input", {
 					"onUpdate:modelValue": n[4] ||= (e) => g.reference = e,
 					type: "text",
 					class: "acc-input",
 					maxlength: "120"
 				}, null, 512), [[V, g.reference]])]),
-				k("label", mr, [k("span", null, "Currency (leave empty for " + L(R(G).currency) + ")", 1), U(k("input", {
+				k("label", gr, [k("span", null, "Currency (leave empty for " + L(R(G).currency) + ")", 1), U(k("input", {
 					"onUpdate:modelValue": n[5] ||= (e) => g.currency = e,
 					type: "text",
 					class: "acc-input",
@@ -550,7 +561,7 @@ var Tn = {
 					placeholder: "USD",
 					style: { "text-transform": "uppercase" }
 				}, null, 512), [[V, g.currency]])]),
-				w.value ? (N(), O("label", hr, [k("span", null, L(R(G).currency) + " for one " + L(w.value), 1), U(k("input", {
+				w.value ? (N(), O("label", _r, [k("span", null, L(R(G).currency) + " for one " + L(w.value), 1), U(k("input", {
 					"onUpdate:modelValue": n[6] ||= (e) => g.rate = e,
 					type: "number",
 					min: "0",
@@ -559,19 +570,19 @@ var Tn = {
 					required: ""
 				}, null, 512), [[V, g.rate]])])) : D("", !0)
 			]),
-			k("div", gr, [k("table", _r, [
+			k("div", vr, [k("table", yr, [
 				k("thead", null, [k("tr", null, [
-					k("th", vr, L(e.type === "expense" ? "Expense head" : "Account"), 1),
+					k("th", br, L(e.type === "expense" ? "Expense head" : "Account"), 1),
 					n[12] ||= k("th", { style: { "min-width": "220px" } }, "Party", -1),
 					n[13] ||= k("th", { style: { "min-width": "160px" } }, "Note", -1),
-					h.value.length ? (N(), O("th", yr, "Cost centre")) : D("", !0),
+					h.value.length ? (N(), O("th", xr, "Cost centre")) : D("", !0),
 					o.value ? (N(), O(s, { key: 1 }, [n[10] ||= k("th", {
 						class: "acc-num",
 						style: { width: "130px" }
 					}, "Debit", -1), n[11] ||= k("th", {
 						class: "acc-num",
 						style: { width: "130px" }
-					}, "Credit", -1)], 64)) : (N(), O("th", br, "Amount")),
+					}, "Credit", -1)], 64)) : (N(), O("th", Sr, "Amount")),
 					n[14] ||= k("th", { style: { width: "40px" } }, null, -1)
 				])]),
 				k("tbody", null, [(N(!0), O(s, null, I(g.lines, (e, t) => (N(), O("tr", { key: t }, [
@@ -583,8 +594,8 @@ var Tn = {
 					}, [n[15] ||= k("option", { value: null }, "Choose...", -1), (N(!0), O(s, null, I(p.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Sr))), 128))], 40, xr), [[B, e.account_id]])]),
-					k("td", null, [x(e) ? (N(), E(or, {
+					}, L(R(X)(e)), 9, wr))), 128))], 40, Cr), [[B, e.account_id]])]),
+					k("td", null, [x(e) ? (N(), E(cr, {
 						key: 0,
 						modelValue: e.party,
 						"onUpdate:modelValue": (t) => e.party = t,
@@ -600,15 +611,15 @@ var Tn = {
 						class: "acc-input",
 						maxlength: "255",
 						"aria-label": "Note"
-					}, null, 8, Cr), [[V, e.memo]])]),
-					h.value.length ? (N(), O("td", wr, [U(k("select", {
+					}, null, 8, Tr), [[V, e.memo]])]),
+					h.value.length ? (N(), O("td", Er, [U(k("select", {
 						"onUpdate:modelValue": (t) => e.cost_centre_id = t,
 						class: "acc-select",
 						"aria-label": "Cost centre"
 					}, [n[16] ||= k("option", { value: null }, "None", -1), (N(!0), O(s, null, I(h.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(e.code) + " " + L(e.name), 9, Er))), 128))], 8, Tr), [[B, e.cost_centre_id]])])) : D("", !0),
+					}, L(e.code) + " " + L(e.name), 9, Or))), 128))], 8, Dr), [[B, e.cost_centre_id]])])) : D("", !0),
 					o.value ? (N(), O(s, { key: 1 }, [k("td", null, [U(k("input", {
 						"onUpdate:modelValue": (t) => e.debit = t,
 						type: "number",
@@ -617,7 +628,7 @@ var Tn = {
 						class: "acc-input acc-num",
 						"aria-label": "Debit",
 						onInput: (t) => e.debit && (e.credit = "")
-					}, null, 40, Dr), [[V, e.debit]])]), k("td", null, [U(k("input", {
+					}, null, 40, kr), [[V, e.debit]])]), k("td", null, [U(k("input", {
 						"onUpdate:modelValue": (t) => e.credit = t,
 						type: "number",
 						min: "0",
@@ -625,84 +636,84 @@ var Tn = {
 						class: "acc-input acc-num",
 						"aria-label": "Credit",
 						onInput: (t) => e.credit && (e.debit = "")
-					}, null, 40, Or), [[V, e.credit]])])], 64)) : (N(), O("td", kr, [U(k("input", {
+					}, null, 40, Ar), [[V, e.credit]])])], 64)) : (N(), O("td", jr, [U(k("input", {
 						"onUpdate:modelValue": (t) => e.amount = t,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num",
 						"aria-label": "Amount"
-					}, null, 8, Ar), [[V, e.amount]])])),
+					}, null, 8, Mr), [[V, e.amount]])])),
 					k("td", null, [k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						"aria-label": "Remove line",
 						onClick: (e) => ne(t)
-					}, " × ", 8, jr)])
+					}, " × ", 8, Nr)])
 				]))), 128))]),
 				k("tfoot", null, [k("tr", null, [
 					k("td", { colspan: h.value.length ? 4 : 3 }, [k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: te
-					}, "Add line")], 8, Mr),
-					o.value ? (N(), O(s, { key: 0 }, [k("td", Nr, L(R(Y)(C.value.debit) || "0.00"), 1), k("td", Pr, L(R(Y)(C.value.credit) || "0.00"), 1)], 64)) : (N(), O("td", Fr, L(R(Y)(C.value.debit) || "0.00"), 1)),
+					}, "Add line")], 8, Pr),
+					o.value ? (N(), O(s, { key: 0 }, [k("td", Fr, L(R(Y)(C.value.debit) || "0.00"), 1), k("td", Ir, L(R(Y)(C.value.credit) || "0.00"), 1)], 64)) : (N(), O("td", Lr, L(R(Y)(C.value.debit) || "0.00"), 1)),
 					n[17] ||= k("td", null, null, -1)
 				])])
 			])]),
-			o.value && C.value.difference !== 0 ? (N(), O("p", Ir, " Out of balance by " + L(R(Y)(Math.abs(C.value.difference))), 1)) : D("", !0),
-			w.value && Number(g.rate) > 0 ? (N(), O("p", Lr, " Amounts are in " + L(w.value) + ". In the books: " + L(R(Y)(C.value.debit * Number(g.rate)) || "0.00") + " " + L(R(G).currency) + ". ", 1)) : D("", !0),
-			k("label", Rr, [n[18] ||= k("span", null, "Narration", -1), U(k("input", {
+			o.value && C.value.difference !== 0 ? (N(), O("p", Rr, " Out of balance by " + L(R(Y)(Math.abs(C.value.difference))), 1)) : D("", !0),
+			w.value && Number(g.rate) > 0 ? (N(), O("p", zr, " Amounts are in " + L(w.value) + ". In the books: " + L(R(Y)(C.value.debit * Number(g.rate)) || "0.00") + " " + L(R(G).currency) + ". ", 1)) : D("", !0),
+			k("label", Br, [n[18] ||= k("span", null, "Narration", -1), U(k("input", {
 				"onUpdate:modelValue": n[7] ||= (e) => g.narration = e,
 				type: "text",
 				class: "acc-input",
 				maxlength: "1000"
 			}, null, 512), [[V, g.narration]])]),
-			_.value ? (N(), O("p", zr, L(_.value), 1)) : D("", !0),
-			k("div", Br, [k("button", {
+			_.value ? (N(), O("p", Vr, L(_.value), 1)) : D("", !0),
+			k("div", Hr, [k("button", {
 				type: "submit",
 				class: "acc-btn acc-btn-primary",
 				disabled: v.value
-			}, L(v.value ? "Saving..." : "Post voucher"), 9, Vr)])
+			}, L(v.value ? "Saving..." : "Post voucher"), 9, Ur)])
 		], 32));
 	}
-}, Ur = {
+}, Gr = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, Wr = ["onClick"], Gr = {
+}, Kr = ["onClick"], qr = {
 	key: 2,
 	class: "acc-message acc-message-ok"
-}, Kr = { class: "acc-card" }, qr = { class: "acc-head" }, Jr = {
+}, Jr = { class: "acc-card" }, Yr = { class: "acc-head" }, Xr = {
 	key: 0,
 	class: "acc-field",
 	style: { width: "180px" }
-}, Yr = ["value"], Xr = {
+}, Zr = ["value"], Qr = {
 	class: "acc-field",
 	style: { width: "150px" }
-}, Zr = {
+}, $r = {
 	class: "acc-field",
 	style: { width: "150px" }
-}, Qr = {
+}, ei = {
 	class: "acc-field",
 	style: { width: "130px" }
-}, $r = {
+}, ti = {
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "160px"
 	}
-}, ei = {
+}, ni = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, ti = { class: "acc-table-wrap" }, ni = { style: { "white-space": "nowrap" } }, ri = ["onClick"], ii = { class: "acc-num" }, ai = { key: 0 }, oi = {
+}, ri = { class: "acc-table-wrap" }, ii = { style: { "white-space": "nowrap" } }, ai = ["onClick"], oi = { class: "acc-num" }, si = { key: 0 }, ci = {
 	colspan: "7",
 	class: "acc-muted"
-}, si = {
+}, li = {
 	key: 1,
 	class: "acc-row acc-noprint",
 	style: { "margin-top": "12px" }
-}, ci = ["disabled"], li = { class: "acc-muted" }, ui = ["disabled"], di = {
+}, ui = ["disabled"], di = { class: "acc-muted" }, fi = ["disabled"], pi = {
 	__name: "Vouchers",
 	props: { preset: {
 		type: String,
@@ -755,23 +766,23 @@ var Tn = {
 			}), m(1);
 		}
 		return M(() => m(1)), H(() => G.voucherChanged, () => m(r.page)), (t, d) => (N(), O("div", null, [
-			u.value.length && !o.value ? (N(), O("div", Ur, [(N(!0), O(s, null, I(u.value, (e) => (N(), O("button", {
+			u.value.length && !o.value ? (N(), O("div", Gr, [(N(!0), O(s, null, I(u.value, (e) => (N(), O("button", {
 				key: e,
 				type: "button",
 				class: j(["acc-btn", { "acc-btn-primary": u.value.length === 1 }]),
 				onClick: (t) => {
 					o.value = e, c.value = "";
 				}
-			}, " New " + L(f(e)), 11, Wr))), 128))])) : D("", !0),
-			o.value ? (N(), E(Hr, {
+			}, " New " + L(f(e)), 11, Kr))), 128))])) : D("", !0),
+			o.value ? (N(), E(Wr, {
 				key: 1,
 				type: o.value,
 				onSaved: h,
 				onCancel: d[0] ||= (e) => o.value = ""
 			}, null, 8, ["type"])) : D("", !0),
-			c.value ? (N(), O("p", Gr, L(c.value), 1)) : D("", !0),
-			k("section", Kr, [
-				k("div", qr, [k("h2", null, L(e.preset === "expense" ? "Expenses" : "Vouchers"), 1), k("button", {
+			c.value ? (N(), O("p", qr, L(c.value), 1)) : D("", !0),
+			k("section", Jr, [
+				k("div", Yr, [k("h2", null, L(e.preset === "expense" ? "Expenses" : "Vouchers"), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small acc-noprint",
 					onClick: d[1] ||= (e) => R($)(l.value, "vouchers")
@@ -781,24 +792,24 @@ var Tn = {
 					style: { "margin-bottom": "12px" },
 					onSubmit: d[7] ||= W((e) => m(1), ["prevent"])
 				}, [
-					e.preset ? D("", !0) : (N(), O("label", Jr, [d[11] ||= k("span", null, "Type", -1), U(k("select", {
+					e.preset ? D("", !0) : (N(), O("label", Xr, [d[11] ||= k("span", null, "Type", -1), U(k("select", {
 						"onUpdate:modelValue": d[2] ||= (e) => n.type = e,
 						class: "acc-select"
 					}, [d[10] ||= k("option", { value: "" }, "All types", -1), (N(!0), O(s, null, I(R(Cn), (e, t) => (N(), O("option", {
 						key: t,
 						value: t
-					}, L(e), 9, Yr))), 128))], 512), [[B, n.type]])])),
-					k("label", Xr, [d[12] ||= k("span", null, "From", -1), U(k("input", {
+					}, L(e), 9, Zr))), 128))], 512), [[B, n.type]])])),
+					k("label", Qr, [d[12] ||= k("span", null, "From", -1), U(k("input", {
 						"onUpdate:modelValue": d[3] ||= (e) => n.from = e,
 						type: "date",
 						class: "acc-input"
 					}, null, 512), [[V, n.from]])]),
-					k("label", Zr, [d[13] ||= k("span", null, "To", -1), U(k("input", {
+					k("label", $r, [d[13] ||= k("span", null, "To", -1), U(k("input", {
 						"onUpdate:modelValue": d[4] ||= (e) => n.to = e,
 						type: "date",
 						class: "acc-input"
 					}, null, 512), [[V, n.to]])]),
-					k("label", Qr, [d[15] ||= k("span", null, "Status", -1), U(k("select", {
+					k("label", ei, [d[15] ||= k("span", null, "Status", -1), U(k("select", {
 						"onUpdate:modelValue": d[5] ||= (e) => n.status = e,
 						class: "acc-select"
 					}, [...d[14] ||= [
@@ -806,7 +817,7 @@ var Tn = {
 						k("option", { value: "posted" }, "Posted", -1),
 						k("option", { value: "void" }, "Void", -1)
 					]], 512), [[B, n.status]])]),
-					k("label", $r, [d[16] ||= k("span", null, "Search", -1), U(k("input", {
+					k("label", ti, [d[16] ||= k("span", null, "Search", -1), U(k("input", {
 						"onUpdate:modelValue": d[6] ||= (e) => n.q = e,
 						type: "search",
 						class: "acc-input",
@@ -822,8 +833,8 @@ var Tn = {
 						onClick: g
 					}, "Clear")
 				], 32),
-				a.value ? (N(), O("p", ei, L(a.value), 1)) : D("", !0),
-				k("div", ti, [k("table", {
+				a.value ? (N(), O("p", ni, L(a.value), 1)) : D("", !0),
+				k("div", ri, [k("table", {
 					ref_key: "table",
 					ref: l,
 					class: "acc-table"
@@ -836,51 +847,51 @@ var Tn = {
 					k("th", { class: "acc-num" }, "Amount"),
 					k("th", null, "Status")
 				])], -1), k("tbody", null, [(N(!0), O(s, null, I(r.rows, (e) => (N(), O("tr", { key: e.id }, [
-					k("td", ni, L(e.date), 1),
+					k("td", ii, L(e.date), 1),
 					k("td", null, [k("button", {
 						type: "button",
 						class: "acc-link",
 						onClick: (t) => R(G).openVoucher = e.id
-					}, L(e.number), 9, ri)]),
+					}, L(e.number), 9, ai)]),
 					k("td", null, L(R(Q)(e.type)), 1),
 					k("td", null, L(e.payee), 1),
 					k("td", null, L(e.narration), 1),
-					k("td", ii, L(R(Y)(e.amount)), 1),
+					k("td", oi, L(R(Y)(e.amount)), 1),
 					k("td", null, [k("span", { class: j(["acc-badge", { "acc-badge-void": e.status === "void" }]) }, L(e.status === "void" ? "Void" : "Posted"), 3)])
-				]))), 128)), r.rows.length ? D("", !0) : (N(), O("tr", ai, [k("td", oi, L(i.value ? "Loading..." : "No vouchers match."), 1)]))])], 512)]),
-				p.value > 1 ? (N(), O("div", si, [
+				]))), 128)), r.rows.length ? D("", !0) : (N(), O("tr", si, [k("td", ci, L(i.value ? "Loading..." : "No vouchers match."), 1)]))])], 512)]),
+				p.value > 1 ? (N(), O("div", li, [
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						disabled: r.page <= 1,
 						onClick: d[8] ||= (e) => m(r.page - 1)
-					}, " Previous ", 8, ci),
-					k("span", li, "Page " + L(r.page) + " of " + L(p.value) + " (" + L(r.total) + " vouchers)", 1),
+					}, " Previous ", 8, ui),
+					k("span", di, "Page " + L(r.page) + " of " + L(p.value) + " (" + L(r.total) + " vouchers)", 1),
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						disabled: r.page >= p.value,
 						onClick: d[9] ||= (e) => m(r.page + 1)
-					}, " Next ", 8, ui)
+					}, " Next ", 8, fi)
 				])) : D("", !0)
 			])
 		]));
 	}
-}, fi = {
+}, mi = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, pi = { class: "acc-head" }, mi = { class: "acc-grid" }, hi = { class: "acc-field" }, gi = { class: "acc-field" }, _i = { class: "acc-field" }, vi = ["disabled"], yi = ["value"], bi = {
+}, hi = { class: "acc-head" }, gi = { class: "acc-grid" }, _i = { class: "acc-field" }, vi = { class: "acc-field" }, yi = { class: "acc-field" }, bi = ["disabled"], xi = ["value"], Si = {
 	key: 0,
 	class: "acc-field"
-}, xi = ["value"], Si = {
+}, Ci = ["value"], wi = {
 	key: 0,
 	class: "acc-grid",
 	style: { "margin-top": "12px" }
-}, Ci = { class: "acc-field" }, wi = { class: "acc-field" }, Ti = { class: "acc-field" }, Ei = {
+}, Ti = { class: "acc-field" }, Ei = { class: "acc-field" }, Di = { class: "acc-field" }, Oi = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, Di = {
+}, ki = {
 	key: 1,
 	style: {
 		display: "flex",
@@ -888,23 +899,23 @@ var Tn = {
 		"align-items": "center",
 		"margin-top": "12px"
 	}
-}, Oi = {
+}, Ai = {
 	key: 2,
 	class: "acc-small acc-muted",
 	style: { margin: "12px 0 0" }
-}, ki = {
+}, ji = {
 	key: 3,
 	class: "acc-message acc-message-bad"
-}, Ai = {
+}, Mi = {
 	class: "acc-row",
 	style: { "margin-top": "16px" }
-}, ji = {
+}, Ni = {
 	key: 2,
 	class: "acc-message acc-message-ok"
-}, Mi = { class: "acc-card" }, Ni = { class: "acc-head" }, Pi = { class: "acc-table-wrap" }, Fi = { class: "acc-group" }, Ii = { colspan: "5" }, Li = ["onClick"], Ri = {
+}, Pi = { class: "acc-card" }, Fi = { class: "acc-head" }, Ii = { class: "acc-table-wrap" }, Li = { class: "acc-group" }, Ri = { colspan: "5" }, zi = ["onClick"], Bi = {
 	key: 0,
 	class: "acc-badge acc-badge-void"
-}, zi = { class: "acc-muted" }, Bi = { class: "acc-noprint" }, Vi = ["onClick"], Hi = {
+}, Vi = { class: "acc-muted" }, Hi = { class: "acc-noprint" }, Ui = ["onClick"], Wi = {
 	__name: "Chart",
 	emits: ["report"],
 	setup(e, { emit: t }) {
@@ -999,7 +1010,7 @@ var Tn = {
 			e.ok ? (G.accounts = e.data.accounts, a.value = null, c.value = "Saved.") : o.value = e.error;
 		}
 		async function g() {
-			if (!window.confirm(`Delete account ${u.code} ${u.name}?`)) return;
+			if (!await Tn(`Delete account ${u.code} ${u.name}?`)) return;
 			let e = await q(`accounts/${u.id}/delete`);
 			e.ok ? (G.accounts = e.data.accounts, a.value = null, c.value = "Deleted.") : o.value = e.error;
 		}
@@ -1008,7 +1019,7 @@ var Tn = {
 			params: { account_id: e.id }
 		});
 		return Sn(), (e, t) => (N(), O("div", null, [
-			R(G).can.manage && !a.value ? (N(), O("div", fi, [k("button", {
+			R(G).can.manage && !a.value ? (N(), O("div", mi, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary",
 				onClick: t[0] ||= (e) => p()
@@ -1022,27 +1033,27 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(h, ["prevent"])
 			}, [
-				k("div", pi, [k("h2", null, L(u.id ? "Edit account" : "New account"), 1), k("button", {
+				k("div", hi, [k("h2", null, L(u.id ? "Edit account" : "New account"), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: t[1] ||= (e) => a.value = null
 				}, "Cancel")]),
-				k("div", mi, [
-					k("label", hi, [t[13] ||= k("span", null, "Code", -1), U(k("input", {
+				k("div", gi, [
+					k("label", _i, [t[13] ||= k("span", null, "Code", -1), U(k("input", {
 						"onUpdate:modelValue": t[2] ||= (e) => u.code = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "20",
 						required: ""
 					}, null, 512), [[V, u.code]])]),
-					k("label", gi, [t[14] ||= k("span", null, "Name", -1), U(k("input", {
+					k("label", vi, [t[14] ||= k("span", null, "Name", -1), U(k("input", {
 						"onUpdate:modelValue": t[3] ||= (e) => u.name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120",
 						required: ""
 					}, null, 512), [[V, u.name]])]),
-					k("label", _i, [t[15] ||= k("span", null, "Type", -1), U(k("select", {
+					k("label", yi, [t[15] ||= k("span", null, "Type", -1), U(k("select", {
 						"onUpdate:modelValue": t[4] ||= (e) => u.type = e,
 						class: "acc-select",
 						disabled: u.system,
@@ -1050,48 +1061,48 @@ var Tn = {
 					}, [(N(), O(s, null, I(r, (e) => k("option", {
 						key: e.name,
 						value: e.name
-					}, L(e.label), 9, yi)), 64))], 40, vi), [[B, u.type]])]),
-					i[u.type] && !u.system ? (N(), O("label", bi, [t[16] ||= k("span", null, "Used as", -1), U(k("select", {
+					}, L(e.label), 9, xi)), 64))], 40, bi), [[B, u.type]])]),
+					i[u.type] && !u.system ? (N(), O("label", Si, [t[16] ||= k("span", null, "Used as", -1), U(k("select", {
 						"onUpdate:modelValue": t[6] ||= (e) => u.kind = e,
 						class: "acc-select"
 					}, [(N(!0), O(s, null, I(i[u.type], ([e, t]) => (N(), O("option", {
 						key: e,
 						value: e
-					}, L(t), 9, xi))), 128))], 512), [[B, u.kind]])])) : D("", !0)
+					}, L(t), 9, Ci))), 128))], 512), [[B, u.kind]])])) : D("", !0)
 				]),
-				u.kind === "bank" ? (N(), O("div", Si, [
-					k("label", Ci, [t[17] ||= k("span", null, "Bank name", -1), U(k("input", {
+				u.kind === "bank" ? (N(), O("div", wi, [
+					k("label", Ti, [t[17] ||= k("span", null, "Bank name", -1), U(k("input", {
 						"onUpdate:modelValue": t[7] ||= (e) => u.bank_name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120"
 					}, null, 512), [[V, u.bank_name]])]),
-					k("label", wi, [t[18] ||= k("span", null, "Account number or IBAN", -1), U(k("input", {
+					k("label", Ei, [t[18] ||= k("span", null, "Account number or IBAN", -1), U(k("input", {
 						"onUpdate:modelValue": t[8] ||= (e) => u.account_number = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "60"
 					}, null, 512), [[V, u.account_number]])]),
-					k("label", Ti, [t[19] ||= k("span", null, "Branch", -1), U(k("input", {
+					k("label", Di, [t[19] ||= k("span", null, "Branch", -1), U(k("input", {
 						"onUpdate:modelValue": t[9] ||= (e) => u.branch = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120"
 					}, null, 512), [[V, u.branch]])])
 				])) : D("", !0),
-				k("label", Ei, [t[20] ||= k("span", null, "Notes", -1), U(k("input", {
+				k("label", Oi, [t[20] ||= k("span", null, "Notes", -1), U(k("input", {
 					"onUpdate:modelValue": t[10] ||= (e) => u.notes = e,
 					type: "text",
 					class: "acc-input",
 					maxlength: "255"
 				}, null, 512), [[V, u.notes]])]),
-				u.id && !u.system ? (N(), O("label", Di, [U(k("input", {
+				u.id && !u.system ? (N(), O("label", ki, [U(k("input", {
 					"onUpdate:modelValue": t[11] ||= (e) => u.is_active = e,
 					type: "checkbox"
 				}, null, 512), [[z, u.is_active]]), t[21] ||= k("span", null, "Active (can be used on new vouchers)", -1)])) : D("", !0),
-				u.system ? (N(), O("p", Oi, " Automatic postings use this account, so its type cannot change and it cannot be deleted. ")) : D("", !0),
-				o.value ? (N(), O("p", ki, L(o.value), 1)) : D("", !0),
-				k("div", Ai, [t[22] ||= k("button", {
+				u.system ? (N(), O("p", Ai, " Automatic postings use this account, so its type cannot change and it cannot be deleted. ")) : D("", !0),
+				o.value ? (N(), O("p", ji, L(o.value), 1)) : D("", !0),
+				k("div", Mi, [t[22] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary"
 				}, "Save", -1), u.id && !u.system ? (N(), O("button", {
@@ -1101,12 +1112,12 @@ var Tn = {
 					onClick: g
 				}, " Delete ")) : D("", !0)])
 			], 32)) : D("", !0),
-			c.value ? (N(), O("p", ji, L(c.value), 1)) : D("", !0),
-			k("section", Mi, [k("div", Ni, [t[23] ||= k("h2", null, "Chart of accounts", -1), k("button", {
+			c.value ? (N(), O("p", Ni, L(c.value), 1)) : D("", !0),
+			k("section", Pi, [k("div", Fi, [t[23] ||= k("h2", null, "Chart of accounts", -1), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small acc-noprint",
 				onClick: t[12] ||= (e) => R($)(l.value, "chart-of-accounts")
-			}, " Export CSV ")]), k("div", Pi, [k("table", {
+			}, " Export CSV ")]), k("div", Ii, [k("table", {
 				ref_key: "table",
 				ref: l,
 				class: "acc-table"
@@ -1116,58 +1127,58 @@ var Tn = {
 				k("th", null, "Details"),
 				k("th", { class: "acc-num" }, "Balance"),
 				k("th", { class: "acc-noprint" })
-			])], -1), k("tbody", null, [(N(!0), O(s, null, I(d.value, (e) => (N(), O(s, { key: e.name }, [k("tr", Fi, [k("td", Ii, L(e.label), 1)]), (N(!0), O(s, null, I(e.accounts, (e) => (N(), O("tr", { key: e.id }, [
+			])], -1), k("tbody", null, [(N(!0), O(s, null, I(d.value, (e) => (N(), O(s, { key: e.name }, [k("tr", Li, [k("td", Ri, L(e.label), 1)]), (N(!0), O(s, null, I(e.accounts, (e) => (N(), O("tr", { key: e.id }, [
 				k("td", null, L(e.code), 1),
 				k("td", null, [k("button", {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => _(e)
-				}, L(e.name), 9, Li), e.is_active ? D("", !0) : (N(), O("span", Ri, "Inactive"))]),
-				k("td", zi, L([
+				}, L(e.name), 9, zi), e.is_active ? D("", !0) : (N(), O("span", Bi, "Inactive"))]),
+				k("td", Vi, L([
 					e.bank_name,
 					e.account_number,
 					e.branch,
 					e.notes
 				].filter(Boolean).join(" · ")), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": f(e) < 0 }]) }, L(R(Y)(f(e)) || "0.00"), 3),
-				k("td", Bi, [R(G).can.manage ? (N(), O("button", {
+				k("td", Hi, [R(G).can.manage ? (N(), O("button", {
 					key: 0,
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: (t) => p(e)
-				}, " Edit ", 8, Vi)) : D("", !0)])
+				}, " Edit ", 8, Ui)) : D("", !0)])
 			]))), 128))], 64))), 128))])], 512)])])
 		]));
 	}
-}, Ui = {
+}, Gi = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, Wi = { class: "acc-head" }, Gi = { class: "acc-grid" }, Ki = { class: "acc-field" }, qi = { class: "acc-field" }, Ji = { class: "acc-field" }, Yi = ["value"], Xi = { class: "acc-field" }, Zi = ["value"], Qi = { class: "acc-field" }, $i = { class: "acc-field" }, ea = { class: "acc-field" }, ta = { class: "acc-field" }, na = {
+}, Ki = { class: "acc-head" }, qi = { class: "acc-grid" }, Ji = { class: "acc-field" }, Yi = { class: "acc-field" }, Xi = { class: "acc-field" }, Zi = ["value"], Qi = { class: "acc-field" }, $i = ["value"], ea = { class: "acc-field" }, ta = { class: "acc-field" }, na = { class: "acc-field" }, ra = { class: "acc-field" }, ia = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, ra = {
+}, aa = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, ia = { class: "acc-head" }, aa = { class: "acc-row" }, oa = {
+}, oa = { class: "acc-head" }, sa = { class: "acc-row" }, ca = {
 	class: "acc-field",
 	style: { width: "180px" }
-}, sa = {
+}, la = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, ca = { class: "acc-head" }, la = { class: "acc-grid" }, ua = { class: "acc-field" }, da = { class: "acc-field" }, fa = { class: "acc-field" }, pa = ["value"], ma = {
+}, ua = { class: "acc-head" }, da = { class: "acc-grid" }, fa = { class: "acc-field" }, pa = { class: "acc-field" }, ma = { class: "acc-field" }, ha = ["value"], ga = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, ha = {
+}, _a = {
 	key: 4,
 	class: "acc-message acc-message-ok"
-}, ga = {
+}, va = {
 	key: 5,
 	class: "acc-message acc-message-bad"
-}, _a = { class: "acc-card" }, va = { class: "acc-head" }, ya = { class: "acc-table-wrap" }, ba = {
+}, ya = { class: "acc-card" }, ba = { class: "acc-head" }, xa = { class: "acc-table-wrap" }, Sa = {
 	key: 0,
 	class: "acc-muted acc-small"
-}, xa = { style: { "white-space": "nowrap" } }, Sa = { class: "acc-num" }, Ca = { class: "acc-num" }, wa = { class: "acc-num" }, Ta = { class: "acc-num" }, Ea = { class: "acc-noprint" }, Da = ["onClick"], Oa = { key: 0 }, ka = { key: 0 }, Aa = { class: "acc-num" }, ja = { class: "acc-num" }, Ma = { class: "acc-num" }, Na = {
+}, Ca = { style: { "white-space": "nowrap" } }, wa = { class: "acc-num" }, Ta = { class: "acc-num" }, Ea = { class: "acc-num" }, Da = { class: "acc-num" }, Oa = { class: "acc-noprint" }, ka = ["onClick"], Aa = { key: 0 }, ja = { key: 0 }, Ma = { class: "acc-num" }, Na = { class: "acc-num" }, Pa = { class: "acc-num" }, Fa = {
 	__name: "Assets",
 	setup(e) {
 		let t = F([]), n = F(""), r = F(""), i = F(""), a = F(null), o = T(() => Z((e) => e.kind === "fixed_asset")), c = T(() => Z((e) => [
@@ -1247,7 +1258,7 @@ var Tn = {
 			e.ok ? (t.value = e.data.assets, i.value = "", r.value = "Asset disposed and its voucher posted.") : n.value = e.error;
 		}
 		return M(m), (e, m) => (N(), O("div", null, [
-			R(G).can.post && !i.value ? (N(), O("div", Ui, [k("button", {
+			R(G).can.post && !i.value ? (N(), O("div", Gi, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary",
 				onClick: m[0] ||= (e) => h("new")
@@ -1261,48 +1272,48 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(g, ["prevent"])
 			}, [
-				k("div", Wi, [m[19] ||= k("h2", null, "New asset", -1), k("button", {
+				k("div", Ki, [m[19] ||= k("h2", null, "New asset", -1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: m[2] ||= (e) => i.value = ""
 				}, "Cancel")]),
-				k("div", Gi, [
-					k("label", Ki, [m[20] ||= k("span", null, "Name", -1), U(k("input", {
+				k("div", qi, [
+					k("label", Ji, [m[20] ||= k("span", null, "Name", -1), U(k("input", {
 						"onUpdate:modelValue": m[3] ||= (e) => u.name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "160",
 						required: ""
 					}, null, 512), [[V, u.name]])]),
-					k("label", qi, [m[21] ||= k("span", null, "Tag or serial number", -1), U(k("input", {
+					k("label", Yi, [m[21] ||= k("span", null, "Tag or serial number", -1), U(k("input", {
 						"onUpdate:modelValue": m[4] ||= (e) => u.code = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "40"
 					}, null, 512), [[V, u.code]])]),
-					k("label", Ji, [m[22] ||= k("span", null, "Asset account", -1), U(k("select", {
+					k("label", Xi, [m[22] ||= k("span", null, "Asset account", -1), U(k("select", {
 						"onUpdate:modelValue": m[5] ||= (e) => u.account_id = e,
 						class: "acc-select",
 						required: ""
 					}, [(N(!0), O(s, null, I(o.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Yi))), 128))], 512), [[B, u.account_id]])]),
-					k("label", Xi, [m[23] ||= k("span", null, "Paid from", -1), U(k("select", {
+					}, L(R(X)(e)), 9, Zi))), 128))], 512), [[B, u.account_id]])]),
+					k("label", Qi, [m[23] ||= k("span", null, "Paid from", -1), U(k("select", {
 						"onUpdate:modelValue": m[6] ||= (e) => u.paid_from_account_id = e,
 						class: "acc-select",
 						required: ""
 					}, [(N(!0), O(s, null, I(c.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Zi))), 128))], 512), [[B, u.paid_from_account_id]])]),
-					k("label", Qi, [m[24] ||= k("span", null, "Bought on", -1), U(k("input", {
+					}, L(R(X)(e)), 9, $i))), 128))], 512), [[B, u.paid_from_account_id]])]),
+					k("label", ea, [m[24] ||= k("span", null, "Bought on", -1), U(k("input", {
 						"onUpdate:modelValue": m[7] ||= (e) => u.purchased_on = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, u.purchased_on]])]),
-					k("label", $i, [m[25] ||= k("span", null, "Cost", -1), U(k("input", {
+					k("label", ta, [m[25] ||= k("span", null, "Cost", -1), U(k("input", {
 						"onUpdate:modelValue": m[8] ||= (e) => u.cost = e,
 						type: "number",
 						min: "0.01",
@@ -1310,14 +1321,14 @@ var Tn = {
 						class: "acc-input acc-num",
 						required: ""
 					}, null, 512), [[V, u.cost]])]),
-					k("label", ea, [m[26] ||= k("span", null, "Resale value at end of life", -1), U(k("input", {
+					k("label", na, [m[26] ||= k("span", null, "Resale value at end of life", -1), U(k("input", {
 						"onUpdate:modelValue": m[9] ||= (e) => u.salvage = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num"
 					}, null, 512), [[V, u.salvage]])]),
-					k("label", ta, [m[27] ||= k("span", null, "Useful life (months)", -1), U(k("input", {
+					k("label", ra, [m[27] ||= k("span", null, "Useful life (months)", -1), U(k("input", {
 						"onUpdate:modelValue": m[10] ||= (e) => u.life_months = e,
 						type: "number",
 						min: "1",
@@ -1331,7 +1342,7 @@ var Tn = {
 						{ number: !0 }
 					]])])
 				]),
-				k("label", na, [m[28] ||= k("span", null, "Notes", -1), U(k("input", {
+				k("label", ia, [m[28] ||= k("span", null, "Notes", -1), U(k("input", {
 					"onUpdate:modelValue": m[11] ||= (e) => u.notes = e,
 					type: "text",
 					class: "acc-input",
@@ -1341,7 +1352,7 @@ var Tn = {
 					class: "acc-small acc-muted",
 					style: { margin: "12px 0 0" }
 				}, " For an asset you already owned before using Accounts, choose Opening balance equity under \"Paid from\". ", -1),
-				n.value ? (N(), O("p", ra, L(n.value), 1)) : D("", !0),
+				n.value ? (N(), O("p", aa, L(n.value), 1)) : D("", !0),
 				m[30] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
@@ -1353,7 +1364,7 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(_, ["prevent"])
 			}, [
-				k("div", ia, [m[31] ||= k("h2", null, "Run depreciation", -1), k("button", {
+				k("div", oa, [m[31] ||= k("h2", null, "Run depreciation", -1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: m[12] ||= (e) => i.value = ""
@@ -1362,7 +1373,7 @@ var Tn = {
 					class: "acc-muted",
 					style: { margin: "0 0 12px" }
 				}, " Posts one voucher for every full month each active asset has been owned and not yet depreciated, spread evenly over its useful life. ", -1),
-				k("div", aa, [k("label", oa, [m[32] ||= k("span", null, "Up to", -1), U(k("input", {
+				k("div", sa, [k("label", ca, [m[32] ||= k("span", null, "Up to", -1), U(k("input", {
 					"onUpdate:modelValue": m[13] ||= (e) => d.through = e,
 					type: "date",
 					class: "acc-input",
@@ -1371,54 +1382,54 @@ var Tn = {
 					type: "submit",
 					class: "acc-btn acc-btn-primary"
 				}, "Post depreciation", -1)]),
-				n.value ? (N(), O("p", sa, L(n.value), 1)) : D("", !0)
+				n.value ? (N(), O("p", la, L(n.value), 1)) : D("", !0)
 			], 32)) : D("", !0),
 			i.value === "dispose" ? (N(), O("form", {
 				key: 3,
 				class: "acc-card",
 				onSubmit: W(y, ["prevent"])
 			}, [
-				k("div", ca, [k("h2", null, "Dispose of " + L(f.name), 1), k("button", {
+				k("div", ua, [k("h2", null, "Dispose of " + L(f.name), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: m[14] ||= (e) => i.value = ""
 				}, "Cancel")]),
-				k("div", la, [
-					k("label", ua, [m[35] ||= k("span", null, "Date", -1), U(k("input", {
+				k("div", da, [
+					k("label", fa, [m[35] ||= k("span", null, "Date", -1), U(k("input", {
 						"onUpdate:modelValue": m[15] ||= (e) => f.date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, f.date]])]),
-					k("label", da, [m[36] ||= k("span", null, "Sold for (0 if scrapped)", -1), U(k("input", {
+					k("label", pa, [m[36] ||= k("span", null, "Sold for (0 if scrapped)", -1), U(k("input", {
 						"onUpdate:modelValue": m[16] ||= (e) => f.amount = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num"
 					}, null, 512), [[V, f.amount]])]),
-					k("label", fa, [m[37] ||= k("span", null, "Money received in", -1), U(k("select", {
+					k("label", ma, [m[37] ||= k("span", null, "Money received in", -1), U(k("select", {
 						"onUpdate:modelValue": m[17] ||= (e) => f.account_id = e,
 						class: "acc-select"
 					}, [(N(!0), O(s, null, I(l.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, pa))), 128))], 512), [[B, f.account_id]])])
+					}, L(R(X)(e)), 9, ha))), 128))], 512), [[B, f.account_id]])])
 				]),
-				n.value ? (N(), O("p", ma, L(n.value), 1)) : D("", !0),
+				n.value ? (N(), O("p", ga, L(n.value), 1)) : D("", !0),
 				m[38] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-danger",
 					style: { "margin-top": "16px" }
 				}, "Dispose of asset", -1)
 			], 32)) : D("", !0),
-			r.value ? (N(), O("p", ha, L(r.value), 1)) : D("", !0),
-			n.value && !i.value ? (N(), O("p", ga, L(n.value), 1)) : D("", !0),
-			k("section", _a, [k("div", va, [m[39] ||= k("h2", null, "Asset register", -1), k("button", {
+			r.value ? (N(), O("p", _a, L(r.value), 1)) : D("", !0),
+			n.value && !i.value ? (N(), O("p", va, L(n.value), 1)) : D("", !0),
+			k("section", ya, [k("div", ba, [m[39] ||= k("h2", null, "Asset register", -1), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small acc-noprint",
 				onClick: m[18] ||= (e) => R($)(a.value, "assets")
-			}, "Export CSV")]), k("div", ya, [k("table", {
+			}, "Export CSV")]), k("div", xa, [k("table", {
 				ref_key: "table",
 				ref: a,
 				class: "acc-table"
@@ -1435,42 +1446,42 @@ var Tn = {
 					k("th", { class: "acc-noprint" })
 				])], -1),
 				k("tbody", null, [(N(!0), O(s, null, I(t.value, (e) => (N(), O("tr", { key: e.id }, [
-					k("td", null, [A(L(e.name) + " ", 1), e.code ? (N(), O("span", ba, "(" + L(e.code) + ")", 1)) : D("", !0)]),
+					k("td", null, [A(L(e.name) + " ", 1), e.code ? (N(), O("span", Sa, "(" + L(e.code) + ")", 1)) : D("", !0)]),
 					k("td", null, L(e.account), 1),
-					k("td", xa, L(e.purchased_on), 1),
-					k("td", Sa, L(e.life_months) + " mo", 1),
-					k("td", Ca, L(R(Y)(e.cost)), 1),
-					k("td", wa, L(R(Y)(e.depreciated)), 1),
-					k("td", Ta, L(e.status === "active" ? R(Y)(e.book_value) : ""), 1),
+					k("td", Ca, L(e.purchased_on), 1),
+					k("td", wa, L(e.life_months) + " mo", 1),
+					k("td", Ta, L(R(Y)(e.cost)), 1),
+					k("td", Ea, L(R(Y)(e.depreciated)), 1),
+					k("td", Da, L(e.status === "active" ? R(Y)(e.book_value) : ""), 1),
 					k("td", null, [k("span", { class: j(["acc-badge", { "acc-badge-void": e.status !== "active" }]) }, L(e.status === "active" ? "In use" : `Disposed ${e.disposed_on}`), 3)]),
-					k("td", Ea, [R(G).can.post && e.status === "active" ? (N(), O("button", {
+					k("td", Oa, [R(G).can.post && e.status === "active" ? (N(), O("button", {
 						key: 0,
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => v(e)
-					}, " Dispose ", 8, Da)) : D("", !0)])
-				]))), 128)), t.value.length ? D("", !0) : (N(), O("tr", Oa, [...m[40] ||= [k("td", {
+					}, " Dispose ", 8, ka)) : D("", !0)])
+				]))), 128)), t.value.length ? D("", !0) : (N(), O("tr", Aa, [...m[40] ||= [k("td", {
 					colspan: "9",
 					class: "acc-muted"
 				}, "No assets recorded yet.", -1)]]))]),
-				t.value.length ? (N(), O("tfoot", ka, [k("tr", null, [
+				t.value.length ? (N(), O("tfoot", ja, [k("tr", null, [
 					m[41] ||= k("td", { colspan: "4" }, "In use", -1),
-					k("td", Aa, L(R(Y)(p.value.cost)), 1),
-					k("td", ja, L(R(Y)(p.value.depreciated)), 1),
-					k("td", Ma, L(R(Y)(p.value.book)), 1),
+					k("td", Ma, L(R(Y)(p.value.cost)), 1),
+					k("td", Na, L(R(Y)(p.value.depreciated)), 1),
+					k("td", Pa, L(R(Y)(p.value.book)), 1),
 					m[42] ||= k("td", { colspan: "2" }, null, -1)
 				])])) : D("", !0)
 			], 512)])])
 		]));
 	}
-}, Pa = {
+}, Ia = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, Fa = { class: "acc-head" }, Ia = { class: "acc-grid" }, La = { class: "acc-field" }, Ra = { class: "acc-field" }, za = { class: "acc-field" }, Ba = { class: "acc-field" }, Va = { class: "acc-field" }, Ha = { class: "acc-field" }, Ua = { class: "acc-field" }, Wa = { class: "acc-field" }, Ga = { class: "acc-field" }, Ka = {
+}, La = { class: "acc-head" }, Ra = { class: "acc-grid" }, za = { class: "acc-field" }, Ba = { class: "acc-field" }, Va = { class: "acc-field" }, Ha = { class: "acc-field" }, Ua = { class: "acc-field" }, Wa = { class: "acc-field" }, Ga = { class: "acc-field" }, Ka = { class: "acc-field" }, qa = { class: "acc-field" }, Ja = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, qa = {
+}, Ya = {
 	key: 0,
 	style: {
 		display: "flex",
@@ -1478,35 +1489,35 @@ var Tn = {
 		"align-items": "center",
 		"margin-top": "12px"
 	}
-}, Ja = {
+}, Xa = {
 	key: 1,
 	class: "acc-message acc-message-bad"
-}, Ya = { class: "acc-head" }, Xa = { class: "acc-grid" }, Za = { class: "acc-field" }, Qa = { class: "acc-field" }, $a = { class: "acc-field" }, eo = { class: "acc-field" }, to = { class: "acc-field" }, no = ["value"], ro = {
+}, Za = { class: "acc-head" }, Qa = { class: "acc-grid" }, $a = { class: "acc-field" }, eo = { class: "acc-field" }, to = { class: "acc-field" }, no = { class: "acc-field" }, ro = { class: "acc-field" }, io = ["value"], ao = {
 	class: "acc-small acc-muted",
 	style: { margin: "12px 0 0" }
-}, io = {
+}, oo = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, ao = { class: "acc-head" }, oo = { class: "acc-grid" }, so = { class: "acc-field" }, co = { class: "acc-field" }, lo = { class: "acc-field" }, uo = ["value"], fo = {
+}, so = { class: "acc-head" }, co = { class: "acc-grid" }, lo = { class: "acc-field" }, uo = { class: "acc-field" }, fo = { class: "acc-field" }, po = ["value"], mo = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, po = {
+}, ho = {
 	key: 4,
 	class: "acc-message acc-message-ok"
-}, mo = {
+}, go = {
 	key: 5,
 	class: "acc-message acc-message-bad"
-}, ho = { class: "acc-card" }, go = { class: "acc-head" }, _o = { class: "acc-table-wrap" }, vo = ["onClick"], yo = {
+}, _o = { class: "acc-card" }, vo = { class: "acc-head" }, yo = { class: "acc-table-wrap" }, bo = ["onClick"], xo = {
 	key: 0,
 	class: "acc-badge acc-badge-void"
-}, bo = { style: { "white-space": "nowrap" } }, xo = { class: "acc-num" }, So = { class: "acc-num" }, Co = { class: "acc-noprint" }, wo = {
+}, So = { style: { "white-space": "nowrap" } }, Co = { class: "acc-num" }, wo = { class: "acc-num" }, To = { class: "acc-noprint" }, Eo = {
 	key: 0,
 	class: "acc-row",
 	style: {
 		gap: "6px",
 		"flex-wrap": "nowrap"
 	}
-}, To = ["onClick"], Eo = ["onClick"], Do = ["onClick"], Oo = { key: 0 }, ko = {
+}, Do = ["onClick"], Oo = ["onClick"], ko = ["onClick"], Ao = { key: 0 }, jo = {
 	__name: "Employees",
 	emits: ["report"],
 	setup(e, { emit: t }) {
@@ -1653,7 +1664,7 @@ var Tn = {
 			} }
 		});
 		return M(m), (e, t) => (N(), O("div", null, [
-			R(G).can.post && !o.value ? (N(), O("div", Pa, [k("button", {
+			R(G).can.post && !o.value ? (N(), O("div", Ia, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary",
 				onClick: t[0] ||= (e) => g()
@@ -1663,63 +1674,63 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(_, ["prevent"])
 			}, [
-				k("div", Fa, [k("h2", null, L(d.id ? "Edit employee" : "New employee"), 1), k("button", {
+				k("div", La, [k("h2", null, L(d.id ? "Edit employee" : "New employee"), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: t[1] ||= (e) => o.value = ""
 				}, "Cancel")]),
-				k("div", Ia, [
-					k("label", La, [t[24] ||= k("span", null, "Name", -1), U(k("input", {
+				k("div", Ra, [
+					k("label", za, [t[24] ||= k("span", null, "Name", -1), U(k("input", {
 						"onUpdate:modelValue": t[2] ||= (e) => d.name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "160",
 						required: ""
 					}, null, 512), [[V, d.name]])]),
-					k("label", Ra, [t[25] ||= k("span", null, "Employee number", -1), U(k("input", {
+					k("label", Ba, [t[25] ||= k("span", null, "Employee number", -1), U(k("input", {
 						"onUpdate:modelValue": t[3] ||= (e) => d.code = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "40"
 					}, null, 512), [[V, d.code]])]),
-					k("label", za, [t[26] ||= k("span", null, "Job title", -1), U(k("input", {
+					k("label", Va, [t[26] ||= k("span", null, "Job title", -1), U(k("input", {
 						"onUpdate:modelValue": t[4] ||= (e) => d.designation = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120"
 					}, null, 512), [[V, d.designation]])]),
-					k("label", Ba, [t[27] ||= k("span", null, "Phone", -1), U(k("input", {
+					k("label", Ha, [t[27] ||= k("span", null, "Phone", -1), U(k("input", {
 						"onUpdate:modelValue": t[5] ||= (e) => d.phone = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "40"
 					}, null, 512), [[V, d.phone]])]),
-					k("label", Va, [t[28] ||= k("span", null, "National ID (CNIC)", -1), U(k("input", {
+					k("label", Ua, [t[28] ||= k("span", null, "National ID (CNIC)", -1), U(k("input", {
 						"onUpdate:modelValue": t[6] ||= (e) => d.national_id = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "40"
 					}, null, 512), [[V, d.national_id]])]),
-					k("label", Ha, [t[29] ||= k("span", null, "Joined on", -1), U(k("input", {
+					k("label", Wa, [t[29] ||= k("span", null, "Joined on", -1), U(k("input", {
 						"onUpdate:modelValue": t[7] ||= (e) => d.joined_on = e,
 						type: "date",
 						class: "acc-input"
 					}, null, 512), [[V, d.joined_on]])]),
-					k("label", Ua, [t[30] ||= k("span", null, "Monthly salary", -1), U(k("input", {
+					k("label", Ga, [t[30] ||= k("span", null, "Monthly salary", -1), U(k("input", {
 						"onUpdate:modelValue": t[8] ||= (e) => d.salary = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num"
 					}, null, 512), [[V, d.salary]])]),
-					k("label", Wa, [t[31] ||= k("span", null, "Monthly allowances", -1), U(k("input", {
+					k("label", Ka, [t[31] ||= k("span", null, "Monthly allowances", -1), U(k("input", {
 						"onUpdate:modelValue": t[9] ||= (e) => d.allowance = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num"
 					}, null, 512), [[V, d.allowance]])]),
-					k("label", Ga, [t[32] ||= k("span", null, "Monthly income tax to hold back", -1), U(k("input", {
+					k("label", qa, [t[32] ||= k("span", null, "Monthly income tax to hold back", -1), U(k("input", {
 						"onUpdate:modelValue": t[10] ||= (e) => d.tax = e,
 						type: "number",
 						min: "0",
@@ -1727,17 +1738,17 @@ var Tn = {
 						class: "acc-input acc-num"
 					}, null, 512), [[V, d.tax]])])
 				]),
-				k("label", Ka, [t[33] ||= k("span", null, "Notes", -1), U(k("input", {
+				k("label", Ja, [t[33] ||= k("span", null, "Notes", -1), U(k("input", {
 					"onUpdate:modelValue": t[11] ||= (e) => d.notes = e,
 					type: "text",
 					class: "acc-input",
 					maxlength: "255"
 				}, null, 512), [[V, d.notes]])]),
-				d.id ? (N(), O("label", qa, [U(k("input", {
+				d.id ? (N(), O("label", Ya, [U(k("input", {
 					"onUpdate:modelValue": t[12] ||= (e) => d.is_active = e,
 					type: "checkbox"
 				}, null, 512), [[z, d.is_active]]), t[34] ||= k("span", null, "Still working here", -1)])) : D("", !0),
-				i.value ? (N(), O("p", Ja, L(i.value), 1)) : D("", !0),
+				i.value ? (N(), O("p", Xa, L(i.value), 1)) : D("", !0),
 				t[35] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
@@ -1749,25 +1760,25 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(y, ["prevent"])
 			}, [
-				k("div", Ya, [k("h2", null, "Pay salary: " + L(f.name), 1), k("button", {
+				k("div", Za, [k("h2", null, "Pay salary: " + L(f.name), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: t[13] ||= (e) => o.value = ""
 				}, "Cancel")]),
-				k("div", Xa, [
-					k("label", Za, [t[36] ||= k("span", null, "Salary month", -1), U(k("input", {
+				k("div", Qa, [
+					k("label", $a, [t[36] ||= k("span", null, "Salary month", -1), U(k("input", {
 						"onUpdate:modelValue": t[14] ||= (e) => f.month = e,
 						type: "month",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, f.month]])]),
-					k("label", Qa, [t[37] ||= k("span", null, "Paid on", -1), U(k("input", {
+					k("label", eo, [t[37] ||= k("span", null, "Paid on", -1), U(k("input", {
 						"onUpdate:modelValue": t[15] ||= (e) => f.date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, f.date]])]),
-					k("label", $a, [t[38] ||= k("span", null, "Salary", -1), U(k("input", {
+					k("label", to, [t[38] ||= k("span", null, "Salary", -1), U(k("input", {
 						"onUpdate:modelValue": t[16] ||= (e) => f.amount = e,
 						type: "number",
 						min: "0.01",
@@ -1775,24 +1786,24 @@ var Tn = {
 						class: "acc-input acc-num",
 						required: ""
 					}, null, 512), [[V, f.amount]])]),
-					k("label", eo, [k("span", null, "Advance to recover (owes " + L(R(Y)(f.advance) || "0.00") + ")", 1), U(k("input", {
+					k("label", no, [k("span", null, "Advance to recover (owes " + L(R(Y)(f.advance) || "0.00") + ")", 1), U(k("input", {
 						"onUpdate:modelValue": t[17] ||= (e) => f.deduct_advance = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "acc-input acc-num"
 					}, null, 512), [[V, f.deduct_advance]])]),
-					k("label", to, [t[39] ||= k("span", null, "Paid from", -1), U(k("select", {
+					k("label", ro, [t[39] ||= k("span", null, "Paid from", -1), U(k("select", {
 						"onUpdate:modelValue": t[18] ||= (e) => f.account_id = e,
 						class: "acc-select",
 						required: ""
 					}, [(N(!0), O(s, null, I(l.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, no))), 128))], 512), [[B, f.account_id]])])
+					}, L(R(X)(e)), 9, io))), 128))], 512), [[B, f.account_id]])])
 				]),
-				k("p", ro, " Paid out: " + L(R(Y)(Math.max(0, Number(f.amount || 0) - Number(f.deduct_advance || 0))) || "0.00"), 1),
-				i.value ? (N(), O("p", io, L(i.value), 1)) : D("", !0),
+				k("p", ao, " Paid out: " + L(R(Y)(Math.max(0, Number(f.amount || 0) - Number(f.deduct_advance || 0))) || "0.00"), 1),
+				i.value ? (N(), O("p", oo, L(i.value), 1)) : D("", !0),
 				t[40] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
@@ -1804,19 +1815,19 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(x, ["prevent"])
 			}, [
-				k("div", ao, [k("h2", null, "Advance to " + L(p.name), 1), k("button", {
+				k("div", so, [k("h2", null, "Advance to " + L(p.name), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: t[19] ||= (e) => o.value = ""
 				}, "Cancel")]),
-				k("div", oo, [
-					k("label", so, [t[41] ||= k("span", null, "Date", -1), U(k("input", {
+				k("div", co, [
+					k("label", lo, [t[41] ||= k("span", null, "Date", -1), U(k("input", {
 						"onUpdate:modelValue": t[20] ||= (e) => p.date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, p.date]])]),
-					k("label", co, [t[42] ||= k("span", null, "Amount", -1), U(k("input", {
+					k("label", uo, [t[42] ||= k("span", null, "Amount", -1), U(k("input", {
 						"onUpdate:modelValue": t[21] ||= (e) => p.amount = e,
 						type: "number",
 						min: "0.01",
@@ -1824,29 +1835,29 @@ var Tn = {
 						class: "acc-input acc-num",
 						required: ""
 					}, null, 512), [[V, p.amount]])]),
-					k("label", lo, [t[43] ||= k("span", null, "Paid from", -1), U(k("select", {
+					k("label", fo, [t[43] ||= k("span", null, "Paid from", -1), U(k("select", {
 						"onUpdate:modelValue": t[22] ||= (e) => p.account_id = e,
 						class: "acc-select",
 						required: ""
 					}, [(N(!0), O(s, null, I(l.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, uo))), 128))], 512), [[B, p.account_id]])])
+					}, L(R(X)(e)), 9, po))), 128))], 512), [[B, p.account_id]])])
 				]),
-				i.value ? (N(), O("p", fo, L(i.value), 1)) : D("", !0),
+				i.value ? (N(), O("p", mo, L(i.value), 1)) : D("", !0),
 				t[44] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
 					style: { "margin-top": "16px" }
 				}, "Post advance", -1)
 			], 32)) : D("", !0),
-			a.value ? (N(), O("p", po, L(a.value), 1)) : D("", !0),
-			i.value && !o.value ? (N(), O("p", mo, L(i.value), 1)) : D("", !0),
-			k("section", ho, [k("div", go, [t[45] ||= k("h2", null, "Employees", -1), k("button", {
+			a.value ? (N(), O("p", ho, L(a.value), 1)) : D("", !0),
+			i.value && !o.value ? (N(), O("p", go, L(i.value), 1)) : D("", !0),
+			k("section", _o, [k("div", vo, [t[45] ||= k("h2", null, "Employees", -1), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small acc-noprint",
 				onClick: t[23] ||= (e) => R($)(c.value, "employees")
-			}, "Export CSV")]), k("div", _o, [k("table", {
+			}, "Export CSV")]), k("div", yo, [k("table", {
 				ref_key: "table",
 				ref: c,
 				class: "acc-table"
@@ -1863,64 +1874,64 @@ var Tn = {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => ee(e)
-				}, L(e.name), 9, vo), e.is_active ? D("", !0) : (N(), O("span", yo, "Left"))]),
+				}, L(e.name), 9, bo), e.is_active ? D("", !0) : (N(), O("span", xo, "Left"))]),
 				k("td", null, L(e.designation), 1),
 				k("td", null, L(e.phone), 1),
-				k("td", bo, L(e.joined_on), 1),
-				k("td", xo, L(R(Y)(e.salary)), 1),
-				k("td", So, L(R(Y)(e.advance)), 1),
-				k("td", Co, [R(G).can.post ? (N(), O("div", wo, [
+				k("td", So, L(e.joined_on), 1),
+				k("td", Co, L(R(Y)(e.salary)), 1),
+				k("td", wo, L(R(Y)(e.advance)), 1),
+				k("td", To, [R(G).can.post ? (N(), O("div", Eo, [
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => v(e)
-					}, "Pay salary", 8, To),
+					}, "Pay salary", 8, Do),
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => b(e)
-					}, "Advance", 8, Eo),
+					}, "Advance", 8, Oo),
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => g(e)
-					}, "Edit", 8, Do)
+					}, "Edit", 8, ko)
 				])) : D("", !0)])
-			]))), 128)), r.value.length ? D("", !0) : (N(), O("tr", Oo, [...t[46] ||= [k("td", {
+			]))), 128)), r.value.length ? D("", !0) : (N(), O("tr", Ao, [...t[46] ||= [k("td", {
 				colspan: "7",
 				class: "acc-muted"
 			}, "No employees recorded yet.", -1)]]))])], 512)])])
 		]));
 	}
-}, Ao = {
+}, Mo = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, jo = {
+}, No = {
 	key: 1,
 	class: "acc-message acc-message-bad"
-}, Mo = { class: "acc-head" }, No = { class: "acc-grid" }, Po = { class: "acc-field" }, Fo = { class: "acc-field" }, Io = { class: "acc-field" }, Lo = {
+}, Po = { class: "acc-head" }, Fo = { class: "acc-grid" }, Io = { class: "acc-field" }, Lo = { class: "acc-field" }, Ro = { class: "acc-field" }, zo = {
 	class: "acc-field acc-picker",
 	style: { "margin-top": "16px" }
-}, Ro = {
+}, Bo = {
 	key: 0,
 	class: "acc-picker-list"
-}, zo = ["onClick"], Bo = { class: "acc-muted" }, Vo = {
+}, Vo = ["onClick"], Ho = { class: "acc-muted" }, Uo = {
 	class: "acc-table-wrap",
 	style: { "margin-top": "12px" }
-}, Ho = { class: "acc-table" }, Uo = { class: "acc-muted" }, Wo = { class: "acc-num" }, Go = ["onUpdate:modelValue"], Ko = ["onUpdate:modelValue"], qo = { class: "acc-num" }, Jo = ["onClick"], Yo = { key: 0 }, Xo = { key: 0 }, Zo = { class: "acc-num" }, Qo = {
+}, Wo = { class: "acc-table" }, Go = { class: "acc-muted" }, Ko = { class: "acc-num" }, qo = ["onUpdate:modelValue"], Jo = ["onUpdate:modelValue"], Yo = { class: "acc-num" }, Xo = ["onClick"], Zo = { key: 0 }, Qo = { key: 0 }, $o = { class: "acc-num" }, es = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, $o = ["disabled"], es = {
+}, ts = ["disabled"], ns = {
 	key: 3,
 	class: "acc-message acc-message-ok"
-}, ts = {
+}, rs = {
 	key: 4,
 	class: "acc-message acc-message-bad"
-}, ns = { class: "acc-card" }, rs = { class: "acc-head" }, is = { class: "acc-table-wrap" }, as = { style: { "white-space": "nowrap" } }, os = ["onClick"], ss = { class: "acc-muted" }, cs = {
+}, is = { class: "acc-card" }, as = { class: "acc-head" }, os = { class: "acc-table-wrap" }, ss = { style: { "white-space": "nowrap" } }, cs = ["onClick"], ls = { class: "acc-muted" }, us = {
 	key: 0,
 	class: "acc-muted acc-small"
-}, ls = { class: "acc-num" }, us = { class: "acc-noprint" }, ds = ["onClick"], fs = { key: 0 }, ps = {
+}, ds = { class: "acc-num" }, fs = { class: "acc-noprint" }, ps = ["onClick"], ms = { key: 0 }, hs = {
 	__name: "PurchaseReturns",
 	setup(e) {
 		let t = F([]), n = F(""), r = F(""), i = F(!1), a = F(!1), o = F(null), c = P({
@@ -1995,48 +2006,48 @@ var Tn = {
 			a.value = !1, e.ok ? (t.value = e.data.returns, i.value = !1, r.value = "Purchase return posted. Stock is reduced and the supplier balance is lower.") : n.value = e.error;
 		}
 		async function v(e) {
-			if (!window.confirm(`Cancel ${e.number}? The stock goes back in and the voucher is voided.`)) return;
+			if (!await Tn(`Cancel ${e.number}? The stock goes back in and the voucher is voided.`)) return;
 			let i = await q(`purchase-returns/${e.id}/void`);
 			i.ok ? (t.value = i.data.returns, r.value = `${e.number} cancelled.`) : n.value = i.error;
 		}
 		return M(p), (e, u) => (N(), O("div", null, [
-			d.value && !i.value ? (N(), O("div", Ao, [k("button", {
+			d.value && !i.value ? (N(), O("div", Mo, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary",
 				onClick: m
 			}, "New purchase return")])) : D("", !0),
-			R(G).can.post && !R(G).can.stock ? (N(), O("p", jo, " A purchase return takes stock out, so it also needs the \"manage stock\" permission. ")) : D("", !0),
+			R(G).can.post && !R(G).can.stock ? (N(), O("p", No, " A purchase return takes stock out, so it also needs the \"manage stock\" permission. ")) : D("", !0),
 			i.value ? (N(), O("form", {
 				key: 2,
 				class: "acc-card",
 				onSubmit: W(_, ["prevent"])
 			}, [
-				k("div", Mo, [u[7] ||= k("h2", null, "New purchase return", -1), k("button", {
+				k("div", Po, [u[7] ||= k("h2", null, "New purchase return", -1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: u[0] ||= (e) => i.value = !1
 				}, "Cancel")]),
-				k("div", No, [
-					k("label", Po, [u[8] ||= k("span", null, "Supplier", -1), ue(or, {
+				k("div", Fo, [
+					k("label", Io, [u[8] ||= k("span", null, "Supplier", -1), ue(cr, {
 						modelValue: c.supplier,
 						"onUpdate:modelValue": u[1] ||= (e) => c.supplier = e,
 						types: ["supplier"],
 						placeholder: "Search suppliers"
 					}, null, 8, ["modelValue"])]),
-					k("label", Fo, [u[9] ||= k("span", null, "Date", -1), U(k("input", {
+					k("label", Lo, [u[9] ||= k("span", null, "Date", -1), U(k("input", {
 						"onUpdate:modelValue": u[2] ||= (e) => c.date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, c.date]])]),
-					k("label", Io, [u[10] ||= k("span", null, "Reason or note", -1), U(k("input", {
+					k("label", Ro, [u[10] ||= k("span", null, "Reason or note", -1), U(k("input", {
 						"onUpdate:modelValue": u[3] ||= (e) => c.notes = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "255"
 					}, null, 512), [[V, c.notes]])])
 				]),
-				k("div", Lo, [
+				k("div", zo, [
 					u[11] ||= k("span", null, "Add an item", -1),
 					U(k("input", {
 						"onUpdate:modelValue": u[4] ||= (e) => l.term = e,
@@ -2047,12 +2058,12 @@ var Tn = {
 						onInput: h,
 						onKeydown: u[5] ||= _n(W((e) => l.options.length === 1 && g(l.options[0]), ["prevent"]), ["enter"])
 					}, null, 544), [[V, l.term]]),
-					l.open && l.options.length ? (N(), O("ul", Ro, [(N(!0), O(s, null, I(l.options, (e) => (N(), O("li", { key: `${e.product_id}-${e.variant_id}` }, [k("button", {
+					l.open && l.options.length ? (N(), O("ul", Bo, [(N(!0), O(s, null, I(l.options, (e) => (N(), O("li", { key: `${e.product_id}-${e.variant_id}` }, [k("button", {
 						type: "button",
 						onClick: (t) => g(e)
-					}, [A(L(e.name) + " ", 1), k("span", Bo, L(e.sku) + " · in stock " + L(e.stock), 1)], 8, zo)]))), 128))])) : D("", !0)
+					}, [A(L(e.name) + " ", 1), k("span", Ho, L(e.sku) + " · in stock " + L(e.stock), 1)], 8, Vo)]))), 128))])) : D("", !0)
 				]),
-				k("div", Vo, [k("table", Ho, [
+				k("div", Uo, [k("table", Wo, [
 					u[15] ||= k("thead", null, [k("tr", null, [
 						k("th", null, "Item"),
 						k("th", { class: "acc-num" }, "In stock"),
@@ -2068,8 +2079,8 @@ var Tn = {
 						k("th", { style: { width: "40px" } })
 					])], -1),
 					k("tbody", null, [(N(!0), O(s, null, I(c.items, (e, t) => (N(), O("tr", { key: `${e.product_id}-${e.variant_id}` }, [
-						k("td", null, [A(L(e.name) + " ", 1), k("span", Uo, L(e.sku), 1)]),
-						k("td", Wo, L(e.stock), 1),
+						k("td", null, [A(L(e.name) + " ", 1), k("span", Go, L(e.sku), 1)]),
+						k("td", Ko, L(e.stock), 1),
 						k("td", null, [U(k("input", {
 							"onUpdate:modelValue": (t) => e.quantity = t,
 							type: "number",
@@ -2077,7 +2088,7 @@ var Tn = {
 							step: "1",
 							class: "acc-input acc-num",
 							"aria-label": "Quantity"
-						}, null, 8, Go), [[V, e.quantity]])]),
+						}, null, 8, qo), [[V, e.quantity]])]),
 						k("td", null, [U(k("input", {
 							"onUpdate:modelValue": (t) => e.unit_cost = t,
 							type: "number",
@@ -2085,39 +2096,39 @@ var Tn = {
 							step: "0.01",
 							class: "acc-input acc-num",
 							"aria-label": "Unit cost"
-						}, null, 8, Ko), [[V, e.unit_cost]])]),
-						k("td", qo, L(R(Y)(Number(e.quantity || 0) * Number(e.unit_cost || 0))), 1),
+						}, null, 8, Jo), [[V, e.unit_cost]])]),
+						k("td", Yo, L(R(Y)(Number(e.quantity || 0) * Number(e.unit_cost || 0))), 1),
 						k("td", null, [k("button", {
 							type: "button",
 							class: "acc-btn acc-btn-small",
 							"aria-label": "Remove item",
 							onClick: (e) => c.items.splice(t, 1)
-						}, " × ", 8, Jo)])
-					]))), 128)), c.items.length ? D("", !0) : (N(), O("tr", Yo, [...u[12] ||= [k("td", {
+						}, " × ", 8, Xo)])
+					]))), 128)), c.items.length ? D("", !0) : (N(), O("tr", Zo, [...u[12] ||= [k("td", {
 						colspan: "6",
 						class: "acc-muted"
 					}, "No items yet.", -1)]]))]),
-					c.items.length ? (N(), O("tfoot", Xo, [k("tr", null, [
+					c.items.length ? (N(), O("tfoot", Qo, [k("tr", null, [
 						u[13] ||= k("td", { colspan: "4" }, "Total", -1),
-						k("td", Zo, L(R(Y)(f.value)), 1),
+						k("td", $o, L(R(Y)(f.value)), 1),
 						u[14] ||= k("td", null, null, -1)
 					])])) : D("", !0)
 				])]),
-				n.value ? (N(), O("p", Qo, L(n.value), 1)) : D("", !0),
+				n.value ? (N(), O("p", es, L(n.value), 1)) : D("", !0),
 				k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
 					style: { "margin-top": "16px" },
 					disabled: a.value
-				}, L(a.value ? "Saving..." : "Post purchase return"), 9, $o)
+				}, L(a.value ? "Saving..." : "Post purchase return"), 9, ts)
 			], 32)) : D("", !0),
-			r.value ? (N(), O("p", es, L(r.value), 1)) : D("", !0),
-			n.value && !i.value ? (N(), O("p", ts, L(n.value), 1)) : D("", !0),
-			k("section", ns, [k("div", rs, [u[16] ||= k("h2", null, "Purchase returns", -1), k("button", {
+			r.value ? (N(), O("p", ns, L(r.value), 1)) : D("", !0),
+			n.value && !i.value ? (N(), O("p", rs, L(n.value), 1)) : D("", !0),
+			k("section", is, [k("div", as, [u[16] ||= k("h2", null, "Purchase returns", -1), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small acc-noprint",
 				onClick: u[6] ||= (e) => R($)(o.value, "purchase-returns")
-			}, "Export CSV")]), k("div", is, [k("table", {
+			}, "Export CSV")]), k("div", os, [k("table", {
 				ref_key: "table",
 				ref: o,
 				class: "acc-table"
@@ -2130,78 +2141,78 @@ var Tn = {
 				k("th", null, "Status"),
 				k("th", { class: "acc-noprint" })
 			])], -1), k("tbody", null, [(N(!0), O(s, null, I(t.value, (e) => (N(), O("tr", { key: e.id }, [
-				k("td", as, L(e.date), 1),
+				k("td", ss, L(e.date), 1),
 				k("td", null, [e.voucher_id ? (N(), O("button", {
 					key: 0,
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => R(G).openVoucher = e.voucher_id
-				}, L(e.number), 9, os)) : (N(), O(s, { key: 1 }, [A(L(e.number), 1)], 64))]),
+				}, L(e.number), 9, cs)) : (N(), O(s, { key: 1 }, [A(L(e.number), 1)], 64))]),
 				k("td", null, L(e.supplier), 1),
-				k("td", null, [(N(!0), O(s, null, I(e.items, (e, t) => (N(), O("div", { key: t }, [A(L(e.quantity) + " x " + L(e.name) + " ", 1), k("span", ss, L(e.sku), 1)]))), 128)), e.notes ? (N(), O("div", cs, L(e.notes), 1)) : D("", !0)]),
-				k("td", ls, L(R(Y)(e.total)), 1),
+				k("td", null, [(N(!0), O(s, null, I(e.items, (e, t) => (N(), O("div", { key: t }, [A(L(e.quantity) + " x " + L(e.name) + " ", 1), k("span", ls, L(e.sku), 1)]))), 128)), e.notes ? (N(), O("div", us, L(e.notes), 1)) : D("", !0)]),
+				k("td", ds, L(R(Y)(e.total)), 1),
 				k("td", null, [k("span", { class: j(["acc-badge", { "acc-badge-void": e.status === "void" }]) }, L(e.status === "void" ? "Cancelled" : "Posted"), 3)]),
-				k("td", us, [R(G).can.manage && R(G).can.stock && e.status === "posted" ? (N(), O("button", {
+				k("td", fs, [R(G).can.manage && R(G).can.stock && e.status === "posted" ? (N(), O("button", {
 					key: 0,
 					type: "button",
 					class: "acc-btn acc-btn-small acc-btn-danger",
 					onClick: (t) => v(e)
-				}, " Cancel ", 8, ds)) : D("", !0)])
-			]))), 128)), t.value.length ? D("", !0) : (N(), O("tr", fs, [...u[17] ||= [k("td", {
+				}, " Cancel ", 8, ps)) : D("", !0)])
+			]))), 128)), t.value.length ? D("", !0) : (N(), O("tr", ms, [...u[17] ||= [k("td", {
 				colspan: "7",
 				class: "acc-muted"
 			}, "No purchase returns yet.", -1)]]))])], 512)])])
 		]));
 	}
-}, ms = { class: "acc-tiles" }, hs = { class: "acc-tile" }, gs = { class: "acc-tile" }, _s = {
+}, gs = { class: "acc-tiles" }, _s = { class: "acc-tile" }, vs = { class: "acc-tile" }, ys = {
 	key: 0,
 	class: "acc-row acc-noprint",
 	style: { margin: "16px 0" }
-}, vs = { class: "acc-head" }, ys = { class: "acc-grid" }, bs = { class: "acc-field" }, xs = { class: "acc-field" }, Ss = { value: null }, Cs = ["value"], ws = {
+}, bs = { class: "acc-head" }, xs = { class: "acc-grid" }, Ss = { class: "acc-field" }, Cs = { class: "acc-field" }, ws = { value: null }, Ts = ["value"], Es = {
 	key: 0,
 	class: "acc-field"
-}, Ts = { class: "acc-field" }, Es = {
+}, Ds = { class: "acc-field" }, Os = {
 	key: 1,
 	class: "acc-field"
-}, Ds = {
+}, ks = {
 	key: 2,
 	class: "acc-field"
-}, Os = ["value"], ks = { class: "acc-field" }, As = { class: "acc-field" }, js = { class: "acc-field" }, Ms = {
+}, As = ["value"], js = { class: "acc-field" }, Ms = { class: "acc-field" }, Ns = { class: "acc-field" }, Ps = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, Ns = {
+}, Fs = {
 	class: "acc-small acc-muted",
 	style: { margin: "12px 0 0" }
-}, Ps = {
+}, Is = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, Fs = { class: "acc-head" }, Is = { style: { margin: "0 0 12px" } }, Ls = { class: "acc-grid" }, Rs = { class: "acc-field" }, zs = {
+}, Ls = { class: "acc-head" }, Rs = { style: { margin: "0 0 12px" } }, zs = { class: "acc-grid" }, Bs = { class: "acc-field" }, Vs = {
 	key: 0,
 	class: "acc-field"
-}, Bs = ["value"], Vs = {
+}, Hs = ["value"], Us = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, Hs = {
+}, Ws = {
 	type: "submit",
 	class: "acc-btn acc-btn-primary",
 	style: { "margin-top": "16px" }
-}, Us = {
+}, Gs = {
 	key: 3,
 	class: "acc-message acc-message-ok"
-}, Ws = {
+}, Ks = {
 	key: 4,
 	class: "acc-message acc-message-bad"
-}, Gs = { class: "acc-card acc-print" }, Ks = { class: "acc-head" }, qs = { class: "acc-row acc-noprint" }, Js = ["value"], Ys = { class: "acc-table-wrap" }, Xs = { style: { "white-space": "nowrap" } }, Zs = ["onClick"], Qs = { class: "acc-num" }, $s = {
+}, qs = { class: "acc-card acc-print" }, Js = { class: "acc-head" }, Ys = { class: "acc-row acc-noprint" }, Xs = ["value"], Zs = { class: "acc-table-wrap" }, Qs = { style: { "white-space": "nowrap" } }, $s = ["onClick"], ec = { class: "acc-num" }, tc = {
 	key: 0,
 	class: "acc-badge"
-}, ec = { class: "acc-noprint" }, tc = {
+}, nc = { class: "acc-noprint" }, rc = {
 	key: 0,
 	class: "acc-row",
 	style: {
 		gap: "6px",
 		"flex-wrap": "nowrap"
 	}
-}, nc = ["onClick"], rc = ["onClick"], ic = ["onClick"], ac = { key: 0 }, oc = {
+}, ic = ["onClick"], ac = ["onClick"], oc = ["onClick"], sc = { key: 0 }, cc = {
 	__name: "Cheques",
 	setup(e) {
 		let t = F({
@@ -2284,7 +2295,7 @@ var Tn = {
 			e.ok ? (t.value = e.data, a.value = "", i.value = d.action === "clear" ? "Cheque cleared." : "Cheque marked as returned unpaid.") : r.value = e.error;
 		}
 		async function v(e) {
-			if (!window.confirm(`Cancel cheque ${e.cheque_no}? Its voucher will be voided.`)) return;
+			if (!await Tn(`Cancel cheque ${e.cheque_no}? Its voucher will be voided.`)) return;
 			r.value = "";
 			let n = await q(`cheques/${e.id}/cancel`);
 			n.ok ? (t.value = n.data, i.value = "Cheque cancelled.") : r.value = n.error;
@@ -2296,8 +2307,8 @@ var Tn = {
 			cancelled: "Cancelled"
 		};
 		return M(p), (e, p) => (N(), O("div", null, [
-			k("div", ms, [k("div", hs, [p[18] ||= k("span", null, "Cheques in hand (not yet cleared)", -1), k("strong", null, L(R(J)(t.value.pending_received)), 1)]), k("div", gs, [p[19] ||= k("span", null, "Cheques issued (not yet cleared)", -1), k("strong", null, L(R(J)(t.value.pending_issued)), 1)])]),
-			R(G).can.post && !a.value ? (N(), O("div", _s, [k("button", {
+			k("div", gs, [k("div", _s, [p[18] ||= k("span", null, "Cheques in hand (not yet cleared)", -1), k("strong", null, L(R(J)(t.value.pending_received)), 1)]), k("div", vs, [p[19] ||= k("span", null, "Cheques issued (not yet cleared)", -1), k("strong", null, L(R(J)(t.value.pending_issued)), 1)])]),
+			R(G).can.post && !a.value ? (N(), O("div", ys, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary",
 				onClick: p[0] ||= (e) => m("received")
@@ -2311,63 +2322,63 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(h, ["prevent"])
 			}, [
-				k("div", vs, [k("h2", null, L(u.direction === "received" ? "Cheque received" : "Cheque issued"), 1), k("button", {
+				k("div", bs, [k("h2", null, L(u.direction === "received" ? "Cheque received" : "Cheque issued"), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: p[2] ||= (e) => a.value = ""
 				}, "Cancel")]),
-				k("div", ys, [
-					k("div", bs, [k("span", null, L(u.direction === "received" ? "Received from" : "Given to"), 1), ue(or, {
+				k("div", xs, [
+					k("div", Ss, [k("span", null, L(u.direction === "received" ? "Received from" : "Given to"), 1), ue(cr, {
 						modelValue: u.party,
 						"onUpdate:modelValue": p[3] ||= (e) => u.party = e,
 						types: u.direction === "received" ? ["customer", "supplier"] : ["supplier", "customer"]
 					}, null, 8, ["modelValue", "types"])]),
-					k("label", xs, [p[20] ||= k("span", null, "Or another account (loan, capital, expense...)", -1), U(k("select", {
+					k("label", Cs, [p[20] ||= k("span", null, "Or another account (loan, capital, expense...)", -1), U(k("select", {
 						"onUpdate:modelValue": p[4] ||= (e) => u.account_id = e,
 						class: "acc-select"
-					}, [k("option", Ss, L(u.direction === "received" ? "Customer balance (receivable)" : "Supplier balance (payable)"), 1), (N(!0), O(s, null, I(l.value, (e) => (N(), O("option", {
+					}, [k("option", ws, L(u.direction === "received" ? "Customer balance (receivable)" : "Supplier balance (payable)"), 1), (N(!0), O(s, null, I(l.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Cs))), 128))], 512), [[B, u.account_id]])]),
-					u.party ? D("", !0) : (N(), O("label", ws, [p[21] ||= k("span", null, "Name on the cheque", -1), U(k("input", {
+					}, L(R(X)(e)), 9, Ts))), 128))], 512), [[B, u.account_id]])]),
+					u.party ? D("", !0) : (N(), O("label", Es, [p[21] ||= k("span", null, "Name on the cheque", -1), U(k("input", {
 						"onUpdate:modelValue": p[5] ||= (e) => u.party_name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "160"
 					}, null, 512), [[V, u.party_name]])])),
-					k("label", Ts, [p[22] ||= k("span", null, "Cheque number", -1), U(k("input", {
+					k("label", Ds, [p[22] ||= k("span", null, "Cheque number", -1), U(k("input", {
 						"onUpdate:modelValue": p[6] ||= (e) => u.cheque_no = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "60",
 						required: ""
 					}, null, 512), [[V, u.cheque_no]])]),
-					u.direction === "received" ? (N(), O("label", Es, [p[23] ||= k("span", null, "Their bank", -1), U(k("input", {
+					u.direction === "received" ? (N(), O("label", Os, [p[23] ||= k("span", null, "Their bank", -1), U(k("input", {
 						"onUpdate:modelValue": p[7] ||= (e) => u.bank_name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120"
-					}, null, 512), [[V, u.bank_name]])])) : (N(), O("label", Ds, [p[24] ||= k("span", null, "Drawn on our bank account", -1), U(k("select", {
+					}, null, 512), [[V, u.bank_name]])])) : (N(), O("label", ks, [p[24] ||= k("span", null, "Drawn on our bank account", -1), U(k("select", {
 						"onUpdate:modelValue": p[8] ||= (e) => u.bank_account_id = e,
 						class: "acc-select",
 						required: ""
 					}, [(N(!0), O(s, null, I(c.value, (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Os))), 128))], 512), [[B, u.bank_account_id]])])),
-					k("label", ks, [p[25] ||= k("span", null, "Date written on the cheque", -1), U(k("input", {
+					}, L(R(X)(e)), 9, As))), 128))], 512), [[B, u.bank_account_id]])])),
+					k("label", js, [p[25] ||= k("span", null, "Date written on the cheque", -1), U(k("input", {
 						"onUpdate:modelValue": p[9] ||= (e) => u.cheque_date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, u.cheque_date]])]),
-					k("label", As, [k("span", null, L(u.direction === "received" ? "Received on" : "Given on"), 1), U(k("input", {
+					k("label", Ms, [k("span", null, L(u.direction === "received" ? "Received on" : "Given on"), 1), U(k("input", {
 						"onUpdate:modelValue": p[10] ||= (e) => u.date = e,
 						type: "date",
 						class: "acc-input",
 						required: ""
 					}, null, 512), [[V, u.date]])]),
-					k("label", js, [p[26] ||= k("span", null, "Amount", -1), U(k("input", {
+					k("label", Ns, [p[26] ||= k("span", null, "Amount", -1), U(k("input", {
 						"onUpdate:modelValue": p[11] ||= (e) => u.amount = e,
 						type: "number",
 						min: "0.01",
@@ -2376,14 +2387,14 @@ var Tn = {
 						required: ""
 					}, null, 512), [[V, u.amount]])])
 				]),
-				k("label", Ms, [p[27] ||= k("span", null, "Notes", -1), U(k("input", {
+				k("label", Ps, [p[27] ||= k("span", null, "Notes", -1), U(k("input", {
 					"onUpdate:modelValue": p[12] ||= (e) => u.notes = e,
 					type: "text",
 					class: "acc-input",
 					maxlength: "255"
 				}, null, 512), [[V, u.notes]])]),
-				k("p", Ns, L(u.direction === "received" ? "The customer balance goes down now. The bank balance goes up when the cheque clears." : "The supplier balance goes down now. The bank balance goes down when the cheque clears."), 1),
-				r.value ? (N(), O("p", Ps, L(r.value), 1)) : D("", !0),
+				k("p", Fs, L(u.direction === "received" ? "The customer balance goes down now. The bank balance goes up when the cheque clears." : "The supplier balance goes down now. The bank balance goes down when the cheque clears."), 1),
+				r.value ? (N(), O("p", Is, L(r.value), 1)) : D("", !0),
 				p[28] ||= k("button", {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
@@ -2395,31 +2406,31 @@ var Tn = {
 				class: "acc-card",
 				onSubmit: W(_, ["prevent"])
 			}, [
-				k("div", Fs, [k("h2", null, L(d.action === "clear" ? "Cheque cleared" : "Cheque returned unpaid"), 1), k("button", {
+				k("div", Ls, [k("h2", null, L(d.action === "clear" ? "Cheque cleared" : "Cheque returned unpaid"), 1), k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: p[13] ||= (e) => a.value = ""
 				}, "Cancel")]),
-				k("p", Is, L(d.label), 1),
-				k("div", Ls, [k("label", Rs, [k("span", null, L(d.action === "clear" ? "Cleared on" : "Returned on"), 1), U(k("input", {
+				k("p", Rs, L(d.label), 1),
+				k("div", zs, [k("label", Bs, [k("span", null, L(d.action === "clear" ? "Cleared on" : "Returned on"), 1), U(k("input", {
 					"onUpdate:modelValue": p[14] ||= (e) => d.date = e,
 					type: "date",
 					class: "acc-input",
 					required: ""
-				}, null, 512), [[V, d.date]])]), d.action === "clear" && d.received ? (N(), O("label", zs, [p[29] ||= k("span", null, "Paid into", -1), U(k("select", {
+				}, null, 512), [[V, d.date]])]), d.action === "clear" && d.received ? (N(), O("label", Vs, [p[29] ||= k("span", null, "Paid into", -1), U(k("select", {
 					"onUpdate:modelValue": p[15] ||= (e) => d.bank_account_id = e,
 					class: "acc-select",
 					required: ""
 				}, [(N(!0), O(s, null, I(c.value, (e) => (N(), O("option", {
 					key: e.id,
 					value: e.id
-				}, L(R(X)(e)), 9, Bs))), 128))], 512), [[B, d.bank_account_id]])])) : D("", !0)]),
-				r.value ? (N(), O("p", Vs, L(r.value), 1)) : D("", !0),
-				k("button", Hs, L(d.action === "clear" ? "Post clearing" : "Post return"), 1)
+				}, L(R(X)(e)), 9, Hs))), 128))], 512), [[B, d.bank_account_id]])])) : D("", !0)]),
+				r.value ? (N(), O("p", Us, L(r.value), 1)) : D("", !0),
+				k("button", Ws, L(d.action === "clear" ? "Post clearing" : "Post return"), 1)
 			], 32)) : D("", !0),
-			i.value ? (N(), O("p", Us, L(i.value), 1)) : D("", !0),
-			r.value && !a.value ? (N(), O("p", Ws, L(r.value), 1)) : D("", !0),
-			k("section", Gs, [k("div", Ks, [p[31] ||= k("h2", null, "Cheques", -1), k("div", qs, [U(k("select", {
+			i.value ? (N(), O("p", Gs, L(i.value), 1)) : D("", !0),
+			r.value && !a.value ? (N(), O("p", Ks, L(r.value), 1)) : D("", !0),
+			k("section", qs, [k("div", Js, [p[31] ||= k("h2", null, "Cheques", -1), k("div", Ys, [U(k("select", {
 				"onUpdate:modelValue": p[16] ||= (e) => n.value = e,
 				class: "acc-select",
 				"aria-label": "Status",
@@ -2427,11 +2438,11 @@ var Tn = {
 			}, [p[30] ||= k("option", { value: "" }, "All", -1), (N(), O(s, null, I(y, (e, t) => k("option", {
 				key: t,
 				value: t
-			}, L(e), 9, Js)), 64))], 512), [[B, n.value]]), k("button", {
+			}, L(e), 9, Xs)), 64))], 512), [[B, n.value]]), k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-small",
 				onClick: p[17] ||= (e) => R($)(o.value, "cheques")
-			}, "Export CSV")])]), k("div", Ys, [k("table", {
+			}, "Export CSV")])]), k("div", Zs, [k("table", {
 				ref_key: "table",
 				ref: o,
 				class: "acc-table"
@@ -2445,81 +2456,81 @@ var Tn = {
 				k("th", null, "Status"),
 				k("th", { class: "acc-noprint" })
 			])], -1), k("tbody", null, [(N(!0), O(s, null, I(f.value, (e) => (N(), O("tr", { key: e.id }, [
-				k("td", Xs, L(e.cheque_date), 1),
+				k("td", Qs, L(e.cheque_date), 1),
 				k("td", null, [e.voucher_id ? (N(), O("button", {
 					key: 0,
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => R(G).openVoucher = e.voucher_id
-				}, L(e.cheque_no), 9, Zs)) : (N(), O(s, { key: 1 }, [A(L(e.cheque_no), 1)], 64))]),
+				}, L(e.cheque_no), 9, $s)) : (N(), O(s, { key: 1 }, [A(L(e.cheque_no), 1)], 64))]),
 				k("td", null, L(e.direction === "received" ? "Received" : "Issued"), 1),
 				k("td", null, L(e.party_name || e.account), 1),
 				k("td", null, L(e.direction === "received" && e.bank_name || e.bank_account), 1),
-				k("td", Qs, L(R(Y)(e.amount)), 1),
+				k("td", ec, L(R(Y)(e.amount)), 1),
 				k("td", null, [
 					k("span", { class: j(["acc-badge", { "acc-badge-void": ["bounced", "cancelled"].includes(e.status) }]) }, L(y[e.status]), 3),
-					e.due ? (N(), O("span", $s, "Due")) : D("", !0),
+					e.due ? (N(), O("span", tc, "Due")) : D("", !0),
 					e.settled_on ? (N(), O(s, { key: 1 }, [A(L(e.settled_on), 1)], 64)) : D("", !0)
 				]),
-				k("td", ec, [e.status === "pending" && R(G).can.post ? (N(), O("div", tc, [
+				k("td", nc, [e.status === "pending" && R(G).can.post ? (N(), O("div", rc, [
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => g(e, "clear")
-					}, "Cleared", 8, nc),
+					}, "Cleared", 8, ic),
 					k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => g(e, "bounce")
-					}, "Returned", 8, rc),
+					}, "Returned", 8, ac),
 					R(G).can.manage ? (N(), O("button", {
 						key: 0,
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => v(e)
-					}, "Cancel", 8, ic)) : D("", !0)
+					}, "Cancel", 8, oc)) : D("", !0)
 				])) : D("", !0)])
-			]))), 128)), f.value.length ? D("", !0) : (N(), O("tr", ac, [...p[32] ||= [k("td", {
+			]))), 128)), f.value.length ? D("", !0) : (N(), O("tr", sc, [...p[32] ||= [k("td", {
 				colspan: "8",
 				class: "acc-muted"
 			}, "No cheques here.", -1)]]))])], 512)])])
 		]));
 	}
-}, sc = { class: "acc-row" }, cc = {
+}, lc = { class: "acc-row" }, uc = {
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "220px"
 	}
-}, lc = ["value"], uc = {
+}, dc = ["value"], fc = {
 	class: "acc-field",
 	style: { width: "160px" }
-}, dc = {
+}, pc = {
 	class: "acc-field",
 	style: { width: "190px" }
-}, fc = { style: {
+}, mc = { style: {
 	display: "flex",
 	gap: "8px",
 	"align-items": "center"
-} }, pc = ["disabled"], mc = {
+} }, hc = ["disabled"], gc = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, hc = {
+}, _c = {
 	key: 1,
 	class: "acc-message acc-message-ok"
-}, gc = { class: "acc-tiles" }, _c = { class: "acc-tile" }, vc = { class: "acc-tile" }, yc = { class: "acc-tile" }, bc = { class: "acc-tile" }, xc = {
+}, vc = { class: "acc-tiles" }, yc = { class: "acc-tile" }, bc = { class: "acc-tile" }, xc = { class: "acc-tile" }, Sc = { class: "acc-tile" }, Cc = {
 	key: 0,
 	class: "acc-tile"
-}, Sc = {
+}, wc = {
 	class: "acc-card acc-print",
 	style: { "margin-top": "16px" }
-}, Cc = { class: "acc-head" }, wc = { class: "acc-muted acc-small" }, Tc = { class: "acc-row acc-noprint" }, Ec = {
+}, Tc = { class: "acc-head" }, Ec = { class: "acc-muted acc-small" }, Dc = { class: "acc-row acc-noprint" }, Oc = {
 	key: 0,
 	class: "acc-small acc-muted"
-}, Dc = { class: "acc-table-wrap" }, Oc = {
+}, kc = { class: "acc-table-wrap" }, Ac = {
 	class: "acc-noprint",
 	style: { width: "36px" }
-}, kc = ["checked"], Ac = { class: "acc-noprint" }, jc = ["value", "aria-label"], Mc = { style: { "white-space": "nowrap" } }, Nc = ["onClick"], Pc = { class: "acc-num" }, Fc = { class: "acc-num" }, Ic = { style: { "white-space": "nowrap" } }, Lc = { key: 0 }, Rc = {
+}, jc = ["checked"], Mc = { class: "acc-noprint" }, Nc = ["value", "aria-label"], Pc = { style: { "white-space": "nowrap" } }, Fc = ["onClick"], Ic = { class: "acc-num" }, Lc = { class: "acc-num" }, Rc = { style: { "white-space": "nowrap" } }, zc = { key: 0 }, Bc = {
 	__name: "Reconcile",
 	setup(e) {
 		let t = T(() => Z((e) => ["bank", "cash"].includes(e.kind)).sort((e, t) => (e.kind === "bank" ? 0 : 1) - (t.kind === "bank" ? 0 : 1))), n = P({
@@ -2564,27 +2575,27 @@ var Tn = {
 			class: "acc-card acc-noprint",
 			onSubmit: W(d, ["prevent"])
 		}, [
-			k("div", sc, [
-				k("label", cc, [f[8] ||= k("span", null, "Bank account", -1), U(k("select", {
+			k("div", lc, [
+				k("label", uc, [f[8] ||= k("span", null, "Bank account", -1), U(k("select", {
 					"onUpdate:modelValue": f[0] ||= (e) => n.account_id = e,
 					class: "acc-select"
 				}, [(N(!0), O(s, null, I(t.value, (e) => (N(), O("option", {
 					key: e.id,
 					value: e.id
-				}, L(R(X)(e)), 9, lc))), 128))], 512), [[B, n.account_id]])]),
-				k("label", uc, [f[9] ||= k("span", null, "Statement date", -1), U(k("input", {
+				}, L(R(X)(e)), 9, dc))), 128))], 512), [[B, n.account_id]])]),
+				k("label", fc, [f[9] ||= k("span", null, "Statement date", -1), U(k("input", {
 					"onUpdate:modelValue": f[1] ||= (e) => n.to = e,
 					type: "date",
 					class: "acc-input",
 					required: ""
 				}, null, 512), [[V, n.to]])]),
-				k("label", dc, [f[10] ||= k("span", null, "Closing balance on statement", -1), U(k("input", {
+				k("label", pc, [f[10] ||= k("span", null, "Closing balance on statement", -1), U(k("input", {
 					"onUpdate:modelValue": f[2] ||= (e) => n.statement = e,
 					type: "number",
 					step: "0.01",
 					class: "acc-input acc-num"
 				}, null, 512), [[V, n.statement]])]),
-				k("label", fc, [U(k("input", {
+				k("label", mc, [U(k("input", {
 					"onUpdate:modelValue": f[3] ||= (e) => n.all = e,
 					type: "checkbox"
 				}, null, 512), [[z, n.all]]), f[11] ||= k("span", null, "Show cleared entries of this month too", -1)]),
@@ -2592,22 +2603,22 @@ var Tn = {
 					type: "submit",
 					class: "acc-btn acc-btn-primary",
 					disabled: c.value
-				}, L(c.value ? "Working..." : "Show"), 9, pc)
+				}, L(c.value ? "Working..." : "Show"), 9, hc)
 			]),
-			a.value ? (N(), O("p", mc, L(a.value), 1)) : D("", !0),
-			o.value ? (N(), O("p", hc, L(o.value), 1)) : D("", !0)
-		], 32), r.value ? (N(), O(s, { key: 0 }, [k("div", gc, [
-			k("div", _c, [f[12] ||= k("span", null, "Balance in the books", -1), k("strong", null, L(R(J)(r.value.book_balance)), 1)]),
-			k("div", vc, [f[13] ||= k("span", null, "Deposits not yet at the bank", -1), k("strong", null, L(R(J)(r.value.uncleared_deposits)), 1)]),
-			k("div", yc, [f[14] ||= k("span", null, "Payments not yet at the bank", -1), k("strong", null, L(R(J)(r.value.uncleared_payments)), 1)]),
-			k("div", bc, [f[15] ||= k("span", null, "Statement should show", -1), k("strong", null, L(R(J)(r.value.cleared_balance)), 1)]),
-			p.value === null ? D("", !0) : (N(), O("div", xc, [
+			a.value ? (N(), O("p", gc, L(a.value), 1)) : D("", !0),
+			o.value ? (N(), O("p", _c, L(o.value), 1)) : D("", !0)
+		], 32), r.value ? (N(), O(s, { key: 0 }, [k("div", vc, [
+			k("div", yc, [f[12] ||= k("span", null, "Balance in the books", -1), k("strong", null, L(R(J)(r.value.book_balance)), 1)]),
+			k("div", bc, [f[13] ||= k("span", null, "Deposits not yet at the bank", -1), k("strong", null, L(R(J)(r.value.uncleared_deposits)), 1)]),
+			k("div", xc, [f[14] ||= k("span", null, "Payments not yet at the bank", -1), k("strong", null, L(R(J)(r.value.uncleared_payments)), 1)]),
+			k("div", Sc, [f[15] ||= k("span", null, "Statement should show", -1), k("strong", null, L(R(J)(r.value.cleared_balance)), 1)]),
+			p.value === null ? D("", !0) : (N(), O("div", Cc, [
 				f[16] ||= k("span", null, "Difference from the statement", -1),
 				k("strong", { class: j(p.value === 0 ? "acc-pos" : "acc-neg") }, L(R(J)(p.value)), 3),
 				k("small", null, L(p.value === 0 ? "Reconciled." : "Tick more entries, or add what is missing (bank charges, profit, direct deposits)."), 1)
 			]))
-		]), k("section", Sc, [k("div", Cc, [k("div", null, [k("h2", null, L(n.all ? "Entries" : "Entries not yet on the statement"), 1), k("div", wc, L(R(G).organization) + " · " + L(r.value.account.code) + " " + L(r.value.account.name) + " · up to " + L(r.value.to), 1)]), k("div", Tc, [
-			i.value.length ? (N(), O("span", Ec, L(i.value.length) + " ticked · " + L(R(Y)(m.value) || "0.00"), 1)) : D("", !0),
+		]), k("section", wc, [k("div", Tc, [k("div", null, [k("h2", null, L(n.all ? "Entries" : "Entries not yet on the statement"), 1), k("div", Ec, L(R(G).organization) + " · " + L(r.value.account.code) + " " + L(r.value.account.name) + " · up to " + L(r.value.to), 1)]), k("div", Dc, [
+			i.value.length ? (N(), O("span", Oc, L(i.value.length) + " ticked · " + L(R(Y)(m.value) || "0.00"), 1)) : D("", !0),
 			R(G).can.post ? (N(), O(s, { key: 1 }, [k("button", {
 				type: "button",
 				class: "acc-btn acc-btn-primary acc-btn-small",
@@ -2628,17 +2639,17 @@ var Tn = {
 				class: "acc-btn acc-btn-small",
 				onClick: f[6] ||= (e) => R($)(l.value, "bank-reconciliation")
 			}, "Export CSV")
-		])]), k("div", Dc, [k("table", {
+		])]), k("div", kc, [k("table", {
 			ref_key: "table",
 			ref: l,
 			class: "acc-table"
 		}, [k("thead", null, [k("tr", null, [
-			k("th", Oc, [k("input", {
+			k("th", Ac, [k("input", {
 				type: "checkbox",
 				"aria-label": "Tick all",
 				checked: r.value.lines.length > 0 && i.value.length === r.value.lines.length,
 				onChange: h
-			}, null, 40, kc)]),
+			}, null, 40, jc)]),
 			f[17] ||= k("th", null, "Date", -1),
 			f[18] ||= k("th", null, "Voucher", -1),
 			f[19] ||= k("th", null, "Details", -1),
@@ -2647,74 +2658,74 @@ var Tn = {
 			f[22] ||= k("th", { class: "acc-num" }, "Payment", -1),
 			f[23] ||= k("th", null, "Cleared on", -1)
 		])]), k("tbody", null, [(N(!0), O(s, null, I(r.value.lines, (e) => (N(), O("tr", { key: e.id }, [
-			k("td", Ac, [U(k("input", {
+			k("td", Mc, [U(k("input", {
 				"onUpdate:modelValue": f[7] ||= (e) => i.value = e,
 				type: "checkbox",
 				value: e.id,
 				"aria-label": `Tick ${e.number}`
-			}, null, 8, jc), [[z, i.value]])]),
-			k("td", Mc, L(e.date), 1),
+			}, null, 8, Nc), [[z, i.value]])]),
+			k("td", Pc, L(e.date), 1),
 			k("td", null, [k("button", {
 				type: "button",
 				class: "acc-link",
 				onClick: (t) => R(G).openVoucher = e.voucher_id
-			}, L(e.number), 9, Nc)]),
+			}, L(e.number), 9, Fc)]),
 			k("td", null, L(e.details), 1),
 			k("td", null, L(e.reference), 1),
-			k("td", Pc, L(R(Y)(e.debit)), 1),
-			k("td", Fc, L(R(Y)(e.credit)), 1),
-			k("td", Ic, L(e.cleared_on), 1)
-		]))), 128)), r.value.lines.length ? D("", !0) : (N(), O("tr", Lc, [...f[24] ||= [k("td", {
+			k("td", Ic, L(R(Y)(e.debit)), 1),
+			k("td", Lc, L(R(Y)(e.credit)), 1),
+			k("td", Rc, L(e.cleared_on), 1)
+		]))), 128)), r.value.lines.length ? D("", !0) : (N(), O("tr", zc, [...f[24] ||= [k("td", {
 			colspan: "8",
 			class: "acc-muted"
 		}, "Nothing outstanding. Every entry up to this date is cleared.", -1)]]))])], 512)])])], 64)) : D("", !0)]));
 	}
-}, zc = {
+}, Vc = {
 	class: "acc-row acc-noprint",
 	style: { "margin-bottom": "16px" }
-}, Bc = {
+}, Hc = {
 	key: 0,
 	class: "acc-message acc-message-ok acc-noprint"
-}, Vc = {
+}, Uc = {
 	key: 1,
 	class: "acc-message acc-message-bad acc-noprint"
-}, Hc = {
+}, Wc = {
 	key: 2,
 	class: "acc-card"
-}, Uc = { class: "acc-head" }, Wc = { class: "acc-row" }, Gc = { class: "acc-table-wrap" }, Kc = { class: "acc-table" }, qc = [
+}, Gc = { class: "acc-head" }, Kc = { class: "acc-row" }, qc = { class: "acc-table-wrap" }, Jc = { class: "acc-table" }, Yc = [
 	"onUpdate:modelValue",
 	"aria-label",
 	"disabled"
-], Jc = ["value"], Yc = [
+], Xc = ["value"], Zc = [
 	"onUpdate:modelValue",
 	"aria-label",
 	"disabled"
-], Xc = { key: 0 }, Zc = ["disabled"], Qc = { class: "acc-head" }, $c = { class: "acc-grid" }, el = { class: "acc-field" }, tl = { class: "acc-field" }, nl = { class: "acc-field" }, rl = { class: "acc-field" }, il = { class: "acc-field" }, al = { class: "acc-field" }, ol = { class: "acc-field" }, sl = { class: "acc-field" }, cl = { class: "acc-field" }, ll = ["value"], ul = {
+], Qc = { key: 0 }, $c = ["disabled"], el = { class: "acc-head" }, tl = { class: "acc-grid" }, nl = { class: "acc-field" }, rl = { class: "acc-field" }, il = { class: "acc-field" }, al = { class: "acc-field" }, ol = { class: "acc-field" }, sl = { class: "acc-field" }, cl = { class: "acc-field" }, ll = { class: "acc-field" }, ul = { class: "acc-field" }, dl = ["value"], fl = {
 	class: "acc-field",
 	style: { "margin-top": "12px" }
-}, dl = { style: { margin: "12px 0 0" } }, fl = {
+}, pl = { style: { margin: "12px 0 0" } }, ml = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, pl = {
+}, hl = {
 	key: 1,
 	class: "acc-card acc-print"
-}, ml = { class: "acc-head" }, hl = { class: "acc-muted acc-small" }, gl = { class: "acc-row acc-noprint" }, _l = { class: "acc-grid" }, vl = { key: 0 }, yl = { key: 1 }, bl = { key: 2 }, xl = {
+}, gl = { class: "acc-head" }, _l = { class: "acc-muted acc-small" }, vl = { class: "acc-row acc-noprint" }, yl = { class: "acc-grid" }, bl = { key: 0 }, xl = { key: 1 }, Sl = { key: 2 }, Cl = {
 	class: "acc-two",
 	style: { "margin-top": "16px" }
-}, Sl = { class: "acc-table-wrap" }, Cl = { class: "acc-table" }, wl = { class: "acc-num" }, Tl = { class: "acc-num" }, El = { class: "acc-num" }, Dl = { class: "acc-total" }, Ol = { class: "acc-num" }, kl = { class: "acc-table-wrap" }, Al = { class: "acc-table" }, jl = { class: "acc-num" }, Ml = { class: "acc-num" }, Nl = { class: "acc-num" }, Pl = { class: "acc-num" }, Fl = { class: "acc-total" }, Il = { class: "acc-num" }, Ll = { style: {
+}, wl = { class: "acc-table-wrap" }, Tl = { class: "acc-table" }, El = { class: "acc-num" }, Dl = { class: "acc-num" }, Ol = { class: "acc-num" }, kl = { class: "acc-total" }, Al = { class: "acc-num" }, jl = { class: "acc-table-wrap" }, Ml = { class: "acc-table" }, Nl = { class: "acc-num" }, Pl = { class: "acc-num" }, Fl = { class: "acc-num" }, Il = { class: "acc-num" }, Ll = { class: "acc-total" }, Rl = { class: "acc-num" }, zl = { style: {
 	margin: "16px 0 0",
 	"font-size": "1.1em"
-} }, Rl = {
+} }, Bl = {
 	key: 0,
 	class: "acc-muted",
 	style: { margin: "8px 0 0" }
-}, zl = { class: "acc-head" }, Bl = { class: "acc-muted acc-small" }, Vl = { class: "acc-row acc-noprint" }, Hl = { class: "acc-table-wrap" }, Ul = { class: "acc-num" }, Wl = { class: "acc-num" }, Gl = { class: "acc-num" }, Kl = { class: "acc-num" }, ql = { class: "acc-num" }, Jl = { class: "acc-num" }, Yl = ["onClick"], Xl = { class: "acc-num" }, Zl = { class: "acc-num" }, Ql = { class: "acc-num acc-muted" }, $l = { class: "acc-noprint" }, eu = {
+}, Vl = { class: "acc-head" }, Hl = { class: "acc-muted acc-small" }, Ul = { class: "acc-row acc-noprint" }, Wl = { class: "acc-table-wrap" }, Gl = { class: "acc-num" }, Kl = { class: "acc-num" }, ql = { class: "acc-num" }, Jl = { class: "acc-num" }, Yl = { class: "acc-num" }, Xl = { class: "acc-num" }, Zl = ["onClick"], Ql = { class: "acc-num" }, $l = { class: "acc-num" }, eu = { class: "acc-num acc-muted" }, tu = { class: "acc-noprint" }, nu = {
 	class: "acc-row",
 	style: {
 		gap: "6px",
 		"flex-wrap": "nowrap"
 	}
-}, tu = ["onClick"], nu = ["onClick"], ru = ["onClick"], iu = { key: 0 }, au = {
+}, ru = ["onClick"], iu = ["onClick"], au = ["onClick"], ou = { key: 0 }, su = {
 	__name: "Payroll",
 	setup(e) {
 		let t = [
@@ -2835,7 +2846,7 @@ var Tn = {
 			_.value = e, g.value = "view", r.value = "";
 		}
 		async function te(e) {
-			if (!window.confirm(`Cancel the ${p.value} payslip of ${e.name}? Its salary voucher will be voided.`)) return;
+			if (!await Tn(`Cancel the ${p.value} payslip of ${e.name}? Its salary voucher will be voided.`)) return;
 			r.value = "";
 			let t = await q(`payslips/${e.payslip.id}/void`, { month: p.value });
 			t.ok ? (m.value = t.data, g.value = "", i.value = "Payslip cancelled.") : r.value = t.error;
@@ -2851,7 +2862,7 @@ var Tn = {
 			n.value = e, g.value = "", r.value = "", i.value = "", e === "attendance" ? u() : y();
 		}
 		return M(y), (e, b) => (N(), O("div", null, [
-			k("div", zc, [k("button", {
+			k("div", Vc, [k("button", {
 				type: "button",
 				class: j(["acc-btn", { "acc-btn-primary": n.value === "payslips" }]),
 				onClick: b[0] ||= (e) => ae("payslips")
@@ -2860,10 +2871,10 @@ var Tn = {
 				class: j(["acc-btn", { "acc-btn-primary": n.value === "attendance" }]),
 				onClick: b[1] ||= (e) => ae("attendance")
 			}, "Attendance", 2)]),
-			i.value ? (N(), O("p", Bc, L(i.value), 1)) : D("", !0),
-			r.value && g.value !== "form" ? (N(), O("p", Vc, L(r.value), 1)) : D("", !0),
-			n.value === "attendance" ? (N(), O("section", Hc, [
-				k("div", Uc, [b[19] ||= k("h2", null, "Attendance", -1), k("div", Wc, [U(k("input", {
+			i.value ? (N(), O("p", Hc, L(i.value), 1)) : D("", !0),
+			r.value && g.value !== "form" ? (N(), O("p", Uc, L(r.value), 1)) : D("", !0),
+			n.value === "attendance" ? (N(), O("section", Wc, [
+				k("div", Gc, [b[19] ||= k("h2", null, "Attendance", -1), k("div", Kc, [U(k("input", {
 					"onUpdate:modelValue": b[2] ||= (e) => o.value = e,
 					type: "date",
 					class: "acc-input",
@@ -2879,7 +2890,7 @@ var Tn = {
 					class: "acc-btn acc-btn-small",
 					onClick: b[4] ||= (e) => d("holiday")
 				}, "Holiday")], 64)) : D("", !0)])]),
-				k("div", Gc, [k("table", Kc, [b[21] ||= k("thead", null, [k("tr", null, [
+				k("div", qc, [k("table", Jc, [b[21] ||= k("thead", null, [k("tr", null, [
 					k("th", null, "Employee"),
 					k("th", null, "Job title"),
 					k("th", { style: { width: "200px" } }, "Mark"),
@@ -2895,7 +2906,7 @@ var Tn = {
 					}, [(N(), O(s, null, I(t, (e) => k("option", {
 						key: e.value,
 						value: e.value
-					}, L(e.label), 9, Jc)), 64))], 8, qc), [[B, e.status]])]),
+					}, L(e.label), 9, Xc)), 64))], 8, Yc), [[B, e.status]])]),
 					k("td", null, [U(k("input", {
 						"onUpdate:modelValue": (t) => e.note = t,
 						type: "text",
@@ -2903,8 +2914,8 @@ var Tn = {
 						maxlength: "120",
 						"aria-label": `Note for ${e.name}`,
 						disabled: !R(G).can.post
-					}, null, 8, Yc), [[V, e.note]])])
-				]))), 128)), c.value.length ? D("", !0) : (N(), O("tr", Xc, [...b[20] ||= [k("td", {
+					}, null, 8, Zc), [[V, e.note]])])
+				]))), 128)), c.value.length ? D("", !0) : (N(), O("tr", Qc, [...b[20] ||= [k("td", {
 					colspan: "4",
 					class: "acc-muted"
 				}, "No employees yet. Add them under Employees.", -1)]]))])])]),
@@ -2915,99 +2926,99 @@ var Tn = {
 					style: { "margin-top": "16px" },
 					disabled: l.value,
 					onClick: f
-				}, L(l.value ? "Saving..." : "Save attendance"), 9, Zc)) : D("", !0)
+				}, L(l.value ? "Saving..." : "Save attendance"), 9, $c)) : D("", !0)
 			])) : (N(), O(s, { key: 3 }, [
 				g.value === "form" ? (N(), O("form", {
 					key: 0,
 					class: "acc-card acc-noprint",
 					onSubmit: W(C, ["prevent"])
 				}, [
-					k("div", Qc, [k("h2", null, "Payslip " + L(p.value) + ": " + L(v.name), 1), k("button", {
+					k("div", el, [k("h2", null, "Payslip " + L(p.value) + ": " + L(v.name), 1), k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: b[5] ||= (e) => g.value = ""
 					}, "Cancel")]),
-					k("div", $c, [
-						k("label", el, [b[22] ||= k("span", null, "Basic salary", -1), U(k("input", {
+					k("div", tl, [
+						k("label", nl, [b[22] ||= k("span", null, "Basic salary", -1), U(k("input", {
 							"onUpdate:modelValue": b[6] ||= (e) => v.basic = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.basic]])]),
-						k("label", tl, [b[23] ||= k("span", null, "Allowances", -1), U(k("input", {
+						k("label", rl, [b[23] ||= k("span", null, "Allowances", -1), U(k("input", {
 							"onUpdate:modelValue": b[7] ||= (e) => v.allowances = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.allowances]])]),
-						k("label", nl, [b[24] ||= k("span", null, "Overtime or bonus", -1), U(k("input", {
+						k("label", il, [b[24] ||= k("span", null, "Overtime or bonus", -1), U(k("input", {
 							"onUpdate:modelValue": b[8] ||= (e) => v.overtime = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.overtime]])]),
-						k("label", rl, [b[25] ||= k("span", null, "Deduction for absent days", -1), U(k("input", {
+						k("label", al, [b[25] ||= k("span", null, "Deduction for absent days", -1), U(k("input", {
 							"onUpdate:modelValue": b[9] ||= (e) => v.absent_deduction = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.absent_deduction]])]),
-						k("label", il, [b[26] ||= k("span", null, "Other deductions (fines, late)", -1), U(k("input", {
+						k("label", ol, [b[26] ||= k("span", null, "Other deductions (fines, late)", -1), U(k("input", {
 							"onUpdate:modelValue": b[10] ||= (e) => v.other_deduction = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.other_deduction]])]),
-						k("label", al, [b[27] ||= k("span", null, "Income tax held back", -1), U(k("input", {
+						k("label", sl, [b[27] ||= k("span", null, "Income tax held back", -1), U(k("input", {
 							"onUpdate:modelValue": b[11] ||= (e) => v.tax = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.tax]])]),
-						k("label", ol, [k("span", null, "Advance to recover (owes " + L(R(Y)(v.advance) || "0.00") + ")", 1), U(k("input", {
+						k("label", cl, [k("span", null, "Advance to recover (owes " + L(R(Y)(v.advance) || "0.00") + ")", 1), U(k("input", {
 							"onUpdate:modelValue": b[12] ||= (e) => v.deduct_advance = e,
 							type: "number",
 							min: "0",
 							step: "0.01",
 							class: "acc-input acc-num"
 						}, null, 512), [[V, v.deduct_advance]])]),
-						k("label", sl, [b[28] ||= k("span", null, "Paid on", -1), U(k("input", {
+						k("label", ll, [b[28] ||= k("span", null, "Paid on", -1), U(k("input", {
 							"onUpdate:modelValue": b[13] ||= (e) => v.date = e,
 							type: "date",
 							class: "acc-input",
 							required: ""
 						}, null, 512), [[V, v.date]])]),
-						k("label", cl, [b[29] ||= k("span", null, "Paid from", -1), U(k("select", {
+						k("label", ul, [b[29] ||= k("span", null, "Paid from", -1), U(k("select", {
 							"onUpdate:modelValue": b[14] ||= (e) => v.account_id = e,
 							class: "acc-select",
 							required: ""
 						}, [(N(!0), O(s, null, I(a.value, (e) => (N(), O("option", {
 							key: e.id,
 							value: e.id
-						}, L(R(X)(e)), 9, ll))), 128))], 512), [[B, v.account_id]])])
+						}, L(R(X)(e)), 9, dl))), 128))], 512), [[B, v.account_id]])])
 					]),
-					k("label", ul, [b[30] ||= k("span", null, "Notes", -1), U(k("input", {
+					k("label", fl, [b[30] ||= k("span", null, "Notes", -1), U(k("input", {
 						"onUpdate:modelValue": b[15] ||= (e) => v.notes = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "255"
 					}, null, 512), [[V, v.notes]])]),
-					k("p", dl, [A(" Pay earned " + L(R(Y)(x.value) || "0.00") + " · Net to pay ", 1), k("strong", { class: j({ "acc-neg": ee.value < 0 }) }, L(R(J)(ee.value)), 3)]),
-					r.value ? (N(), O("p", fl, L(r.value), 1)) : D("", !0),
+					k("p", pl, [A(" Pay earned " + L(R(Y)(x.value) || "0.00") + " · Net to pay ", 1), k("strong", { class: j({ "acc-neg": ee.value < 0 }) }, L(R(J)(ee.value)), 3)]),
+					r.value ? (N(), O("p", ml, L(r.value), 1)) : D("", !0),
 					b[31] ||= k("button", {
 						type: "submit",
 						class: "acc-btn acc-btn-primary",
 						style: { "margin-top": "16px" }
 					}, "Post payslip", -1)
 				], 32)) : D("", !0),
-				g.value === "view" && _.value ? (N(), O("section", pl, [
-					k("div", ml, [k("div", null, [k("h2", null, "Payslip " + L(m.value.month), 1), k("div", hl, L(R(G).organization), 1)]), k("div", gl, [k("button", {
+				g.value === "view" && _.value ? (N(), O("section", hl, [
+					k("div", gl, [k("div", null, [k("h2", null, "Payslip " + L(m.value.month), 1), k("div", _l, L(R(G).organization), 1)]), k("div", vl, [k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: ie
@@ -3016,23 +3027,23 @@ var Tn = {
 						class: "acc-btn acc-btn-small",
 						onClick: b[16] ||= (e) => g.value = ""
 					}, "Close")])]),
-					k("div", _l, [
+					k("div", yl, [
 						k("div", null, [
 							b[32] ||= k("span", { class: "acc-muted acc-small" }, "Employee", -1),
 							b[33] ||= k("br", null, null, -1),
 							A(L(_.value.name), 1)
 						]),
-						_.value.code ? (N(), O("div", vl, [
+						_.value.code ? (N(), O("div", bl, [
 							b[34] ||= k("span", { class: "acc-muted acc-small" }, "Employee number", -1),
 							b[35] ||= k("br", null, null, -1),
 							A(L(_.value.code), 1)
 						])) : D("", !0),
-						_.value.designation ? (N(), O("div", yl, [
+						_.value.designation ? (N(), O("div", xl, [
 							b[36] ||= k("span", { class: "acc-muted acc-small" }, "Job title", -1),
 							b[37] ||= k("br", null, null, -1),
 							A(L(_.value.designation), 1)
 						])) : D("", !0),
-						_.value.national_id ? (N(), O("div", bl, [
+						_.value.national_id ? (N(), O("div", Sl, [
 							b[38] ||= k("span", { class: "acc-muted acc-small" }, "National ID", -1),
 							b[39] ||= k("br", null, null, -1),
 							A(L(_.value.national_id), 1)
@@ -3048,24 +3059,24 @@ var Tn = {
 							A(L(_.value.payslip.days) + " in month · " + L(_.value.payslip.present) + " present · " + L(_.value.payslip.absent) + " absent · " + L(_.value.payslip.leave) + " leave", 1)
 						])
 					]),
-					k("div", xl, [k("div", Sl, [k("table", Cl, [b[48] ||= k("thead", null, [k("tr", null, [k("th", null, "Earnings"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [
-						k("tr", null, [b[44] ||= k("td", null, "Basic salary", -1), k("td", wl, L(R(Y)(_.value.payslip.basic) || "0.00"), 1)]),
-						k("tr", null, [b[45] ||= k("td", null, "Allowances", -1), k("td", Tl, L(R(Y)(_.value.payslip.allowances) || "0.00"), 1)]),
-						k("tr", null, [b[46] ||= k("td", null, "Overtime or bonus", -1), k("td", El, L(R(Y)(_.value.payslip.overtime) || "0.00"), 1)]),
-						k("tr", Dl, [b[47] ||= k("td", null, "Total earnings", -1), k("td", Ol, L(R(Y)(re.value) || "0.00"), 1)])
-					])])]), k("div", kl, [k("table", Al, [b[54] ||= k("thead", null, [k("tr", null, [k("th", null, "Deductions"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [
-						k("tr", null, [b[49] ||= k("td", null, "Absent days", -1), k("td", jl, L(R(Y)(_.value.payslip.absent_deduction) || "0.00"), 1)]),
-						k("tr", null, [b[50] ||= k("td", null, "Other deductions", -1), k("td", Ml, L(R(Y)(_.value.payslip.other_deduction) || "0.00"), 1)]),
-						k("tr", null, [b[51] ||= k("td", null, "Income tax", -1), k("td", Nl, L(R(Y)(_.value.payslip.tax) || "0.00"), 1)]),
-						k("tr", null, [b[52] ||= k("td", null, "Advance recovered", -1), k("td", Pl, L(R(Y)(_.value.payslip.advance_recovered) || "0.00"), 1)]),
-						k("tr", Fl, [b[53] ||= k("td", null, "Total deductions", -1), k("td", Il, L(R(Y)(E.value) || "0.00"), 1)])
+					k("div", Cl, [k("div", wl, [k("table", Tl, [b[48] ||= k("thead", null, [k("tr", null, [k("th", null, "Earnings"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [
+						k("tr", null, [b[44] ||= k("td", null, "Basic salary", -1), k("td", El, L(R(Y)(_.value.payslip.basic) || "0.00"), 1)]),
+						k("tr", null, [b[45] ||= k("td", null, "Allowances", -1), k("td", Dl, L(R(Y)(_.value.payslip.allowances) || "0.00"), 1)]),
+						k("tr", null, [b[46] ||= k("td", null, "Overtime or bonus", -1), k("td", Ol, L(R(Y)(_.value.payslip.overtime) || "0.00"), 1)]),
+						k("tr", kl, [b[47] ||= k("td", null, "Total earnings", -1), k("td", Al, L(R(Y)(re.value) || "0.00"), 1)])
+					])])]), k("div", jl, [k("table", Ml, [b[54] ||= k("thead", null, [k("tr", null, [k("th", null, "Deductions"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [
+						k("tr", null, [b[49] ||= k("td", null, "Absent days", -1), k("td", Nl, L(R(Y)(_.value.payslip.absent_deduction) || "0.00"), 1)]),
+						k("tr", null, [b[50] ||= k("td", null, "Other deductions", -1), k("td", Pl, L(R(Y)(_.value.payslip.other_deduction) || "0.00"), 1)]),
+						k("tr", null, [b[51] ||= k("td", null, "Income tax", -1), k("td", Fl, L(R(Y)(_.value.payslip.tax) || "0.00"), 1)]),
+						k("tr", null, [b[52] ||= k("td", null, "Advance recovered", -1), k("td", Il, L(R(Y)(_.value.payslip.advance_recovered) || "0.00"), 1)]),
+						k("tr", Ll, [b[53] ||= k("td", null, "Total deductions", -1), k("td", Rl, L(R(Y)(E.value) || "0.00"), 1)])
 					])])])]),
-					k("p", Ll, [
+					k("p", zl, [
 						b[55] ||= A("Net pay: ", -1),
 						k("strong", null, L(R(J)(_.value.payslip.net)), 1),
 						A(" · paid from " + L(_.value.payslip.paid_from), 1)
 					]),
-					_.value.payslip.notes ? (N(), O("p", Rl, L(_.value.payslip.notes), 1)) : D("", !0),
+					_.value.payslip.notes ? (N(), O("p", Bl, L(_.value.payslip.notes), 1)) : D("", !0),
 					b[56] ||= k("div", {
 						class: "acc-row",
 						style: {
@@ -3074,7 +3085,7 @@ var Tn = {
 						}
 					}, [k("span", null, "Employer signature: ____________________"), k("span", null, "Employee signature: ____________________")], -1)
 				])) : D("", !0),
-				k("section", { class: j(["acc-card", { "acc-print": g.value !== "view" }]) }, [k("div", zl, [k("div", null, [k("h2", null, "Payroll for " + L(m.value.month), 1), k("div", Bl, L(m.value.days) + " days in the month · net paid so far " + L(R(J)(ne.value)), 1)]), k("div", Vl, [U(k("input", {
+				k("section", { class: j(["acc-card", { "acc-print": g.value !== "view" }]) }, [k("div", Vl, [k("div", null, [k("h2", null, "Payroll for " + L(m.value.month), 1), k("div", Hl, L(m.value.days) + " days in the month · net paid so far " + L(R(J)(ne.value)), 1)]), k("div", Ul, [U(k("input", {
 					"onUpdate:modelValue": b[17] ||= (e) => p.value = e,
 					type: "month",
 					class: "acc-input",
@@ -3085,7 +3096,7 @@ var Tn = {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: b[18] ||= (e) => R($)(h.value, `payroll-${m.value.month}`)
-				}, "Export CSV")])]), k("div", Hl, [k("table", {
+				}, "Export CSV")])]), k("div", Wl, [k("table", {
 					ref_key: "table",
 					ref: h,
 					class: "acc-table"
@@ -3101,83 +3112,83 @@ var Tn = {
 					k("th", { class: "acc-noprint" })
 				])], -1), k("tbody", null, [(N(!0), O(s, null, I(m.value.rows, (e) => (N(), O("tr", { key: e.employee_id }, [
 					k("td", null, L(e.name), 1),
-					k("td", Ul, L(e.attendance.present), 1),
-					k("td", Wl, L(e.attendance.absent), 1),
-					k("td", Gl, L(e.attendance.leave), 1),
+					k("td", Gl, L(e.attendance.present), 1),
+					k("td", Kl, L(e.attendance.absent), 1),
+					k("td", ql, L(e.attendance.leave), 1),
 					e.payslip ? (N(), O(s, { key: 0 }, [
-						k("td", Kl, L(R(Y)(e.payslip.basic + e.payslip.allowances + e.payslip.overtime)), 1),
-						k("td", ql, L(R(Y)(e.payslip.absent_deduction + e.payslip.other_deduction + e.payslip.tax + e.payslip.advance_recovered)), 1),
-						k("td", Jl, L(R(Y)(e.payslip.net) || "0.00"), 1),
+						k("td", Jl, L(R(Y)(e.payslip.basic + e.payslip.allowances + e.payslip.overtime)), 1),
+						k("td", Yl, L(R(Y)(e.payslip.absent_deduction + e.payslip.other_deduction + e.payslip.tax + e.payslip.advance_recovered)), 1),
+						k("td", Xl, L(R(Y)(e.payslip.net) || "0.00"), 1),
 						k("td", null, [e.payslip.voucher_id ? (N(), O("button", {
 							key: 0,
 							type: "button",
 							class: "acc-link",
 							onClick: (t) => R(G).openVoucher = e.payslip.voucher_id
-						}, L(e.payslip.voucher), 9, Yl)) : D("", !0)])
+						}, L(e.payslip.voucher), 9, Zl)) : D("", !0)])
 					], 64)) : (N(), O(s, { key: 1 }, [
-						k("td", Xl, L(R(Y)(e.suggested.basic + e.suggested.allowances)), 1),
-						k("td", Zl, L(R(Y)(e.suggested.absent_deduction + e.suggested.tax + e.suggested.deduct_advance)), 1),
-						k("td", Ql, L(R(Y)(e.suggested.basic + e.suggested.allowances - e.suggested.absent_deduction - e.suggested.tax - e.suggested.deduct_advance)), 1),
+						k("td", Ql, L(R(Y)(e.suggested.basic + e.suggested.allowances)), 1),
+						k("td", $l, L(R(Y)(e.suggested.absent_deduction + e.suggested.tax + e.suggested.deduct_advance)), 1),
+						k("td", eu, L(R(Y)(e.suggested.basic + e.suggested.allowances - e.suggested.absent_deduction - e.suggested.tax - e.suggested.deduct_advance)), 1),
 						b[57] ||= k("td", { class: "acc-muted" }, "Not paid yet", -1)
 					], 64)),
-					k("td", $l, [k("div", eu, [e.payslip ? (N(), O(s, { key: 0 }, [k("button", {
+					k("td", tu, [k("div", nu, [e.payslip ? (N(), O(s, { key: 0 }, [k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => w(e)
-					}, "View", 8, tu), R(G).can.manage ? (N(), O("button", {
+					}, "View", 8, ru), R(G).can.manage ? (N(), O("button", {
 						key: 0,
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => te(e)
-					}, "Cancel", 8, nu)) : D("", !0)], 64)) : R(G).can.post ? (N(), O("button", {
+					}, "Cancel", 8, iu)) : D("", !0)], 64)) : R(G).can.post ? (N(), O("button", {
 						key: 1,
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => S(e)
-					}, "Make payslip", 8, ru)) : D("", !0)])])
-				]))), 128)), m.value.rows.length ? D("", !0) : (N(), O("tr", iu, [...b[58] ||= [k("td", {
+					}, "Make payslip", 8, au)) : D("", !0)])])
+				]))), 128)), m.value.rows.length ? D("", !0) : (N(), O("tr", ou, [...b[58] ||= [k("td", {
 					colspan: "9",
 					class: "acc-muted"
 				}, "No employees yet. Add them under Employees.", -1)]]))])], 512)])], 2)
 			], 64))
 		]));
 	}
-}, ou = {
+}, cu = {
 	key: 0,
 	class: "acc-message acc-message-ok"
-}, su = {
+}, lu = {
 	key: 1,
 	class: "acc-message acc-message-bad"
-}, cu = { class: "acc-card" }, lu = { class: "acc-head" }, uu = { class: "acc-row" }, du = {
+}, uu = { class: "acc-card" }, du = { class: "acc-head" }, fu = { class: "acc-row" }, pu = {
 	class: "acc-field",
 	style: { width: "130px" }
-}, fu = {
+}, mu = {
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "200px"
 	}
-}, pu = {
+}, hu = {
 	key: 0,
 	style: {
 		display: "flex",
 		gap: "8px",
 		"align-items": "center"
 	}
-}, mu = { class: "acc-table-wrap" }, hu = { class: "acc-table" }, gu = {
+}, gu = { class: "acc-table-wrap" }, _u = { class: "acc-table" }, vu = {
 	key: 0,
 	class: "acc-badge acc-badge-void"
-}, _u = {
+}, yu = {
 	key: 0,
 	class: "acc-row",
 	style: {
 		gap: "6px",
 		"justify-content": "flex-end"
 	}
-}, vu = ["onClick"], yu = ["onClick"], bu = { key: 0 }, xu = {
+}, bu = ["onClick"], xu = ["onClick"], Su = { key: 0 }, Cu = {
 	class: "acc-card acc-print",
 	style: { "margin-top": "16px" }
-}, Su = { class: "acc-head" }, Cu = { class: "acc-muted acc-small" }, wu = { class: "acc-row acc-noprint" }, Tu = { class: "acc-table-wrap" }, Eu = { class: "acc-group" }, Du = { colspan: "15" }, Ou = ["onUpdate:modelValue", "aria-label"], ku = { class: "acc-num" }, Au = { class: "acc-noprint" }, ju = ["onClick"], Mu = { class: "acc-total" }, Nu = { class: "acc-num" }, Pu = ["disabled"], Fu = {
+}, wu = { class: "acc-head" }, Tu = { class: "acc-muted acc-small" }, Eu = { class: "acc-row acc-noprint" }, Du = { class: "acc-table-wrap" }, Ou = { class: "acc-group" }, ku = { colspan: "15" }, Au = ["onUpdate:modelValue", "aria-label"], ju = { class: "acc-num" }, Mu = { class: "acc-noprint" }, Nu = ["onClick"], Pu = { class: "acc-total" }, Fu = { class: "acc-num" }, Iu = ["disabled"], Lu = {
 	__name: "Budgets",
 	emits: ["report"],
 	setup(e, { emit: t }) {
@@ -3222,7 +3233,7 @@ var Tn = {
 			e.ok ? (G.costCentres = e.data.cost_centres, o.open = !1, a.value = "Cost centre saved.") : i.value = e.error;
 		}
 		async function u(e) {
-			if (!window.confirm(`Delete cost centre ${e.code} ${e.name}?`)) return;
+			if (!await Tn(`Delete cost centre ${e.code} ${e.name}?`)) return;
 			i.value = "";
 			let t = await q(`cost-centres/${e.id}/delete`);
 			t.ok ? (G.costCentres = t.data.cost_centres, a.value = "Cost centre deleted.") : i.value = t.error;
@@ -3245,8 +3256,8 @@ var Tn = {
 			label: "Costs and expenses",
 			rows: f.value.filter((e) => e.type === "expense")
 		}]);
-		function y(e) {
-			let t = window.prompt(`Budget for the whole of ${d.value}: ${e.code} ${e.name}`, g(e) || "");
+		async function y(e) {
+			let t = await En(`Budget for the whole of ${d.value}: ${e.code} ${e.name}`, g(e) || "");
 			if (t === null) return;
 			let n = Number(t);
 			if (!Number.isFinite(n) || n < 0) {
@@ -3278,10 +3289,10 @@ var Tn = {
 			params: {}
 		});
 		return M(h), (e, t) => (N(), O("div", null, [
-			a.value ? (N(), O("p", ou, L(a.value), 1)) : D("", !0),
-			i.value ? (N(), O("p", su, L(i.value), 1)) : D("", !0),
-			k("section", cu, [
-				k("div", lu, [t[7] ||= k("div", null, [k("h2", null, "Cost centres"), k("div", { class: "acc-muted acc-small" }, "Branches, departments or projects. Pick one on a voucher line to see its own income and expense.")], -1), k("div", uu, [k("button", {
+			a.value ? (N(), O("p", cu, L(a.value), 1)) : D("", !0),
+			i.value ? (N(), O("p", lu, L(i.value), 1)) : D("", !0),
+			k("section", uu, [
+				k("div", du, [t[7] ||= k("div", null, [k("h2", null, "Cost centres"), k("div", { class: "acc-muted acc-small" }, "Branches, departments or projects. Pick one on a voucher line to see its own income and expense.")], -1), k("div", fu, [k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
 					onClick: ee
@@ -3297,21 +3308,21 @@ var Tn = {
 					style: { "margin-bottom": "12px" },
 					onSubmit: W(l, ["prevent"])
 				}, [
-					k("label", du, [t[8] ||= k("span", null, "Code", -1), U(k("input", {
+					k("label", pu, [t[8] ||= k("span", null, "Code", -1), U(k("input", {
 						"onUpdate:modelValue": t[1] ||= (e) => o.code = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "20",
 						required: ""
 					}, null, 512), [[V, o.code]])]),
-					k("label", fu, [t[9] ||= k("span", null, "Name", -1), U(k("input", {
+					k("label", mu, [t[9] ||= k("span", null, "Name", -1), U(k("input", {
 						"onUpdate:modelValue": t[2] ||= (e) => o.name = e,
 						type: "text",
 						class: "acc-input",
 						maxlength: "120",
 						required: ""
 					}, null, 512), [[V, o.name]])]),
-					o.id ? (N(), O("label", pu, [U(k("input", {
+					o.id ? (N(), O("label", hu, [U(k("input", {
 						"onUpdate:modelValue": t[3] ||= (e) => o.is_active = e,
 						type: "checkbox"
 					}, null, 512), [[z, o.is_active]]), t[10] ||= k("span", null, "In use", -1)])) : D("", !0),
@@ -3325,29 +3336,29 @@ var Tn = {
 						onClick: t[4] ||= (e) => o.open = !1
 					}, "Cancel")
 				], 32)) : D("", !0),
-				k("div", mu, [k("table", hu, [t[13] ||= k("thead", null, [k("tr", null, [
+				k("div", gu, [k("table", _u, [t[13] ||= k("thead", null, [k("tr", null, [
 					k("th", { style: { width: "130px" } }, "Code"),
 					k("th", null, "Name"),
 					k("th")
 				])], -1), k("tbody", null, [(N(!0), O(s, null, I(R(G).costCentres, (e) => (N(), O("tr", { key: e.id }, [
 					k("td", null, L(e.code), 1),
-					k("td", null, [A(L(e.name) + " ", 1), e.is_active ? D("", !0) : (N(), O("span", gu, "Not in use"))]),
-					k("td", null, [R(G).can.manage ? (N(), O("div", _u, [k("button", {
+					k("td", null, [A(L(e.name) + " ", 1), e.is_active ? D("", !0) : (N(), O("span", vu, "Not in use"))]),
+					k("td", null, [R(G).can.manage ? (N(), O("div", yu, [k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => c(e)
-					}, "Edit", 8, vu), k("button", {
+					}, "Edit", 8, bu), k("button", {
 						type: "button",
 						class: "acc-btn acc-btn-small",
 						onClick: (t) => u(e)
-					}, "Delete", 8, yu)])) : D("", !0)])
-				]))), 128)), R(G).costCentres.length ? D("", !0) : (N(), O("tr", bu, [...t[12] ||= [k("td", {
+					}, "Delete", 8, xu)])) : D("", !0)])
+				]))), 128)), R(G).costCentres.length ? D("", !0) : (N(), O("tr", Su, [...t[12] ||= [k("td", {
 					colspan: "3",
 					class: "acc-muted"
 				}, "No cost centres yet. They are optional.", -1)]]))])])])
 			]),
-			k("section", xu, [
-				k("div", Su, [k("div", null, [k("h2", null, "Budget " + L(d.value), 1), k("div", Cu, L(R(G).organization) + " · a figure per account per month", 1)]), k("div", wu, [
+			k("section", Cu, [
+				k("div", wu, [k("div", null, [k("h2", null, "Budget " + L(d.value), 1), k("div", Tu, L(R(G).organization) + " · a figure per account per month", 1)]), k("div", Eu, [
 					U(k("input", {
 						"onUpdate:modelValue": t[5] ||= (e) => d.value = e,
 						type: "number",
@@ -3374,7 +3385,7 @@ var Tn = {
 						onClick: t[6] ||= (e) => R($)(m.value, `budget-${d.value}`)
 					}, "Export CSV")
 				])]),
-				k("div", Tu, [k("table", {
+				k("div", Du, [k("table", {
 					ref_key: "table",
 					ref: m,
 					class: "acc-table"
@@ -3391,7 +3402,7 @@ var Tn = {
 					}, "Year", -1),
 					t[16] ||= k("th", { class: "acc-noprint" }, null, -1)
 				])]), k("tbody", null, [(N(!0), O(s, null, I(v.value, (e) => (N(), O(s, { key: e.type }, [
-					k("tr", Eu, [k("td", Du, L(e.label), 1)]),
+					k("tr", Ou, [k("td", ku, L(e.label), 1)]),
 					(N(!0), O(s, null, I(e.rows, (e) => (N(), O("tr", { key: e.account_id }, [
 						k("td", null, L(e.code) + " " + L(e.name), 1),
 						(N(), O(s, null, I(r, (t, n) => k("td", {
@@ -3405,22 +3416,22 @@ var Tn = {
 							step: "0.01",
 							class: "acc-input acc-num",
 							"aria-label": `${e.name} ${t}`
-						}, null, 8, Ou)), [[V, e.months[n]]]) : (N(), O(s, { key: 1 }, [A(L(R(Y)(e.months[n])), 1)], 64))])), 64)),
-						k("td", ku, L(R(Y)(g(e))), 1),
-						k("td", Au, [R(G).can.manage ? (N(), O("button", {
+						}, null, 8, Au)), [[V, e.months[n]]]) : (N(), O(s, { key: 1 }, [A(L(R(Y)(e.months[n])), 1)], 64))])), 64)),
+						k("td", ju, L(R(Y)(g(e))), 1),
+						k("td", Mu, [R(G).can.manage ? (N(), O("button", {
 							key: 0,
 							type: "button",
 							class: "acc-btn acc-btn-small",
 							onClick: (t) => y(e)
-						}, "Spread", 8, ju)) : D("", !0)])
+						}, "Spread", 8, Nu)) : D("", !0)])
 					]))), 128)),
-					k("tr", Mu, [
+					k("tr", Pu, [
 						k("td", null, "Total " + L(e.label.toLowerCase()), 1),
 						(N(), O(s, null, I(r, (t, n) => k("td", {
 							key: t,
 							class: "acc-num"
 						}, L(R(Y)(_(n, e.type))), 1)), 64)),
-						k("td", Nu, L(R(Y)(e.rows.reduce((e, t) => e + g(t), 0))), 1),
+						k("td", Fu, L(R(Y)(e.rows.reduce((e, t) => e + g(t), 0))), 1),
 						t[17] ||= k("td", { class: "acc-noprint" }, null, -1)
 					])
 				], 64))), 128))])], 512)]),
@@ -3431,74 +3442,74 @@ var Tn = {
 					style: { "margin-top": "16px" },
 					disabled: p.value,
 					onClick: b
-				}, L(p.value ? "Saving..." : "Save budget"), 9, Pu)) : D("", !0)
+				}, L(p.value ? "Saving..." : "Save budget"), 9, Iu)) : D("", !0)
 			])
 		]));
 	}
-}, Iu = { class: "acc-row" }, Lu = {
+}, Ru = { class: "acc-row" }, zu = {
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "220px"
 	}
-}, Ru = ["label"], zu = ["value"], Bu = {
+}, Bu = ["label"], Vu = ["value"], Hu = {
 	key: 0,
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "200px"
 	}
-}, Vu = ["value"], Hu = {
+}, Uu = ["value"], Wu = {
 	key: 1,
 	class: "acc-field",
 	style: {
 		flex: "1",
 		"min-width": "280px"
 	}
-}, Uu = {
+}, Gu = {
 	key: 2,
 	class: "acc-field",
 	style: { width: "150px" }
-}, Wu = {
+}, Ku = {
 	class: "acc-field",
 	style: { width: "150px" }
-}, Gu = ["disabled"], Ku = {
+}, qu = ["disabled"], Ju = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, qu = { class: "acc-head" }, Ju = { class: "acc-muted acc-small" }, Yu = { class: "acc-row acc-noprint" }, Xu = {
+}, Yu = { class: "acc-head" }, Xu = { class: "acc-muted acc-small" }, Zu = { class: "acc-row acc-noprint" }, Qu = {
 	key: 0,
 	class: "acc-table-wrap"
-}, Zu = { class: "acc-table" }, Qu = ["onClick"], $u = { class: "acc-num" }, ed = { class: "acc-total" }, td = { class: "acc-num" }, nd = ["onClick"], rd = { class: "acc-num" }, id = { class: "acc-total" }, ad = ["onClick"], od = { class: "acc-num" }, sd = { class: "acc-total" }, cd = { class: "acc-num" }, ld = { class: "acc-total" }, ud = {
+}, $u = { class: "acc-table" }, ed = ["onClick"], td = { class: "acc-num" }, nd = { class: "acc-total" }, rd = { class: "acc-num" }, id = ["onClick"], ad = { class: "acc-num" }, od = { class: "acc-total" }, sd = ["onClick"], cd = { class: "acc-num" }, ld = { class: "acc-total" }, ud = { class: "acc-num" }, dd = { class: "acc-total" }, fd = {
 	key: 1,
 	class: "acc-table-wrap"
-}, dd = { class: "acc-table" }, fd = { class: "acc-group" }, pd = { colspan: "2" }, md = ["onClick"], hd = { class: "acc-total" }, gd = { class: "acc-num" }, _d = { class: "acc-total" }, vd = { class: "acc-num" }, yd = {
+}, pd = { class: "acc-table" }, md = { class: "acc-group" }, hd = { colspan: "2" }, gd = ["onClick"], _d = { class: "acc-total" }, vd = { class: "acc-num" }, yd = { class: "acc-total" }, bd = { class: "acc-num" }, xd = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, bd = {
+}, Sd = {
 	key: 2,
 	class: "acc-table-wrap"
-}, xd = { class: "acc-table" }, Sd = ["onClick"], Cd = { class: "acc-num" }, wd = { class: "acc-num" }, Td = { class: "acc-num" }, Ed = { class: "acc-num" }, Dd = { class: "acc-num" }, Od = { key: 0 }, kd = { class: "acc-num" }, Ad = { class: "acc-num" }, jd = { class: "acc-num" }, Md = { class: "acc-num" }, Nd = { class: "acc-num" }, Pd = {
+}, Cd = { class: "acc-table" }, wd = ["onClick"], Td = { class: "acc-num" }, Ed = { class: "acc-num" }, Dd = { class: "acc-num" }, Od = { class: "acc-num" }, kd = { class: "acc-num" }, Ad = { key: 0 }, jd = { class: "acc-num" }, Md = { class: "acc-num" }, Nd = { class: "acc-num" }, Pd = { class: "acc-num" }, Fd = { class: "acc-num" }, Id = {
 	key: 3,
 	class: "acc-table-wrap"
-}, Fd = { class: "acc-table" }, Id = { class: "acc-num" }, Ld = { class: "acc-num" }, Rd = { class: "acc-group" }, zd = { class: "acc-num" }, Bd = { style: { "white-space": "nowrap" } }, Vd = ["onClick"], Hd = { class: "acc-num" }, Ud = { class: "acc-num" }, Wd = { class: "acc-num" }, Gd = { class: "acc-num" }, Kd = {
+}, Ld = { class: "acc-table" }, Rd = { class: "acc-num" }, zd = { class: "acc-num" }, Bd = { class: "acc-group" }, Vd = { class: "acc-num" }, Hd = { style: { "white-space": "nowrap" } }, Ud = ["onClick"], Wd = { class: "acc-num" }, Gd = { class: "acc-num" }, Kd = { class: "acc-num" }, qd = { class: "acc-num" }, Jd = {
 	key: 4,
 	class: "acc-table-wrap"
-}, qd = { class: "acc-table" }, Jd = ["onClick"], Yd = { class: "acc-num" }, Xd = { class: "acc-num" }, Zd = { class: "acc-num" }, Qd = { class: "acc-num" }, $d = { key: 0 }, ef = { class: "acc-num" }, tf = { class: "acc-num" }, nf = { class: "acc-num" }, rf = { class: "acc-num" }, af = { class: "acc-num" }, of = {
+}, Yd = { class: "acc-table" }, Xd = ["onClick"], Zd = { class: "acc-num" }, Qd = { class: "acc-num" }, $d = { class: "acc-num" }, ef = { class: "acc-num" }, tf = { key: 0 }, nf = { class: "acc-num" }, rf = { class: "acc-num" }, af = { class: "acc-num" }, of = { class: "acc-num" }, sf = { class: "acc-num" }, cf = {
 	class: "acc-small acc-muted",
 	style: { margin: "8px 0 0" }
-}, sf = { class: "acc-table-wrap" }, cf = { class: "acc-table" }, lf = ["onClick"], uf = { class: "acc-num" }, df = { class: "acc-num" }, ff = { class: "acc-num" }, pf = { class: "acc-table-wrap" }, mf = { class: "acc-table" }, hf = { class: "acc-num" }, gf = { class: "acc-num" }, _f = { class: "acc-num" }, vf = { key: 0 }, yf = { class: "acc-table-wrap" }, bf = { class: "acc-table" }, xf = ["onClick"], Sf = { class: "acc-num" }, Cf = { class: "acc-num" }, wf = { key: 0 }, Tf = { class: "acc-num" }, Ef = { class: "acc-table-wrap" }, Df = { class: "acc-table" }, Of = { class: "acc-num" }, kf = { class: "acc-tiles" }, Af = { class: "acc-tile" }, jf = { class: "acc-tile" }, Mf = { class: "acc-tile" }, Nf = { class: "acc-table-wrap" }, Pf = { class: "acc-table" }, Ff = ["onClick"], If = { class: "acc-num" }, Lf = { class: "acc-num" }, Rf = { class: "acc-num" }, zf = { class: "acc-num" }, Bf = { key: 0 }, Vf = { class: "acc-table-wrap" }, Hf = { class: "acc-table" }, Uf = { class: "acc-num" }, Wf = { class: "acc-num" }, Gf = { class: "acc-num" }, Kf = {
+}, lf = { class: "acc-table-wrap" }, uf = { class: "acc-table" }, df = ["onClick"], ff = { class: "acc-num" }, pf = { class: "acc-num" }, mf = { class: "acc-num" }, hf = { class: "acc-table-wrap" }, gf = { class: "acc-table" }, _f = { class: "acc-num" }, vf = { class: "acc-num" }, yf = { class: "acc-num" }, bf = { key: 0 }, xf = { class: "acc-table-wrap" }, Sf = { class: "acc-table" }, Cf = ["onClick"], wf = { class: "acc-num" }, Tf = { class: "acc-num" }, Ef = { key: 0 }, Df = { class: "acc-num" }, Of = { class: "acc-table-wrap" }, kf = { class: "acc-table" }, Af = { class: "acc-num" }, jf = { class: "acc-tiles" }, Mf = { class: "acc-tile" }, Nf = { class: "acc-tile" }, Pf = { class: "acc-tile" }, Ff = { class: "acc-table-wrap" }, If = { class: "acc-table" }, Lf = ["onClick"], Rf = { class: "acc-num" }, zf = { class: "acc-num" }, Bf = { class: "acc-num" }, Vf = { class: "acc-num" }, Hf = { key: 0 }, Uf = { class: "acc-table-wrap" }, Wf = { class: "acc-table" }, Gf = { class: "acc-num" }, Kf = { class: "acc-num" }, qf = { class: "acc-num" }, Jf = {
 	key: 8,
 	class: "acc-table-wrap"
-}, qf = { class: "acc-table" }, Jf = { class: "acc-num" }, Yf = { class: "acc-num" }, Xf = { class: "acc-total" }, Zf = { class: "acc-num" }, Qf = {
+}, Yf = { class: "acc-table" }, Xf = { class: "acc-num" }, Zf = { class: "acc-num" }, Qf = { class: "acc-total" }, $f = { class: "acc-num" }, ep = {
 	key: 9,
 	class: "acc-table-wrap"
-}, $f = { class: "acc-table" }, ep = { class: "acc-group" }, tp = { colspan: "5" }, np = ["onClick"], rp = { class: "acc-num" }, ip = { class: "acc-num" }, ap = { class: "acc-num" }, op = { class: "acc-total" }, sp = { class: "acc-num" }, cp = { class: "acc-num" }, lp = { key: 0 }, up = { class: "acc-num" }, dp = { class: "acc-num" }, fp = { class: "acc-num" }, pp = {
+}, tp = { class: "acc-table" }, np = { class: "acc-group" }, rp = { colspan: "5" }, ip = ["onClick"], ap = { class: "acc-num" }, op = { class: "acc-num" }, sp = { class: "acc-num" }, cp = { class: "acc-total" }, lp = { class: "acc-num" }, up = { class: "acc-num" }, dp = { key: 0 }, fp = { class: "acc-num" }, pp = { class: "acc-num" }, mp = { class: "acc-num" }, hp = {
 	key: 10,
 	class: "acc-table-wrap"
-}, mp = { class: "acc-table" }, hp = { class: "acc-group" }, gp = { class: "acc-num" }, _p = { class: "acc-num" }, vp = { class: "acc-num" }, yp = { style: { "padding-left": "28px" } }, bp = { class: "acc-num" }, xp = { class: "acc-num" }, Sp = { key: 0 }, Cp = { class: "acc-num" }, wp = { class: "acc-num" }, Tp = { class: "acc-num" }, Ep = {
+}, gp = { class: "acc-table" }, _p = { class: "acc-group" }, vp = { class: "acc-num" }, yp = { class: "acc-num" }, bp = { class: "acc-num" }, xp = { style: { "padding-left": "28px" } }, Sp = { class: "acc-num" }, Cp = { class: "acc-num" }, wp = { key: 0 }, Tp = { class: "acc-num" }, Ep = { class: "acc-num" }, Dp = { class: "acc-num" }, Op = {
 	key: 11,
 	class: "acc-table-wrap"
-}, Dp = { class: "acc-table" }, Op = { class: "acc-group" }, kp = { style: { "white-space": "nowrap" } }, Ap = ["onClick"], jp = { colspan: "5" }, Mp = { class: "acc-num" }, Np = { class: "acc-num" }, Pp = { key: 0 }, Fp = { class: "acc-num" }, Ip = { class: "acc-num" }, Lp = {
+}, kp = { class: "acc-table" }, Ap = { class: "acc-group" }, jp = { style: { "white-space": "nowrap" } }, Mp = ["onClick"], Np = { colspan: "5" }, Pp = { class: "acc-num" }, Fp = { class: "acc-num" }, Ip = { key: 0 }, Lp = { class: "acc-num" }, Rp = { class: "acc-num" }, zp = {
 	__name: "Reports",
 	setup(e) {
 		let t = [
@@ -3678,8 +3689,8 @@ var Tn = {
 		}), (e, u) => (N(), O("div", null, [k("form", {
 			class: "acc-card acc-noprint",
 			onSubmit: W(m, ["prevent"])
-		}, [k("div", Iu, [
-			k("label", Lu, [u[6] ||= k("span", null, "Report", -1), U(k("select", {
+		}, [k("div", Ru, [
+			k("label", zu, [u[6] ||= k("span", null, "Report", -1), U(k("select", {
 				"onUpdate:modelValue": u[0] ||= (e) => r.name = e,
 				class: "acc-select",
 				onChange: p
@@ -3689,24 +3700,24 @@ var Tn = {
 			}, [(N(!0), O(s, null, I(t.filter((t) => t.group === e), (e) => (N(), O("option", {
 				key: e.name,
 				value: e.name
-			}, L(e.label), 9, zu))), 128))], 8, Ru)), 64))], 544), [[B, r.name]])]),
-			d("account") ? (N(), O("label", Bu, [u[7] ||= k("span", null, "Account", -1), U(k("select", {
+			}, L(e.label), 9, Vu))), 128))], 8, Bu)), 64))], 544), [[B, r.name]])]),
+			d("account") ? (N(), O("label", Hu, [u[7] ||= k("span", null, "Account", -1), U(k("select", {
 				"onUpdate:modelValue": u[1] ||= (e) => r.account_id = e,
 				class: "acc-select"
 			}, [(N(!0), O(s, null, I(f.value, (e) => (N(), O("option", {
 				key: e.id,
 				value: e.id
-			}, L(R(X)(e)), 9, Vu))), 128))], 512), [[B, r.account_id]])])) : D("", !0),
-			d("party") ? (N(), O("div", Hu, [u[8] ||= k("span", null, "Party", -1), ue(or, {
+			}, L(R(X)(e)), 9, Uu))), 128))], 512), [[B, r.account_id]])])) : D("", !0),
+			d("party") ? (N(), O("div", Wu, [u[8] ||= k("span", null, "Party", -1), ue(cr, {
 				modelValue: r.party,
 				"onUpdate:modelValue": u[2] ||= (e) => r.party = e
 			}, null, 8, ["modelValue"])])) : D("", !0),
-			d("range") ? (N(), O("label", Uu, [u[9] ||= k("span", null, "From", -1), U(k("input", {
+			d("range") ? (N(), O("label", Gu, [u[9] ||= k("span", null, "From", -1), U(k("input", {
 				"onUpdate:modelValue": u[3] ||= (e) => r.from = e,
 				type: "date",
 				class: "acc-input"
 			}, null, 512), [[V, r.from]])])) : D("", !0),
-			k("label", Wu, [k("span", null, L(d("asof") ? "As of" : "To"), 1), U(k("input", {
+			k("label", Ku, [k("span", null, L(d("asof") ? "As of" : "To"), 1), U(k("input", {
 				"onUpdate:modelValue": u[4] ||= (e) => r.to = e,
 				type: "date",
 				class: "acc-input",
@@ -3716,18 +3727,18 @@ var Tn = {
 				type: "submit",
 				class: "acc-btn acc-btn-primary",
 				disabled: c.value
-			}, L(c.value ? "Working..." : "Show"), 9, Gu)
-		]), o.value ? (N(), O("p", Ku, L(o.value), 1)) : D("", !0)], 32), i.value ? (N(), O("section", {
+			}, L(c.value ? "Working..." : "Show"), 9, qu)
+		]), o.value ? (N(), O("p", Ju, L(o.value), 1)) : D("", !0)], 32), i.value ? (N(), O("section", {
 			key: 0,
 			ref_key: "results",
 			ref: l,
 			class: "acc-card acc-print"
-		}, [k("div", qu, [k("div", null, [k("h2", null, L(v.value), 1), k("div", Ju, [
+		}, [k("div", Yu, [k("div", null, [k("h2", null, L(v.value), 1), k("div", Xu, [
 			A(L(R(G).organization) + " ", 1),
 			i.value.account ? (N(), O(s, { key: 0 }, [A(" · " + L(i.value.account.code) + " " + L(i.value.account.name), 1)], 64)) : D("", !0),
 			i.value.party ? (N(), O(s, { key: 1 }, [A(" · " + L(i.value.party.name), 1)], 64)) : D("", !0),
 			A(" · " + L(y.value), 1)
-		])]), k("div", Yu, [k("button", {
+		])]), k("div", Zu, [k("button", {
 			type: "button",
 			class: "acc-btn acc-btn-small",
 			onClick: x
@@ -3735,30 +3746,30 @@ var Tn = {
 			type: "button",
 			class: "acc-btn acc-btn-small",
 			onClick: u[5] ||= (e) => R($)(l.value, a.value)
-		}, "Export CSV")])]), a.value === "profit-loss" ? (N(), O("div", Xu, [k("table", Zu, [k("tbody", null, [
+		}, "Export CSV")])]), a.value === "profit-loss" ? (N(), O("div", Qu, [k("table", $u, [k("tbody", null, [
 			u[13] ||= k("tr", { class: "acc-group" }, [k("td", { colspan: "2" }, "Income")], -1),
 			(N(!0), O(s, null, I(i.value.income, (e) => (N(), O("tr", { key: e.id }, [k("td", null, [k("button", {
 				type: "button",
 				class: "acc-link",
 				onClick: (t) => g(e.id)
-			}, L(e.code) + " " + L(e.name), 9, Qu)]), k("td", $u, L(R(Y)(e.amount)), 1)]))), 128)),
-			k("tr", ed, [u[10] ||= k("td", null, "Total income", -1), k("td", td, L(R(Y)(i.value.total_income) || "0.00"), 1)]),
+			}, L(e.code) + " " + L(e.name), 9, ed)]), k("td", td, L(R(Y)(e.amount)), 1)]))), 128)),
+			k("tr", nd, [u[10] ||= k("td", null, "Total income", -1), k("td", rd, L(R(Y)(i.value.total_income) || "0.00"), 1)]),
 			u[14] ||= k("tr", { class: "acc-group" }, [k("td", { colspan: "2" }, "Cost of goods sold")], -1),
 			(N(!0), O(s, null, I(i.value.cost, (e) => (N(), O("tr", { key: e.id }, [k("td", null, [k("button", {
 				type: "button",
 				class: "acc-link",
 				onClick: (t) => g(e.id)
-			}, L(e.code) + " " + L(e.name), 9, nd)]), k("td", rd, L(R(Y)(e.amount)), 1)]))), 128)),
-			k("tr", id, [u[11] ||= k("td", null, "Gross profit", -1), k("td", { class: j(["acc-num", { "acc-neg": i.value.gross_profit < 0 }]) }, L(R(Y)(i.value.gross_profit) || "0.00"), 3)]),
+			}, L(e.code) + " " + L(e.name), 9, id)]), k("td", ad, L(R(Y)(e.amount)), 1)]))), 128)),
+			k("tr", od, [u[11] ||= k("td", null, "Gross profit", -1), k("td", { class: j(["acc-num", { "acc-neg": i.value.gross_profit < 0 }]) }, L(R(Y)(i.value.gross_profit) || "0.00"), 3)]),
 			u[15] ||= k("tr", { class: "acc-group" }, [k("td", { colspan: "2" }, "Expenses")], -1),
 			(N(!0), O(s, null, I(i.value.expenses, (e) => (N(), O("tr", { key: e.id }, [k("td", null, [k("button", {
 				type: "button",
 				class: "acc-link",
 				onClick: (t) => g(e.id)
-			}, L(e.code) + " " + L(e.name), 9, ad)]), k("td", od, L(R(Y)(e.amount)), 1)]))), 128)),
-			k("tr", sd, [u[12] ||= k("td", null, "Total expenses", -1), k("td", cd, L(R(Y)(i.value.total_expenses) || "0.00"), 1)]),
-			k("tr", ld, [k("td", null, L(i.value.net_profit < 0 ? "Net loss" : "Net profit"), 1), k("td", { class: j(["acc-num", i.value.net_profit < 0 ? "acc-neg" : "acc-pos"]) }, L(R(Y)(Math.abs(i.value.net_profit)) || "0.00"), 3)])
-		])])])) : a.value === "balance-sheet" ? (N(), O("div", ud, [k("table", dd, [k("tbody", null, [(N(!0), O(s, null, I([
+			}, L(e.code) + " " + L(e.name), 9, sd)]), k("td", cd, L(R(Y)(e.amount)), 1)]))), 128)),
+			k("tr", ld, [u[12] ||= k("td", null, "Total expenses", -1), k("td", ud, L(R(Y)(i.value.total_expenses) || "0.00"), 1)]),
+			k("tr", dd, [k("td", null, L(i.value.net_profit < 0 ? "Net loss" : "Net profit"), 1), k("td", { class: j(["acc-num", i.value.net_profit < 0 ? "acc-neg" : "acc-pos"]) }, L(R(Y)(Math.abs(i.value.net_profit)) || "0.00"), 3)])
+		])])])) : a.value === "balance-sheet" ? (N(), O("div", fd, [k("table", pd, [k("tbody", null, [(N(!0), O(s, null, I([
 			[
 				"Assets",
 				i.value.assets,
@@ -3775,15 +3786,15 @@ var Tn = {
 				i.value.total_equity
 			]
 		], ([e, t, n]) => (N(), O(s, { key: e }, [
-			k("tr", fd, [k("td", pd, L(e), 1)]),
+			k("tr", md, [k("td", hd, L(e), 1)]),
 			(N(!0), O(s, null, I(t, (e) => (N(), O("tr", { key: e.name }, [k("td", null, [e.id ? (N(), O("button", {
 				key: 0,
 				type: "button",
 				class: "acc-link",
 				onClick: (t) => g(e.id)
-			}, L(e.code) + " " + L(e.name), 9, md)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]), k("td", { class: j(["acc-num", { "acc-neg": e.amount < 0 }]) }, L(R(Y)(e.amount)), 3)]))), 128)),
-			k("tr", hd, [k("td", null, "Total " + L(e.toLowerCase()), 1), k("td", gd, L(R(Y)(n) || "0.00"), 1)])
-		], 64))), 128)), k("tr", _d, [u[16] ||= k("td", null, "Liabilities plus equity", -1), k("td", vd, L(R(Y)(i.value.total_liabilities + i.value.total_equity) || "0.00"), 1)])])]), i.value.balanced ? D("", !0) : (N(), O("p", yd, "The two sides do not match. Check for a voucher posted outside Accounts."))])) : a.value === "trial-balance" ? (N(), O("div", bd, [k("table", xd, [
+			}, L(e.code) + " " + L(e.name), 9, gd)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]), k("td", { class: j(["acc-num", { "acc-neg": e.amount < 0 }]) }, L(R(Y)(e.amount)), 3)]))), 128)),
+			k("tr", _d, [k("td", null, "Total " + L(e.toLowerCase()), 1), k("td", vd, L(R(Y)(n) || "0.00"), 1)])
+		], 64))), 128)), k("tr", yd, [u[16] ||= k("td", null, "Liabilities plus equity", -1), k("td", bd, L(R(Y)(i.value.total_liabilities + i.value.total_equity) || "0.00"), 1)])])]), i.value.balanced ? D("", !0) : (N(), O("p", xd, "The two sides do not match. Check for a voucher posted outside Accounts."))])) : a.value === "trial-balance" ? (N(), O("div", Sd, [k("table", Cd, [
 			u[19] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Code"),
 				k("th", null, "Account"),
@@ -3799,59 +3810,59 @@ var Tn = {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => g(e.id)
-				}, L(e.name), 9, Sd)]),
-				k("td", Cd, L(R(Y)(e.opening)), 1),
-				k("td", wd, L(R(Y)(e.debit)), 1),
-				k("td", Td, L(R(Y)(e.credit)), 1),
-				k("td", Ed, L(R(Y)(e.closing_debit)), 1),
-				k("td", Dd, L(R(Y)(e.closing_credit)), 1)
-			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Od, [...u[17] ||= [k("td", {
+				}, L(e.name), 9, wd)]),
+				k("td", Td, L(R(Y)(e.opening)), 1),
+				k("td", Ed, L(R(Y)(e.debit)), 1),
+				k("td", Dd, L(R(Y)(e.credit)), 1),
+				k("td", Od, L(R(Y)(e.closing_debit)), 1),
+				k("td", kd, L(R(Y)(e.closing_credit)), 1)
+			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Ad, [...u[17] ||= [k("td", {
 				colspan: "7",
 				class: "acc-muted"
 			}, "Nothing posted in this period.", -1)]]))]),
 			k("tfoot", null, [k("tr", null, [
 				u[18] ||= k("td", { colspan: "2" }, "Total", -1),
-				k("td", kd, L(R(Y)(i.value.totals.opening)), 1),
-				k("td", Ad, L(R(Y)(i.value.totals.debit)), 1),
-				k("td", jd, L(R(Y)(i.value.totals.credit)), 1),
-				k("td", Md, L(R(Y)(i.value.totals.closing_debit)), 1),
-				k("td", Nd, L(R(Y)(i.value.totals.closing_credit)), 1)
+				k("td", jd, L(R(Y)(i.value.totals.opening)), 1),
+				k("td", Md, L(R(Y)(i.value.totals.debit)), 1),
+				k("td", Nd, L(R(Y)(i.value.totals.credit)), 1),
+				k("td", Pd, L(R(Y)(i.value.totals.closing_debit)), 1),
+				k("td", Fd, L(R(Y)(i.value.totals.closing_credit)), 1)
 			])])
-		])])) : b.value ? (N(), O("div", Pd, [k("table", Fd, [
+		])])) : b.value ? (N(), O("div", Id, [k("table", Ld, [
 			k("thead", null, [k("tr", null, [
 				u[20] ||= k("th", null, "Date", -1),
 				u[21] ||= k("th", null, "Voucher", -1),
 				u[22] ||= k("th", null, "Type", -1),
 				k("th", null, L(a.value === "party-ledger" ? "Account" : "Party"), 1),
 				u[23] ||= k("th", null, "Details", -1),
-				k("th", Id, L(a.value === "cash-book" || a.value === "bank-book" ? "Received" : "Debit"), 1),
-				k("th", Ld, L(a.value === "cash-book" || a.value === "bank-book" ? "Paid" : "Credit"), 1),
+				k("th", Rd, L(a.value === "cash-book" || a.value === "bank-book" ? "Received" : "Debit"), 1),
+				k("th", zd, L(a.value === "cash-book" || a.value === "bank-book" ? "Paid" : "Credit"), 1),
 				u[24] ||= k("th", { class: "acc-num" }, "Balance", -1)
 			])]),
-			k("tbody", null, [k("tr", Rd, [u[25] ||= k("td", { colspan: "7" }, "Opening balance", -1), k("td", zd, L(R(Y)(i.value.opening) || "0.00"), 1)]), (N(!0), O(s, null, I(i.value.rows, (e, t) => (N(), O("tr", { key: t }, [
-				k("td", Bd, L(e.date), 1),
+			k("tbody", null, [k("tr", Bd, [u[25] ||= k("td", { colspan: "7" }, "Opening balance", -1), k("td", Vd, L(R(Y)(i.value.opening) || "0.00"), 1)]), (N(!0), O(s, null, I(i.value.rows, (e, t) => (N(), O("tr", { key: t }, [
+				k("td", Hd, L(e.date), 1),
 				k("td", null, [k("button", {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => R(G).openVoucher = e.voucher_id
-				}, L(e.number), 9, Vd)]),
+				}, L(e.number), 9, Ud)]),
 				k("td", null, L(R(Q)(e.type)), 1),
 				k("td", null, L(a.value === "party-ledger" ? e.account : e.party), 1),
 				k("td", null, L(e.text), 1),
-				k("td", Hd, L(R(Y)(e.debit)), 1),
-				k("td", Ud, L(R(Y)(e.credit)), 1),
+				k("td", Wd, L(R(Y)(e.debit)), 1),
+				k("td", Gd, L(R(Y)(e.credit)), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": e.balance < 0 }]) }, L(R(Y)(e.balance) || "0.00"), 3)
 			]))), 128))]),
 			k("tfoot", null, [k("tr", null, [
 				u[26] ||= k("td", { colspan: "5" }, "Closing balance", -1),
-				k("td", Wd, L(R(Y)(i.value.debit)), 1),
-				k("td", Gd, L(R(Y)(i.value.credit)), 1),
+				k("td", Kd, L(R(Y)(i.value.debit)), 1),
+				k("td", qd, L(R(Y)(i.value.credit)), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": i.value.closing < 0 }]) }, L(R(Y)(i.value.closing) || "0.00"), 3)
 			])])
 		]), u[27] ||= k("p", {
 			class: "acc-small acc-muted",
 			style: { margin: "8px 0 0" }
-		}, " A positive balance is a debit balance (money you hold or are owed); a negative one is a credit balance (money you owe). ", -1)])) : a.value === "receivables" || a.value === "payables" ? (N(), O("div", Kd, [k("table", qd, [
+		}, " A positive balance is a debit balance (money you hold or are owed); a negative one is a credit balance (money you owe). ", -1)])) : a.value === "receivables" || a.value === "payables" ? (N(), O("div", Jd, [k("table", Yd, [
 			k("thead", null, [k("tr", null, [
 				k("th", null, L(a.value === "receivables" ? "Customer" : "Supplier"), 1),
 				u[28] ||= k("th", { class: "acc-num" }, "0-30 days", -1),
@@ -3866,26 +3877,26 @@ var Tn = {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => _(e)
-				}, L(e.name), 9, Jd)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]),
-				k("td", Yd, L(R(Y)(e.b0)), 1),
-				k("td", Xd, L(R(Y)(e.b30)), 1),
-				k("td", Zd, L(R(Y)(e.b60)), 1),
-				k("td", Qd, L(R(Y)(e.b90)), 1),
+				}, L(e.name), 9, Xd)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]),
+				k("td", Zd, L(R(Y)(e.b0)), 1),
+				k("td", Qd, L(R(Y)(e.b30)), 1),
+				k("td", $d, L(R(Y)(e.b60)), 1),
+				k("td", ef, L(R(Y)(e.b90)), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": e.balance < 0 }]) }, L(R(Y)(e.balance)), 3)
-			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", $d, [...u[33] ||= [k("td", {
+			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", tf, [...u[33] ||= [k("td", {
 				colspan: "6",
 				class: "acc-muted"
 			}, "Nothing outstanding.", -1)]]))]),
 			k("tfoot", null, [k("tr", null, [
 				u[34] ||= k("td", null, "Total", -1),
-				k("td", ef, L(R(Y)(i.value.totals.b0)), 1),
-				k("td", tf, L(R(Y)(i.value.totals.b30)), 1),
-				k("td", nf, L(R(Y)(i.value.totals.b60)), 1),
-				k("td", rf, L(R(Y)(i.value.totals.b90)), 1),
-				k("td", af, L(R(Y)(i.value.totals.balance) || "0.00"), 1)
+				k("td", nf, L(R(Y)(i.value.totals.b0)), 1),
+				k("td", rf, L(R(Y)(i.value.totals.b30)), 1),
+				k("td", af, L(R(Y)(i.value.totals.b60)), 1),
+				k("td", of, L(R(Y)(i.value.totals.b90)), 1),
+				k("td", sf, L(R(Y)(i.value.totals.balance) || "0.00"), 1)
 			])])
-		]), k("p", of, " A negative balance is an advance: " + L(a.value === "receivables" ? "the customer paid more than billed" : "you paid more than billed") + ". ", 1)])) : a.value === "cash-bank" ? (N(), O(s, { key: 5 }, [
-			k("div", sf, [k("table", cf, [u[35] ||= k("thead", null, [k("tr", null, [
+		]), k("p", cf, " A negative balance is an advance: " + L(a.value === "receivables" ? "the customer paid more than billed" : "you paid more than billed") + ". ", 1)])) : a.value === "cash-bank" ? (N(), O(s, { key: 5 }, [
+			k("div", lf, [k("table", uf, [u[35] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Account"),
 				k("th", { class: "acc-num" }, "Opening"),
 				k("th", { class: "acc-num" }, "Received"),
@@ -3896,14 +3907,14 @@ var Tn = {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => g(e.id)
-				}, L(e.code) + " " + L(e.name), 9, lf)]),
-				k("td", uf, L(R(Y)(e.opening) || "0.00"), 1),
-				k("td", df, L(R(Y)(e.received)), 1),
-				k("td", ff, L(R(Y)(e.paid)), 1),
+				}, L(e.code) + " " + L(e.name), 9, df)]),
+				k("td", ff, L(R(Y)(e.opening) || "0.00"), 1),
+				k("td", pf, L(R(Y)(e.received)), 1),
+				k("td", mf, L(R(Y)(e.paid)), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": e.closing < 0 }]) }, L(R(Y)(e.closing) || "0.00"), 3)
 			]))), 128))])])]),
 			u[38] ||= k("h3", null, "Day by day (all cash and bank accounts)", -1),
-			k("div", pf, [k("table", mf, [u[37] ||= k("thead", null, [k("tr", null, [
+			k("div", hf, [k("table", gf, [u[37] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Date"),
 				k("th", { class: "acc-num" }, "Opening"),
 				k("th", { class: "acc-num" }, "Received"),
@@ -3911,16 +3922,16 @@ var Tn = {
 				k("th", { class: "acc-num" }, "Closing")
 			])], -1), k("tbody", null, [(N(!0), O(s, null, I(i.value.days, (e) => (N(), O("tr", { key: e.date }, [
 				k("td", null, L(e.date), 1),
-				k("td", hf, L(R(Y)(e.opening) || "0.00"), 1),
-				k("td", gf, L(R(Y)(e.received)), 1),
-				k("td", _f, L(R(Y)(e.paid)), 1),
+				k("td", _f, L(R(Y)(e.opening) || "0.00"), 1),
+				k("td", vf, L(R(Y)(e.received)), 1),
+				k("td", yf, L(R(Y)(e.paid)), 1),
 				k("td", { class: j(["acc-num", { "acc-neg": e.closing < 0 }]) }, L(R(Y)(e.closing) || "0.00"), 3)
-			]))), 128)), i.value.days.length ? D("", !0) : (N(), O("tr", vf, [...u[36] ||= [k("td", {
+			]))), 128)), i.value.days.length ? D("", !0) : (N(), O("tr", bf, [...u[36] ||= [k("td", {
 				colspan: "5",
 				class: "acc-muted"
 			}, "No cash or bank movement in this period.", -1)]]))])])])
 		], 64)) : a.value === "income" || a.value === "expenses" ? (N(), O(s, { key: 6 }, [
-			k("div", yf, [k("table", bf, [
+			k("div", xf, [k("table", Sf, [
 				u[42] ||= k("thead", null, [k("tr", null, [
 					k("th", null, "Account"),
 					k("th", { class: "acc-num" }, "Amount"),
@@ -3931,29 +3942,29 @@ var Tn = {
 						type: "button",
 						class: "acc-link",
 						onClick: (t) => g(e.id)
-					}, L(e.code) + " " + L(e.name), 9, xf)]),
-					k("td", Sf, L(R(Y)(e.amount)), 1),
-					k("td", Cf, L(i.value.total ? `${Math.round(e.amount / i.value.total * 100)}%` : ""), 1)
-				]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", wf, [...u[39] ||= [k("td", {
+					}, L(e.code) + " " + L(e.name), 9, Cf)]),
+					k("td", wf, L(R(Y)(e.amount)), 1),
+					k("td", Tf, L(i.value.total ? `${Math.round(e.amount / i.value.total * 100)}%` : ""), 1)
+				]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Ef, [...u[39] ||= [k("td", {
 					colspan: "3",
 					class: "acc-muted"
 				}, "Nothing in this period.", -1)]]))]),
 				k("tfoot", null, [k("tr", null, [
 					u[40] ||= k("td", null, "Total", -1),
-					k("td", Tf, L(R(Y)(i.value.total) || "0.00"), 1),
+					k("td", Df, L(R(Y)(i.value.total) || "0.00"), 1),
 					u[41] ||= k("td", null, null, -1)
 				])])
 			])]),
 			u[44] ||= k("h3", null, "By month", -1),
-			k("div", Ef, [k("table", Df, [u[43] ||= k("thead", null, [k("tr", null, [k("th", null, "Month"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [(N(!0), O(s, null, I(i.value.months, (e) => (N(), O("tr", { key: e.month }, [k("td", null, L(e.month), 1), k("td", Of, L(R(Y)(e.amount)), 1)]))), 128))])])])
+			k("div", Of, [k("table", kf, [u[43] ||= k("thead", null, [k("tr", null, [k("th", null, "Month"), k("th", { class: "acc-num" }, "Amount")])], -1), k("tbody", null, [(N(!0), O(s, null, I(i.value.months, (e) => (N(), O("tr", { key: e.month }, [k("td", null, L(e.month), 1), k("td", Af, L(R(Y)(e.amount)), 1)]))), 128))])])])
 		], 64)) : a.value === "sales" || a.value === "purchases" ? (N(), O(s, { key: 7 }, [
-			k("div", kf, [
-				k("div", Af, [k("span", null, L(a.value === "sales" ? "Sales" : "Purchases") + " (" + L(i.value.count) + ")", 1), k("strong", null, L(R(J)(i.value.gross)), 1)]),
-				k("div", jf, [u[45] ||= k("span", null, "Returns", -1), k("strong", null, L(R(J)(i.value.returns)), 1)]),
-				k("div", Mf, [u[46] ||= k("span", null, "Net", -1), k("strong", null, L(R(J)(i.value.net)), 1)])
+			k("div", jf, [
+				k("div", Mf, [k("span", null, L(a.value === "sales" ? "Sales" : "Purchases") + " (" + L(i.value.count) + ")", 1), k("strong", null, L(R(J)(i.value.gross)), 1)]),
+				k("div", Nf, [u[45] ||= k("span", null, "Returns", -1), k("strong", null, L(R(J)(i.value.returns)), 1)]),
+				k("div", Pf, [u[46] ||= k("span", null, "Net", -1), k("strong", null, L(R(J)(i.value.net)), 1)])
 			]),
 			k("h3", null, "By " + L(a.value === "sales" ? "customer" : "supplier"), 1),
-			k("div", Nf, [k("table", Pf, [k("thead", null, [k("tr", null, [
+			k("div", Ff, [k("table", If, [k("thead", null, [k("tr", null, [
 				k("th", null, L(a.value === "sales" ? "Customer" : "Supplier"), 1),
 				u[47] ||= k("th", { class: "acc-num" }, "Bills", -1),
 				u[48] ||= k("th", { class: "acc-num" }, "Amount", -1),
@@ -3965,32 +3976,32 @@ var Tn = {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => _(e)
-				}, L(e.name), 9, Ff)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]),
-				k("td", If, L(e.count), 1),
-				k("td", Lf, L(R(Y)(e.gross)), 1),
-				k("td", Rf, L(R(Y)(e.returns)), 1),
-				k("td", zf, L(R(Y)(e.net)), 1)
-			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Bf, [...u[51] ||= [k("td", {
+				}, L(e.name), 9, Lf)) : (N(), O(s, { key: 1 }, [A(L(e.name), 1)], 64))]),
+				k("td", Rf, L(e.count), 1),
+				k("td", zf, L(R(Y)(e.gross)), 1),
+				k("td", Bf, L(R(Y)(e.returns)), 1),
+				k("td", Vf, L(R(Y)(e.net)), 1)
+			]))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Hf, [...u[51] ||= [k("td", {
 				colspan: "5",
 				class: "acc-muted"
 			}, "Nothing in this period.", -1)]]))])])]),
 			u[53] ||= k("h3", null, "By day", -1),
-			k("div", Vf, [k("table", Hf, [u[52] ||= k("thead", null, [k("tr", null, [
+			k("div", Uf, [k("table", Wf, [u[52] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Date"),
 				k("th", { class: "acc-num" }, "Amount"),
 				k("th", { class: "acc-num" }, "Returns"),
 				k("th", { class: "acc-num" }, "Net")
 			])], -1), k("tbody", null, [(N(!0), O(s, null, I(i.value.days, (e) => (N(), O("tr", { key: e.date }, [
 				k("td", null, L(e.date), 1),
-				k("td", Uf, L(R(Y)(e.gross)), 1),
-				k("td", Wf, L(R(Y)(e.returns)), 1),
-				k("td", Gf, L(R(Y)(e.net)), 1)
+				k("td", Gf, L(R(Y)(e.gross)), 1),
+				k("td", Kf, L(R(Y)(e.returns)), 1),
+				k("td", qf, L(R(Y)(e.net)), 1)
 			]))), 128))])])])
-		], 64)) : a.value === "tax" ? (N(), O("div", Kf, [k("table", qf, [k("tbody", null, [
-			k("tr", null, [u[54] ||= k("td", null, "Tax charged on sales", -1), k("td", Jf, L(R(Y)(i.value.output) || "0.00"), 1)]),
-			k("tr", null, [u[55] ||= k("td", null, "Tax paid on purchases", -1), k("td", Yf, L(R(Y)(i.value.input) || "0.00"), 1)]),
-			k("tr", Xf, [k("td", null, L(i.value.payable < 0 ? "Refundable" : "Payable"), 1), k("td", Zf, L(R(Y)(Math.abs(i.value.payable)) || "0.00"), 1)])
-		])])])) : a.value === "budget" ? (N(), O("div", Qf, [k("table", $f, [
+		], 64)) : a.value === "tax" ? (N(), O("div", Jf, [k("table", Yf, [k("tbody", null, [
+			k("tr", null, [u[54] ||= k("td", null, "Tax charged on sales", -1), k("td", Xf, L(R(Y)(i.value.output) || "0.00"), 1)]),
+			k("tr", null, [u[55] ||= k("td", null, "Tax paid on purchases", -1), k("td", Zf, L(R(Y)(i.value.input) || "0.00"), 1)]),
+			k("tr", Qf, [k("td", null, L(i.value.payable < 0 ? "Refundable" : "Payable"), 1), k("td", $f, L(R(Y)(Math.abs(i.value.payable)) || "0.00"), 1)])
+		])])])) : a.value === "budget" ? (N(), O("div", ep, [k("table", tp, [
 			u[61] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Account"),
 				k("th", { class: "acc-num" }, "Budget"),
@@ -3999,64 +4010,64 @@ var Tn = {
 				k("th", { class: "acc-num" }, "Used")
 			])], -1),
 			k("tbody", null, [(N(), O(s, null, I(["income", "expense"], (e) => (N(), O(s, { key: e }, [
-				k("tr", ep, [k("td", tp, L(e === "income" ? "Income" : "Costs and expenses"), 1)]),
+				k("tr", np, [k("td", rp, L(e === "income" ? "Income" : "Costs and expenses"), 1)]),
 				(N(!0), O(s, null, I(i.value.rows.filter((t) => t.type === e), (e) => (N(), O("tr", { key: e.id }, [
 					k("td", null, [k("button", {
 						type: "button",
 						class: "acc-link",
 						onClick: (t) => g(e.id)
-					}, L(e.code) + " " + L(e.name), 9, np)]),
-					k("td", rp, L(R(Y)(e.budget)), 1),
-					k("td", ip, L(R(Y)(e.actual)), 1),
+					}, L(e.code) + " " + L(e.name), 9, ip)]),
+					k("td", ap, L(R(Y)(e.budget)), 1),
+					k("td", op, L(R(Y)(e.actual)), 1),
 					k("td", { class: j(["acc-num", e.variance < 0 ? "acc-neg" : "acc-pos"]) }, L(R(Y)(e.variance)), 3),
-					k("td", ap, L(e.used === null ? "" : `${e.used}%`), 1)
+					k("td", sp, L(e.used === null ? "" : `${e.used}%`), 1)
 				]))), 128)),
-				k("tr", op, [
+				k("tr", cp, [
 					k("td", null, "Total " + L(e === "income" ? "income" : "costs and expenses"), 1),
-					k("td", sp, L(R(Y)(i.value[`${e}_budget`]) || "0.00"), 1),
-					k("td", cp, L(R(Y)(i.value[`${e}_actual`]) || "0.00"), 1),
+					k("td", lp, L(R(Y)(i.value[`${e}_budget`]) || "0.00"), 1),
+					k("td", up, L(R(Y)(i.value[`${e}_actual`]) || "0.00"), 1),
 					u[56] ||= k("td", null, null, -1),
 					u[57] ||= k("td", null, null, -1)
 				])
-			], 64))), 64)), i.value.rows.length ? D("", !0) : (N(), O("tr", lp, [...u[58] ||= [k("td", {
+			], 64))), 64)), i.value.rows.length ? D("", !0) : (N(), O("tr", dp, [...u[58] ||= [k("td", {
 				colspan: "5",
 				class: "acc-muted"
 			}, "No budget and nothing posted in this period.", -1)]]))]),
 			k("tfoot", null, [k("tr", null, [
 				u[59] ||= k("td", null, "Profit", -1),
-				k("td", up, L(R(Y)(i.value.profit_budget) || "0.00"), 1),
-				k("td", dp, L(R(Y)(i.value.profit_actual) || "0.00"), 1),
-				k("td", fp, L(R(Y)(i.value.profit_actual - i.value.profit_budget)), 1),
+				k("td", fp, L(R(Y)(i.value.profit_budget) || "0.00"), 1),
+				k("td", pp, L(R(Y)(i.value.profit_actual) || "0.00"), 1),
+				k("td", mp, L(R(Y)(i.value.profit_actual - i.value.profit_budget)), 1),
 				u[60] ||= k("td", null, null, -1)
 			])])
-		])])) : a.value === "cost-centres" ? (N(), O("div", pp, [k("table", mp, [
+		])])) : a.value === "cost-centres" ? (N(), O("div", hp, [k("table", gp, [
 			u[65] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Cost centre"),
 				k("th", { class: "acc-num" }, "Income"),
 				k("th", { class: "acc-num" }, "Costs and expenses"),
 				k("th", { class: "acc-num" }, "Net")
 			])], -1),
-			k("tbody", null, [(N(!0), O(s, null, I(i.value.rows, (e, t) => (N(), O(s, { key: t }, [k("tr", hp, [
+			k("tbody", null, [(N(!0), O(s, null, I(i.value.rows, (e, t) => (N(), O(s, { key: t }, [k("tr", _p, [
 				k("td", null, L(e.code) + " " + L(e.name), 1),
-				k("td", gp, L(R(Y)(e.income)), 1),
-				k("td", _p, L(R(Y)(e.expense)), 1),
-				k("td", vp, L(R(Y)(e.net)), 1)
+				k("td", vp, L(R(Y)(e.income)), 1),
+				k("td", yp, L(R(Y)(e.expense)), 1),
+				k("td", bp, L(R(Y)(e.net)), 1)
 			]), (N(!0), O(s, null, I(e.accounts, (e) => (N(), O("tr", { key: `${t}-${e.id}` }, [
-				k("td", yp, L(e.code) + " " + L(e.name), 1),
-				k("td", bp, L(e.type === "income" ? R(Y)(e.amount) : ""), 1),
-				k("td", xp, L(e.type === "expense" ? R(Y)(e.amount) : ""), 1),
+				k("td", xp, L(e.code) + " " + L(e.name), 1),
+				k("td", Sp, L(e.type === "income" ? R(Y)(e.amount) : ""), 1),
+				k("td", Cp, L(e.type === "expense" ? R(Y)(e.amount) : ""), 1),
 				u[62] ||= k("td", null, null, -1)
-			]))), 128))], 64))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Sp, [...u[63] ||= [k("td", {
+			]))), 128))], 64))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", wp, [...u[63] ||= [k("td", {
 				colspan: "4",
 				class: "acc-muted"
 			}, "Nothing posted in this period.", -1)]]))]),
 			k("tfoot", null, [k("tr", null, [
 				u[64] ||= k("td", null, "Total", -1),
-				k("td", Cp, L(R(Y)(i.value.total_income) || "0.00"), 1),
-				k("td", wp, L(R(Y)(i.value.total_expense) || "0.00"), 1),
-				k("td", Tp, L(R(Y)(i.value.total_net) || "0.00"), 1)
+				k("td", Tp, L(R(Y)(i.value.total_income) || "0.00"), 1),
+				k("td", Ep, L(R(Y)(i.value.total_expense) || "0.00"), 1),
+				k("td", Dp, L(R(Y)(i.value.total_net) || "0.00"), 1)
 			])])
-		])])) : a.value === "day-book" ? (N(), O("div", Ep, [k("table", Dp, [
+		])])) : a.value === "day-book" ? (N(), O("div", Op, [k("table", kp, [
 			u[70] ||= k("thead", null, [k("tr", null, [
 				k("th", null, "Date"),
 				k("th", null, "Voucher"),
@@ -4066,34 +4077,34 @@ var Tn = {
 				k("th", { class: "acc-num" }, "Debit"),
 				k("th", { class: "acc-num" }, "Credit")
 			])], -1),
-			k("tbody", null, [(N(!0), O(s, null, I(i.value.rows, (e) => (N(), O(s, { key: e.id }, [k("tr", Op, [
-				k("td", kp, L(e.date), 1),
+			k("tbody", null, [(N(!0), O(s, null, I(i.value.rows, (e) => (N(), O(s, { key: e.id }, [k("tr", Ap, [
+				k("td", jp, L(e.date), 1),
 				k("td", null, [k("button", {
 					type: "button",
 					class: "acc-link",
 					onClick: (t) => R(G).openVoucher = e.id
-				}, L(e.number), 9, Ap)]),
-				k("td", jp, [A(L(R(Q)(e.type)), 1), e.narration ? (N(), O(s, { key: 0 }, [A(" · " + L(e.narration), 1)], 64)) : D("", !0)])
+				}, L(e.number), 9, Mp)]),
+				k("td", Np, [A(L(R(Q)(e.type)), 1), e.narration ? (N(), O(s, { key: 0 }, [A(" · " + L(e.narration), 1)], 64)) : D("", !0)])
 			]), (N(!0), O(s, null, I(e.lines, (t, n) => (N(), O("tr", { key: `${e.id}-${n}` }, [
 				u[66] ||= k("td", null, null, -1),
 				u[67] ||= k("td", null, null, -1),
 				k("td", null, L(t.account), 1),
 				k("td", null, L(t.party), 1),
 				k("td", null, L(t.memo), 1),
-				k("td", Mp, L(R(Y)(t.debit)), 1),
-				k("td", Np, L(R(Y)(t.credit)), 1)
-			]))), 128))], 64))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Pp, [...u[68] ||= [k("td", {
+				k("td", Pp, L(R(Y)(t.debit)), 1),
+				k("td", Fp, L(R(Y)(t.credit)), 1)
+			]))), 128))], 64))), 128)), i.value.rows.length ? D("", !0) : (N(), O("tr", Ip, [...u[68] ||= [k("td", {
 				colspan: "7",
 				class: "acc-muted"
 			}, "Nothing posted in this period.", -1)]]))]),
 			k("tfoot", null, [k("tr", null, [
 				u[69] ||= k("td", { colspan: "5" }, "Total", -1),
-				k("td", Fp, L(R(Y)(i.value.total)), 1),
-				k("td", Ip, L(R(Y)(i.value.total)), 1)
+				k("td", Lp, L(R(Y)(i.value.total)), 1),
+				k("td", Rp, L(R(Y)(i.value.total)), 1)
 			])])
 		])])) : D("", !0)], 512)) : D("", !0)]));
 	}
-}, Rp = { class: "acc-grid" }, zp = { class: "acc-field" }, Bp = { class: "acc-field" }, Vp = ["value"], Hp = { class: "acc-field" }, Up = ["value"], Wp = { class: "acc-field" }, Gp = ["value"], Kp = ["onUpdate:modelValue"], qp = { class: "acc-card" }, Jp = ["disabled"], Yp = ["disabled"], Xp = {
+}, Bp = { class: "acc-grid" }, Vp = { class: "acc-field" }, Hp = { class: "acc-field" }, Up = ["value"], Wp = { class: "acc-field" }, Gp = ["value"], Kp = { class: "acc-field" }, qp = ["value"], Jp = ["onUpdate:modelValue"], Yp = { class: "acc-card" }, Xp = ["disabled"], Zp = ["disabled"], Qp = {
 	__name: "Settings",
 	setup(e) {
 		let t = [
@@ -4159,38 +4170,38 @@ var Tn = {
 				onSubmit: W(c, ["prevent"])
 			}, [
 				o[10] ||= k("h2", null, "Books", -1),
-				k("div", Rp, [
-					k("label", zp, [o[4] ||= k("span", null, "Books closed up to (nothing can be posted or voided on or before this date)", -1), U(k("input", {
+				k("div", Bp, [
+					k("label", Vp, [o[4] ||= k("span", null, "Books closed up to (nothing can be posted or voided on or before this date)", -1), U(k("input", {
 						"onUpdate:modelValue": o[0] ||= (e) => r.lock_date = e,
 						type: "date",
 						class: "acc-input"
 					}, null, 512), [[V, r.lock_date]])]),
-					k("label", Bp, [o[5] ||= k("span", null, "Financial year starts in", -1), U(k("select", {
+					k("label", Hp, [o[5] ||= k("span", null, "Financial year starts in", -1), U(k("select", {
 						"onUpdate:modelValue": o[1] ||= (e) => r.fiscal_start_month = e,
 						class: "acc-select"
 					}, [(N(), O(s, null, I(t, (e, t) => k("option", {
 						key: e,
 						value: t + 1
-					}, L(e), 9, Vp)), 64))], 512), [[
+					}, L(e), 9, Up)), 64))], 512), [[
 						B,
 						r.fiscal_start_month,
 						void 0,
 						{ number: !0 }
 					]])]),
-					k("label", Hp, [o[7] ||= k("span", null, "Cash sales go into", -1), U(k("select", {
+					k("label", Wp, [o[7] ||= k("span", null, "Cash sales go into", -1), U(k("select", {
 						"onUpdate:modelValue": o[2] ||= (e) => r.cash_account_id = e,
 						class: "acc-select"
 					}, [o[6] ||= k("option", { value: null }, "Cash in hand (default)", -1), (N(!0), O(s, null, I(R(Z)((e) => e.kind === "cash"), (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Up))), 128))], 512), [[B, r.cash_account_id]])]),
-					k("label", Wp, [o[9] ||= k("span", null, "Card, transfer and cheque payments go into", -1), U(k("select", {
+					}, L(R(X)(e)), 9, Gp))), 128))], 512), [[B, r.cash_account_id]])]),
+					k("label", Kp, [o[9] ||= k("span", null, "Card, transfer and cheque payments go into", -1), U(k("select", {
 						"onUpdate:modelValue": o[3] ||= (e) => r.bank_account_id = e,
 						class: "acc-select"
 					}, [o[8] ||= k("option", { value: null }, "Bank account (default)", -1), (N(!0), O(s, null, I(R(Z)((e) => e.kind === "bank"), (e) => (N(), O("option", {
 						key: e.id,
 						value: e.id
-					}, L(R(X)(e)), 9, Gp))), 128))], 512), [[B, r.bank_account_id]])])
+					}, L(R(X)(e)), 9, qp))), 128))], 512), [[B, r.bank_account_id]])])
 				]),
 				o[11] ||= k("h3", null, "Post automatically", -1),
 				(N(), O(s, null, I(n, ([e, t]) => k("label", {
@@ -4204,7 +4215,7 @@ var Tn = {
 				}, [U(k("input", {
 					"onUpdate:modelValue": (t) => r.auto[e] = t,
 					type: "checkbox"
-				}, null, 8, Kp), [[z, r.auto[e]]]), k("span", null, L(t), 1)])), 64)),
+				}, null, 8, Jp), [[z, r.auto[e]]]), k("span", null, L(t), 1)])), 64)),
 				o[12] ||= k("div", {
 					class: "acc-row",
 					style: { "margin-top": "16px" }
@@ -4213,7 +4224,7 @@ var Tn = {
 					class: "acc-btn acc-btn-primary"
 				}, "Save settings")], -1)
 			], 32),
-			k("section", qp, [
+			k("section", Yp, [
 				o[13] ||= k("h2", null, "Catch up", -1),
 				o[14] ||= k("p", {
 					class: "acc-muted",
@@ -4224,7 +4235,7 @@ var Tn = {
 					class: "acc-btn",
 					disabled: a.value !== "",
 					onClick: l
-				}, L(a.value === "sync" ? "Working..." : "Post missing vouchers"), 9, Jp),
+				}, L(a.value === "sync" ? "Working..." : "Post missing vouchers"), 9, Xp),
 				o[15] ||= k("h3", null, "Opening stock", -1),
 				o[16] ||= k("p", {
 					class: "acc-muted",
@@ -4235,49 +4246,49 @@ var Tn = {
 					class: "acc-btn",
 					disabled: a.value !== "",
 					onClick: u
-				}, L(a.value === "stock" ? "Working..." : "Match inventory to stock value"), 9, Yp)
+				}, L(a.value === "stock" ? "Working..." : "Match inventory to stock value"), 9, Zp)
 			])
 		]));
 	}
-}, Zp = { class: "acc-dialog acc-print" }, Qp = {
+}, $p = { class: "acc-dialog acc-print" }, em = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, $p = {
+}, tm = {
 	key: 1,
 	class: "acc-muted"
-}, em = { class: "acc-head" }, tm = { class: "acc-badge" }, nm = {
+}, nm = { class: "acc-head" }, rm = { class: "acc-badge" }, im = {
 	key: 0,
 	class: "acc-badge acc-badge-void"
-}, rm = { class: "acc-grid" }, im = { key: 0 }, am = { key: 1 }, om = { key: 2 }, sm = {
+}, am = { class: "acc-grid" }, om = { key: 0 }, sm = { key: 1 }, cm = { key: 2 }, lm = {
 	key: 0,
 	style: { margin: "12px 0 0" }
-}, cm = {
+}, um = {
 	key: 1,
 	class: "acc-message acc-message-bad"
-}, lm = {
+}, dm = {
 	class: "acc-table-wrap",
 	style: { "margin-top": "12px" }
-}, um = { class: "acc-table" }, dm = { key: 0 }, fm = {
+}, fm = { class: "acc-table" }, pm = { key: 0 }, mm = {
 	key: 1,
 	class: "acc-num"
-}, pm = { key: 0 }, mm = {
+}, hm = { key: 0 }, gm = {
 	key: 1,
 	class: "acc-num"
-}, hm = { class: "acc-num" }, gm = { class: "acc-num" }, _m = ["colspan"], vm = { class: "acc-num" }, ym = { class: "acc-num" }, bm = {
+}, _m = { class: "acc-num" }, vm = { class: "acc-num" }, ym = ["colspan"], bm = { class: "acc-num" }, xm = { class: "acc-num" }, Sm = {
 	key: 2,
 	class: "acc-muted acc-small",
 	style: { "margin-top": "12px" }
-}, xm = {
+}, Cm = {
 	key: 3,
 	class: "acc-noprint",
 	style: { "margin-top": "16px" }
-}, Sm = {
+}, wm = {
 	key: 1,
 	class: "acc-row"
-}, Cm = {
+}, Tm = {
 	class: "acc-field",
 	style: { flex: "1" }
-}, wm = {
+}, Em = {
 	__name: "VoucherDialog",
 	setup(e) {
 		let t = F(null), n = F(""), r = F(""), i = F(!1), a = T(() => (t.value?.lines || []).some((e) => e.cost_centre_id));
@@ -4303,14 +4314,14 @@ var Tn = {
 			role: "dialog",
 			"aria-modal": "true",
 			onClick: W(l, ["self"])
-		}, [k("div", Zp, [
-			n.value ? (N(), O("p", Qp, L(n.value), 1)) : D("", !0),
-			!t.value && !n.value ? (N(), O("p", $p, "Loading...")) : D("", !0),
+		}, [k("div", $p, [
+			n.value ? (N(), O("p", em, L(n.value), 1)) : D("", !0),
+			!t.value && !n.value ? (N(), O("p", tm, "Loading...")) : D("", !0),
 			t.value ? (N(), O(s, { key: 2 }, [
-				k("div", em, [k("h2", null, [
+				k("div", nm, [k("h2", null, [
 					A(L(t.value.number) + " ", 1),
-					k("span", tm, L(R(Q)(t.value.type)), 1),
-					t.value.status === "void" ? (N(), O("span", nm, "Void")) : D("", !0)
+					k("span", rm, L(R(Q)(t.value.type)), 1),
+					t.value.status === "void" ? (N(), O("span", im, "Void")) : D("", !0)
 				]), k("div", { class: "acc-row acc-noprint" }, [k("button", {
 					type: "button",
 					class: "acc-btn acc-btn-small",
@@ -4320,7 +4331,7 @@ var Tn = {
 					class: "acc-btn acc-btn-small",
 					onClick: l
 				}, "Close")])]),
-				k("div", rm, [
+				k("div", am, [
 					k("div", null, [
 						o[3] ||= k("span", { class: "acc-muted acc-small" }, "Date", -1),
 						o[4] ||= k("br", null, null, -1),
@@ -4331,31 +4342,31 @@ var Tn = {
 						o[6] ||= k("br", null, null, -1),
 						A(L(R(J)(t.value.amount)), 1)
 					]),
-					t.value.payee ? (N(), O("div", im, [
+					t.value.payee ? (N(), O("div", om, [
 						o[7] ||= k("span", { class: "acc-muted acc-small" }, "Party", -1),
 						o[8] ||= k("br", null, null, -1),
 						A(L(t.value.payee), 1)
 					])) : D("", !0),
-					t.value.reference ? (N(), O("div", am, [
+					t.value.reference ? (N(), O("div", sm, [
 						o[9] ||= k("span", { class: "acc-muted acc-small" }, "Reference", -1),
 						o[10] ||= k("br", null, null, -1),
 						A(L(t.value.reference), 1)
 					])) : D("", !0),
-					t.value.currency ? (N(), O("div", om, [
+					t.value.currency ? (N(), O("div", cm, [
 						o[11] ||= k("span", { class: "acc-muted acc-small" }, "Entered in", -1),
 						o[12] ||= k("br", null, null, -1),
 						A(L(t.value.currency) + " at " + L(t.value.rate), 1)
 					])) : D("", !0)
 				]),
-				t.value.narration ? (N(), O("p", sm, L(t.value.narration), 1)) : D("", !0),
-				t.value.void_reason ? (N(), O("p", cm, "Void: " + L(t.value.void_reason), 1)) : D("", !0),
-				k("div", lm, [k("table", um, [
+				t.value.narration ? (N(), O("p", lm, L(t.value.narration), 1)) : D("", !0),
+				t.value.void_reason ? (N(), O("p", um, "Void: " + L(t.value.void_reason), 1)) : D("", !0),
+				k("div", dm, [k("table", fm, [
 					k("thead", null, [k("tr", null, [
 						o[13] ||= k("th", null, "Account", -1),
 						o[14] ||= k("th", null, "Party", -1),
 						o[15] ||= k("th", null, "Note", -1),
-						a.value ? (N(), O("th", dm, "Cost centre")) : D("", !0),
-						t.value.currency ? (N(), O("th", fm, L(t.value.currency), 1)) : D("", !0),
+						a.value ? (N(), O("th", pm, "Cost centre")) : D("", !0),
+						t.value.currency ? (N(), O("th", mm, L(t.value.currency), 1)) : D("", !0),
 						o[16] ||= k("th", { class: "acc-num" }, "Debit", -1),
 						o[17] ||= k("th", { class: "acc-num" }, "Credit", -1)
 					])]),
@@ -4363,19 +4374,19 @@ var Tn = {
 						k("td", null, L(e.account), 1),
 						k("td", null, L(e.party), 1),
 						k("td", null, L(e.memo), 1),
-						a.value ? (N(), O("td", pm, L(e.cost_centre), 1)) : D("", !0),
-						t.value.currency ? (N(), O("td", mm, L(R(Y)(e.fc_debit || e.fc_credit)), 1)) : D("", !0),
-						k("td", hm, L(R(Y)(e.debit)), 1),
-						k("td", gm, L(R(Y)(e.credit)), 1)
+						a.value ? (N(), O("td", hm, L(e.cost_centre), 1)) : D("", !0),
+						t.value.currency ? (N(), O("td", gm, L(R(Y)(e.fc_debit || e.fc_credit)), 1)) : D("", !0),
+						k("td", _m, L(R(Y)(e.debit)), 1),
+						k("td", vm, L(R(Y)(e.credit)), 1)
 					]))), 128))]),
 					k("tfoot", null, [k("tr", null, [
-						k("td", { colspan: 3 + +!!a.value + +!!t.value.currency }, "Total", 8, _m),
-						k("td", vm, L(R(Y)(t.value.amount)), 1),
-						k("td", ym, L(R(Y)(t.value.amount)), 1)
+						k("td", { colspan: 3 + +!!a.value + +!!t.value.currency }, "Total", 8, ym),
+						k("td", bm, L(R(Y)(t.value.amount)), 1),
+						k("td", xm, L(R(Y)(t.value.amount)), 1)
 					])])
 				])]),
-				t.value.source_type ? (N(), O("p", bm, " This voucher belongs to another record (a sale, purchase, asset, cheque, payslip or purchase return) and follows it. Change or cancel that record instead. ")) : R(G).can.manage && t.value.status === "posted" ? (N(), O("div", xm, [i.value ? (N(), O("div", Sm, [
-					k("label", Cm, [o[18] ||= k("span", null, "Reason for voiding", -1), U(k("input", {
+				t.value.source_type ? (N(), O("p", Sm, " This voucher belongs to another record (a sale, purchase, asset, cheque, payslip or purchase return) and follows it. Change or cancel that record instead. ")) : R(G).can.manage && t.value.status === "posted" ? (N(), O("div", Cm, [i.value ? (N(), O("div", wm, [
+					k("label", Tm, [o[18] ||= k("span", null, "Reason for voiding", -1), U(k("input", {
 						"onUpdate:modelValue": o[1] ||= (e) => r.value = e,
 						type: "text",
 						class: "acc-input",
@@ -4400,16 +4411,16 @@ var Tn = {
 			], 64)) : D("", !0)
 		])]));
 	}
-}, Tm = { class: "acc" }, Em = {
+}, Dm = { class: "acc" }, Om = {
 	key: 0,
 	class: "acc-message acc-message-bad"
-}, Dm = {
+}, km = {
 	class: "acc-nav",
 	"aria-label": "Accounts sections"
-}, Om = ["aria-current", "onClick"], km = {
+}, Am = ["aria-current", "onClick"], jm = {
 	key: 2,
 	class: "acc-muted"
-}, Am = {
+}, Mm = {
 	__name: "Accounts",
 	props: {
 		title: {
@@ -4504,46 +4515,46 @@ var Tn = {
 			let e = await Sn();
 			e.ok || (c.value = e.error), l(), window.addEventListener("hashchange", l);
 		}), at(() => window.removeEventListener("hashchange", l)), (i, l) => (N(), O(s, null, [ue(R(r), { title: e.title }, null, 8, ["title"]), ue(R(t), null, {
-			default: hn(() => [k("div", Tm, [
+			default: hn(() => [k("div", Dm, [
 				ue(R(n), {
 					title: "Accounts",
 					description: "Vouchers, cash and bank, cheques, payroll, budgets, and the books up to the balance sheet."
 				}),
-				c.value ? (N(), O("p", Em, L(c.value), 1)) : D("", !0),
+				c.value ? (N(), O("p", Om, L(c.value), 1)) : D("", !0),
 				R(G).ready ? (N(), O(s, { key: 1 }, [
-					k("nav", Dm, [(N(!0), O(s, null, I(a.value, (e) => (N(), O("button", {
+					k("nav", km, [(N(!0), O(s, null, I(a.value, (e) => (N(), O("button", {
 						key: e.name,
 						type: "button",
 						class: j(["acc-tab", { "acc-tab-on": o.value === e.name }]),
 						"aria-current": o.value === e.name ? "page" : void 0,
 						onClick: (t) => u(e.name)
-					}, L(e.label), 11, Om))), 128))]),
-					o.value === "overview" ? (N(), E($n, {
+					}, L(e.label), 11, Am))), 128))]),
+					o.value === "overview" ? (N(), E(tr, {
 						key: 0,
 						onReport: d,
 						onGo: u
-					})) : o.value === "vouchers" ? (N(), E(di, { key: "all" })) : o.value === "expenses" ? (N(), E(di, {
+					})) : o.value === "vouchers" ? (N(), E(pi, { key: "all" })) : o.value === "expenses" ? (N(), E(pi, {
 						key: "expense",
 						preset: "expense"
-					})) : o.value === "purchase-returns" ? (N(), E(ps, { key: 3 })) : o.value === "cheques" ? (N(), E(oc, { key: 4 })) : o.value === "reconcile" ? (N(), E(Rc, { key: 5 })) : o.value === "payroll" ? (N(), E(au, { key: 6 })) : o.value === "budgets" ? (N(), E(Fu, {
+					})) : o.value === "purchase-returns" ? (N(), E(hs, { key: 3 })) : o.value === "cheques" ? (N(), E(cc, { key: 4 })) : o.value === "reconcile" ? (N(), E(Bc, { key: 5 })) : o.value === "payroll" ? (N(), E(su, { key: 6 })) : o.value === "budgets" ? (N(), E(Lu, {
 						key: 7,
 						onReport: d
-					})) : o.value === "assets" ? (N(), E(Na, { key: 8 })) : o.value === "employees" ? (N(), E(ko, {
+					})) : o.value === "assets" ? (N(), E(Fa, { key: 8 })) : o.value === "employees" ? (N(), E(jo, {
 						key: 9,
 						onReport: d
-					})) : o.value === "chart" ? (N(), E(Hi, {
+					})) : o.value === "chart" ? (N(), E(Wi, {
 						key: 10,
 						onReport: d
-					})) : o.value === "reports" ? (N(), E(Lp, { key: 11 })) : o.value === "settings" ? (N(), E(Xp, { key: 12 })) : D("", !0),
-					R(G).openVoucher ? (N(), E(wm, { key: 13 })) : D("", !0)
-				], 64)) : c.value ? D("", !0) : (N(), O("p", km, "Loading..."))
+					})) : o.value === "reports" ? (N(), E(zp, { key: 11 })) : o.value === "settings" ? (N(), E(Qp, { key: 12 })) : D("", !0),
+					R(G).openVoucher ? (N(), E(Em, { key: 13 })) : D("", !0)
+				], 64)) : c.value ? D("", !0) : (N(), O("p", jm, "Loading..."))
 			])]),
 			_: 1
 		})], 64));
 	}
 };
 // plugins/accounts/ui/src/main.js
-function jm(e) {
-	e.i18n.addMessages("en", { title: "Accounts" }), e.registerPage("Accounts", Am);
+function Nm(e) {
+	e.i18n.addMessages("en", { title: "Accounts" }), e.registerPage("Accounts", Mm);
 }
-export { jm as default };
+export { Nm as default };

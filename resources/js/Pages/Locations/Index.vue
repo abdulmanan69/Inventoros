@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { useId as useFieldId } from 'vue';
 const fieldIdPrefix = useFieldId();
 import DialogSurface from '@/Components/DialogSurface.vue';
@@ -97,8 +98,8 @@ const updateLocation = () => {
     });
 };
 
-const deleteLocation = (location) => {
-    if (confirm(t('locations.confirmDelete', { name: location.name }))) {
+const deleteLocation = async (location) => {
+    if (await confirmDialog(t('locations.confirmDelete', { name: location.name }), { danger: true })) {
         router.delete(route('locations.destroy', location.id));
     }
 };

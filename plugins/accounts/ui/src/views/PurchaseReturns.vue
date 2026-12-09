@@ -1,7 +1,7 @@
 <script setup>
 /** Goods sent back to a supplier: takes stock out and reduces what is owed. */
 import { computed, onMounted, reactive, ref } from 'vue';
-import { downloadTable, figure, get, post, store } from '../store.js';
+import { confirmBox, downloadTable, figure, get, post, store } from '../store.js';
 import PartyPicker from './PartyPicker.vue';
 
 const returns = ref([]);
@@ -89,7 +89,7 @@ async function save() {
 }
 
 async function cancel(entry) {
-    if (!window.confirm(`Cancel ${entry.number}? The stock goes back in and the voucher is voided.`)) {
+    if (!await confirmBox(`Cancel ${entry.number}? The stock goes back in and the voucher is voided.`)) {
         return;
     }
     const result = await post(`purchase-returns/${entry.id}/void`);

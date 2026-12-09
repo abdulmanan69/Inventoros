@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { IconSuppliers } from '@/icons';
 import TableFilters from '@/Components/ui/TableFilters.vue';
@@ -41,8 +42,8 @@ const clearFilters = () => {
     searchSuppliers();
 };
 
-const deleteSupplier = (supplier) => {
-    if (confirm(t('products.confirmDelete', { name: supplier.name }))) {
+const deleteSupplier = async (supplier) => {
+    if (await confirmDialog(t('products.confirmDelete', { name: supplier.name }), { danger: true })) {
         router.delete(route('suppliers.destroy', supplier.id));
     }
 };

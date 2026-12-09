@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { useId as useFieldId } from 'vue';
 const fieldIdPrefix = useFieldId();
 import DialogSurface from '@/Components/DialogSurface.vue';
@@ -82,8 +83,8 @@ const updateCategory = () => {
     });
 };
 
-const deleteCategory = (category) => {
-    if (confirm(t('categories.confirmDelete', { name: category.name }))) {
+const deleteCategory = async (category) => {
+    if (await confirmDialog(t('categories.confirmDelete', { name: category.name }), { danger: true })) {
         router.delete(route('categories.destroy', category.id));
     }
 };

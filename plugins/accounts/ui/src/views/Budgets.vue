@@ -5,7 +5,7 @@
  * department, a project) so income and expense can be read per centre.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
-import { downloadTable, figure, get, post, store } from '../store.js';
+import { confirmBox, downloadTable, figure, get, post, promptBox, store } from '../store.js';
 
 const emit = defineEmits(['report']);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -36,7 +36,7 @@ async function saveCentre() {
 }
 
 async function removeCentre(entry) {
-    if (!window.confirm(`Delete cost centre ${entry.code} ${entry.name}?`)) {
+    if (!await confirmBox(`Delete cost centre ${entry.code} ${entry.name}?`)) {
         return;
     }
     error.value = '';
@@ -74,8 +74,8 @@ const groups = computed(() => [
 ]);
 
 /** Spread a yearly figure evenly over the twelve months. */
-function spread(row) {
-    const answer = window.prompt(`Budget for the whole of ${year.value}: ${row.code} ${row.name}`, sum(row) || '');
+async function spread(row) {
+    const answer = await promptBox(`Budget for the whole of ${year.value}: ${row.code} ${row.name}`, sum(row) || '');
     if (answer === null) {
         return;
     }

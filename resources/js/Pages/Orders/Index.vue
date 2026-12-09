@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import DialogSurface from '@/Components/DialogSurface.vue';
 import { IconOrders } from '@/icons';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -76,8 +77,8 @@ const clearFilters = () => {
     searchOrders();
 };
 
-const deleteOrder = (order) => {
-    if (confirm(t('orders.show.confirmDelete', { number: order.order_number }))) {
+const deleteOrder = async (order) => {
+    if (await confirmDialog(t('orders.show.confirmDelete', { number: order.order_number }), { danger: true })) {
         router.delete(route('orders.destroy', order.id));
     }
 };

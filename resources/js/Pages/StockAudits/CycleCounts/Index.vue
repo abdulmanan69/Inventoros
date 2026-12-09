@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
@@ -32,8 +33,8 @@ const runNow = (schedule) => {
     router.post(route('cycle-counts.run', schedule.id), {}, { preserveScroll: true });
 };
 
-const destroy = (schedule) => {
-    if (confirm(t('cycleCounts.confirmDelete', { name: schedule.name }))) {
+const destroy = async (schedule) => {
+    if (await confirmDialog(t('cycleCounts.confirmDelete', { name: schedule.name }), { danger: true })) {
         router.delete(route('cycle-counts.destroy', schedule.id), { preserveScroll: true });
     }
 };

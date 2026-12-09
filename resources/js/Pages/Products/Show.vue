@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { useId as useFieldId } from 'vue';
 const fieldIdPrefix = useFieldId();
 import TableViewport from '@/Components/ui/TableViewport.vue';
@@ -158,7 +159,7 @@ const printBarcode = () => {
 };
 
 const generateRandomBarcode = async () => {
-    if (!confirm(t('products.show.confirmGenerateRandom'))) return;
+    if (!await confirmDialog(t('products.show.confirmGenerateRandom'))) return;
 
     try {
         await axios.post(route('products.barcode.generate-random', props.product.id));
@@ -171,7 +172,7 @@ const generateRandomBarcode = async () => {
 };
 
 const generateFromSKU = async () => {
-    if (!confirm(t('products.show.confirmGenerateFromSku'))) return;
+    if (!await confirmDialog(t('products.show.confirmGenerateFromSku'))) return;
 
     try {
         await axios.post(route('products.barcode.generate-from-sku', props.product.id));
@@ -296,7 +297,7 @@ const saveComponentQty = async (component) => {
 };
 
 const removeComponent = async (component) => {
-    if (!confirm(t('products.show.bom.confirmRemove'))) return;
+    if (!await confirmDialog(t('products.show.bom.confirmRemove'), { danger: true })) return;
     try {
         await axios.delete(route('products.components.destroy', [props.product.id, component.id]));
         router.reload({ only: kitRefreshProps });

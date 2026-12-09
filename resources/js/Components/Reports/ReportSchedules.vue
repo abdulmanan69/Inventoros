@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import Card from '@/Components/ui/Card.vue';
 import CardHeader from '@/Components/ui/CardHeader.vue';
 import Button from '@/Components/ui/Button.vue';
@@ -88,8 +89,8 @@ const toggleActive = (schedule) => {
     );
 };
 
-const destroy = (schedule) => {
-    if (confirm(t('reportBuilder.schedules.confirmDelete'))) {
+const destroy = async (schedule) => {
+    if (await confirmDialog(t('reportBuilder.schedules.confirmDelete'), { danger: true })) {
         router.delete(route('reports.builder.schedules.destroy', [props.reportId, schedule.id]), { preserveScroll: true });
     }
 };

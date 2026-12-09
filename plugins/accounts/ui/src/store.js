@@ -143,3 +143,18 @@ export function downloadTable(table, name) {
     link.remove();
     URL.revokeObjectURL(link.href);
 }
+
+// The app's own confirm and prompt boxes (a promise each). An older app
+// without them falls back to the browser's.
+export function confirmBox(message, options = { danger: true }) {
+    const dialogs = window.Inventoros?.dialogs;
+
+    return dialogs ? dialogs.confirm(message, options) : Promise.resolve(window.confirm(message));
+}
+
+export function promptBox(message, value = '') {
+    const dialogs = window.Inventoros?.dialogs;
+
+    return dialogs ? dialogs.prompt(message, { value, type: 'number' }) : Promise.resolve(window.prompt(message, value));
+}
+

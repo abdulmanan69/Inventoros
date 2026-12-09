@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e4496"/>
+      <stop offset="0.55" stop-color="#132d69"/>
+      <stop offset="1" stop-color="#0b1a3f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#3f6fd8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3f6fd8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="gridmask"><rect width="1200" height="630" fill="url(#fade)"/></mask>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)" mask="url(#gridmask)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Stacked cartons, the mark's box at scale -->
+  <g transform="translate(985 318) scale(0.84)">
+    <g transform="translate(-150 78)">
+      <path d="M0 -42 L84 0 L0 42 L-84 0 Z" fill="#5b86de"/>
+      <path d="M-84 0 L0 42 L0 146 L-84 104 Z" fill="#3c66c2"/>
+      <path d="M0 42 L84 0 L84 104 L0 146 Z" fill="#2c52a6"/>
+    </g>
+    <g transform="translate(150 78)">
+      <path d="M0 -42 L84 0 L0 42 L-84 0 Z" fill="#5b86de"/>
+      <path d="M-84 0 L0 42 L0 146 L-84 104 Z" fill="#3c66c2"/>
+      <path d="M0 42 L84 0 L84 104 L0 146 Z" fill="#2c52a6"/>
+    </g>
+    <g transform="translate(0 -160)">
+      <path d="M0 -42 L84 0 L0 42 L-84 0 Z" fill="#5b86de"/>
+      <path d="M-84 0 L0 42 L0 146 L-84 104 Z" fill="#3c66c2"/>
+      <path d="M0 42 L84 0 L84 104 L0 146 Z" fill="#2c52a6"/>
+    </g>
+    <g>
+      <path d="M0 -56 L112 0 L0 56 L-112 0 Z" fill="#ffd166"/>
+      <path d="M-112 0 L0 56 L0 196 L-112 140 Z" fill="#f5a524"/>
+      <path d="M0 56 L112 0 L112 140 L0 196 Z" fill="#d4860b"/>
+    </g>
+  </g>
+
+  <!-- Mark -->
+  <g transform="translate(80 76) scale(0.1953)">
+    <rect width="512" height="512" rx="116" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.28" stroke-width="5"/>
+    <path d="M256 104 L418 400 L360 400 L256 210 L152 400 L94 400 Z" fill="#ffffff" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M256 296 L302 319 L256 342 L210 319 Z" fill="#ffd166"/>
+    <path d="M210 319 L256 342 L256 409 L210 386 Z" fill="#f5a524"/>
+    <path d="M256 342 L302 319 L302 386 L256 409 Z" fill="#d4860b"/>
+  </g>
+  <text x="200" y="143" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="40" fill="#ffffff"><tspan font-weight="400">Apna</tspan><tspan font-weight="700">Warehouse</tspan></text>
+
+  <text font-family="Segoe UI, Inter, Arial, sans-serif" font-weight="700" font-size="66" fill="#ffffff" letter-spacing="-1.2">
+    <tspan x="80" y="312">Stock, orders and</tspan>
+    <tspan x="80" y="394">accounts in <tspan fill="#ffd166">one place.</tspan></tspan>
+  </text>
+  <text x="80" y="456" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="28" fill="#c9d6f2">Warehouse management for growing businesses.</text>
+
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#ffffff">
+    <g transform="translate(80 520)"><rect width="140" height="46" rx="23" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22"/><text x="70" y="30" text-anchor="middle">Inventory</text></g>
+    <g transform="translate(234 520)"><rect width="110" height="46" rx="23" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22"/><text x="55" y="30" text-anchor="middle">Orders</text></g>
+    <g transform="translate(358 520)"><rect width="150" height="46" rx="23" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22"/><text x="75" y="30" text-anchor="middle">Purchasing</text></g>
+    <g transform="translate(522 520)"><rect width="130" height="46" rx="23" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.22"/><text x="65" y="30" text-anchor="middle">Accounts</text></g>
+  </g>
+</svg>

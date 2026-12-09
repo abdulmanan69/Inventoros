@@ -46,8 +46,9 @@ test('recounts preserve evidence and a reviewed variance can complete', async ({
     await expect(page.locator('.table-full-dialog[open]')).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(complete).toBeEnabled();
-    page.once('dialog', confirmation => confirmation.accept());
     await complete.click();
+    // The app's own confirm box, not the browser's.
+    await page.locator('.ctl-dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
     await page.getByRole('link', { name: 'View count history', exact: true }).click();
     await expect(page.locator('tbody tr')).toHaveCount(2);

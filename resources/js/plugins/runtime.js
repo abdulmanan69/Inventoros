@@ -38,6 +38,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import i18n from '@/i18n';
+import { alertDialog, confirmDialog, promptDialog } from '@/lib/controls/dialogs';
 import { createPluginI18n, createReadonlyI18n } from './pluginI18n.js';
 
 const components = reactive({});
@@ -61,6 +62,9 @@ const shared = Object.freeze({
     Vue,
     Inertia: Object.freeze({ Head, Link, router, useForm, usePage }),
     layouts: Object.freeze({ AppLayout: markRaw(AppLayout) }),
+    // The app's own confirm, alert and prompt boxes (each returns a promise),
+    // for use in place of window.confirm/alert/prompt.
+    dialogs: Object.freeze({ confirm: confirmDialog, alert: alertDialog, prompt: promptDialog }),
     ui: Object.freeze({
         Badge: markRaw(Badge),
         Button: markRaw(Button),

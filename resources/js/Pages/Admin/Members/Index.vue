@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { computed, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -74,8 +75,8 @@ const invitationForm = useForm({});
 function resend(invitation) {
     invitationForm.post(route('organization.invitations.resend', invitation.id), { preserveScroll: true });
 }
-function revoke(invitation) {
-    if (window.confirm(t('admin.members.confirmRevoke', { email: invitation.email }))) {
+async function revoke(invitation) {
+    if (await confirmDialog(t('admin.members.confirmRevoke', { email: invitation.email }), { danger: true })) {
         invitationForm.delete(route('organization.invitations.destroy', invitation.id), { preserveScroll: true });
     }
 }

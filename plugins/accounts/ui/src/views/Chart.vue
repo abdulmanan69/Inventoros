@@ -1,7 +1,7 @@
 <script setup>
 /** Chart of accounts, including cash and bank accounts with their details. */
 import { computed, reactive, ref } from 'vue';
-import { downloadTable, figure, loadBoot, post, store } from '../store.js';
+import { confirmBox, downloadTable, figure, loadBoot, post, store } from '../store.js';
 
 const emit = defineEmits(['report']);
 
@@ -68,7 +68,7 @@ async function save() {
 }
 
 async function remove() {
-    if (!window.confirm(`Delete account ${form.code} ${form.name}?`)) {
+    if (!await confirmBox(`Delete account ${form.code} ${form.name}?`)) {
         return;
     }
     const result = await post(`accounts/${form.id}/delete`);

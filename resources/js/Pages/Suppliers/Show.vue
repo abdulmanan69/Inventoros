@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import { useCurrency } from '@/composables/useCurrency';
 
@@ -25,8 +26,8 @@ const props = defineProps({
     pluginComponents: Object,
 });
 
-const deleteSupplier = () => {
-    if (confirm(t('products.confirmDelete', { name: props.supplier.name }))) {
+const deleteSupplier = async () => {
+    if (await confirmDialog(t('products.confirmDelete', { name: props.supplier.name }), { danger: true })) {
         router.delete(route('suppliers.destroy', props.supplier.id));
     }
 };

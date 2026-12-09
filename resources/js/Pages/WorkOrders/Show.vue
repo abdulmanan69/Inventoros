@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -170,16 +171,16 @@ const outputPayload = () => {
     return null;
 };
 
-const startProduction = () => {
-    if (!confirm(t('workOrders.actions.startConfirm'))) return;
+const startProduction = async () => {
+    if (!await confirmDialog(t('workOrders.actions.startConfirm'))) return;
     processing.value = true;
     router.post(route('work-orders.start', props.workOrder.id), {}, {
         onFinish: () => { processing.value = false; },
     });
 };
 
-const completeProduction = () => {
-    if (!confirm(t('workOrders.actions.completeConfirm', { count: quantityProduced.value }, quantityProduced.value))) return;
+const completeProduction = async () => {
+    if (!await confirmDialog(t('workOrders.actions.completeConfirm', { count: quantityProduced.value }, quantityProduced.value))) return;
     processing.value = true;
     const payload = { quantity_produced: quantityProduced.value, allocations: allocationPayload() };
     const out = outputPayload();
@@ -190,16 +191,16 @@ const completeProduction = () => {
     });
 };
 
-const cancelWorkOrder = () => {
-    if (!confirm(t('workOrders.actions.cancelConfirm'))) return;
+const cancelWorkOrder = async () => {
+    if (!await confirmDialog(t('workOrders.actions.cancelConfirm'), { danger: true })) return;
     processing.value = true;
     router.post(route('work-orders.cancel', props.workOrder.id), {}, {
         onFinish: () => { processing.value = false; },
     });
 };
 
-const deleteWorkOrder = () => {
-    if (!confirm(t('workOrders.show.deleteConfirm'))) return;
+const deleteWorkOrder = async () => {
+    if (!await confirmDialog(t('workOrders.show.deleteConfirm'), { danger: true })) return;
     processing.value = true;
     router.delete(route('work-orders.destroy', props.workOrder.id), {
         onFinish: () => { processing.value = false; },

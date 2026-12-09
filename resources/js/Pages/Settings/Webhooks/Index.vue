@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import DialogSurface from '@/Components/DialogSurface.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import TableViewport from '@/Components/ui/TableViewport.vue';
@@ -101,8 +102,8 @@ const submitEdit = () => {
     });
 };
 
-const deleteWebhook = (webhook) => {
-    if (confirm(t('settings.webhooks.confirmDelete', { name: webhook.name }))) {
+const deleteWebhook = async (webhook) => {
+    if (await confirmDialog(t('settings.webhooks.confirmDelete', { name: webhook.name }), { danger: true })) {
         router.delete(route('webhooks.destroy', webhook.id));
     }
 };

@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
 import Card from '@/Components/ui/Card.vue';
@@ -96,8 +97,8 @@ const addRate = () => {
     });
 };
 
-const deleteRate = (rate) => {
-    if (confirm(t('exchangeRates.settings.confirmDeleteRate', { currency: rate.currency, date: displayCalendarDate(rate.effective_date) }))) {
+const deleteRate = async (rate) => {
+    if (await confirmDialog(t('exchangeRates.settings.confirmDeleteRate', { currency: rate.currency, date: displayCalendarDate(rate.effective_date) }), { danger: true })) {
         router.delete(route('settings.exchange-rates.rates.destroy', rate.id), { preserveScroll: true });
     }
 };

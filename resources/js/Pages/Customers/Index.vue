@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import { IconCustomers } from '@/icons';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -40,8 +41,8 @@ const clearFilters = () => {
     searchCustomers();
 };
 
-const deleteCustomer = (customer) => {
-    if (confirm(t('products.confirmDelete', { name: customer.name }))) {
+const deleteCustomer = async (customer) => {
+    if (await confirmDialog(t('products.confirmDelete', { name: customer.name }), { danger: true })) {
         router.delete(route('customers.destroy', customer.id));
     }
 };

@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PluginSlot from '@/Components/PluginSlot.vue';
@@ -124,8 +125,8 @@ const canMarkSent = computed(() =>
 );
 const markingSent = ref(false);
 
-const markSent = () => {
-    if (markingSent.value || !confirm(t('purchaseOrders.show.confirmMarkSent', { number: props.purchaseOrder.po_number }))) {
+const markSent = async () => {
+    if (markingSent.value || !await confirmDialog(t('purchaseOrders.show.confirmMarkSent', { number: props.purchaseOrder.po_number }))) {
         return;
     }
     router.post(route('purchase-orders.mark-sent', props.purchaseOrder.id), {}, {
@@ -151,14 +152,14 @@ const sentSummary = computed(() => {
         : null;
 });
 
-const cancelPO = () => {
-    if (confirm(t('purchaseOrders.show.confirmCancel'))) {
+const cancelPO = async () => {
+    if (await confirmDialog(t('purchaseOrders.show.confirmCancel'), { danger: true })) {
         router.post(route('purchase-orders.cancel', props.purchaseOrder.id));
     }
 };
 
-const deletePO = () => {
-    if (confirm(t('purchaseOrders.confirmDelete', { number: props.purchaseOrder.po_number }))) {
+const deletePO = async () => {
+    if (await confirmDialog(t('purchaseOrders.confirmDelete', { number: props.purchaseOrder.po_number }), { danger: true })) {
         router.delete(route('purchase-orders.destroy', props.purchaseOrder.id));
     }
 };

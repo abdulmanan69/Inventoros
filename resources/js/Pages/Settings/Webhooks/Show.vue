@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import DialogSurface from '@/Components/DialogSurface.vue';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -59,14 +60,14 @@ const submitEdit = () => {
     });
 };
 
-const deleteWebhook = () => {
-    if (confirm(t('settings.webhooks.show.confirmDelete', { name: props.webhook.name }))) {
+const deleteWebhook = async () => {
+    if (await confirmDialog(t('settings.webhooks.show.confirmDelete', { name: props.webhook.name }), { danger: true })) {
         router.delete(route('webhooks.destroy', props.webhook.id));
     }
 };
 
-const regenerateSecret = () => {
-    if (confirm(t('settings.webhooks.show.confirmRegenerate'))) {
+const regenerateSecret = async () => {
+    if (await confirmDialog(t('settings.webhooks.show.confirmRegenerate'))) {
         router.post(route('webhooks.regenerate-secret', props.webhook.id));
     }
 };

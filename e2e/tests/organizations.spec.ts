@@ -119,8 +119,9 @@ test('invite someone by email from the client Members screen', async ({ page }) 
     const invitation = page.getByRole('row').filter({ hasText: email });
     await expect(invitation.getByText('Member', { exact: true })).toBeVisible();
 
-    page.once('dialog', confirmation => confirmation.accept());
     await invitation.getByRole('button', { name: 'Revoke' }).click();
+    // The app's own confirm box, not the browser's.
+    await page.locator('.ctl-dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(invitation).toHaveCount(0);
 });
 

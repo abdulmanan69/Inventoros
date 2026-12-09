@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import { useId as useFieldId } from 'vue';
 import { IconInventory } from '@/icons';
 const fieldIdPrefix = useFieldId();
@@ -167,8 +168,8 @@ const clearFilters = () => {
     router.get(route('products.index'), { per_page: perPage.value }, { preserveState: true, preserveScroll: true });
 };
 
-const deleteProduct = (product) => {
-    if (confirm(t('products.confirmDelete', { name: product.name }))) {
+const deleteProduct = async (product) => {
+    if (await confirmDialog(t('products.confirmDelete', { name: product.name }), { danger: true })) {
         router.delete(route('products.destroy', product.id));
     }
 };
@@ -177,8 +178,8 @@ const deleteProduct = (product) => {
 const onHand = (product) => product.effective_stock ?? product.stock;
 const isLowStock = (product) => isAtOrBelowMinimum(onHand(product), product.min_stock);
 
-const bulkDelete = () => {
-    if (!confirm(t('products.index.confirmBulkDelete', { count: selectedProducts.value.length }, selectedProducts.value.length))) return;
+const bulkDelete = async () => {
+    if (!await confirmDialog(t('products.index.confirmBulkDelete', { count: selectedProducts.value.length }, selectedProducts.value.length), { danger: true })) return;
     bulkProcessing.value = true;
     router.post(route('products.bulk.delete'), { ids: selectedProducts.value }, {
         onSuccess: () => { selectedProducts.value = []; bulkProcessing.value = false; },

@@ -5,7 +5,7 @@
  * or sends it back.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
-import { accountLabel, accountsOf, downloadTable, figure, get, money, post, store } from '../store.js';
+import { accountLabel, accountsOf, confirmBox, downloadTable, figure, get, money, post, store } from '../store.js';
 import PartyPicker from './PartyPicker.vue';
 
 const data = ref({ rows: [], pending_received: 0, pending_issued: 0 });
@@ -95,7 +95,7 @@ async function saveSettle() {
 }
 
 async function cancel(row) {
-    if (!window.confirm(`Cancel cheque ${row.cheque_no}? Its voucher will be voided.`)) {
+    if (!await confirmBox(`Cancel cheque ${row.cheque_no}? Its voucher will be voided.`)) {
         return;
     }
     error.value = '';

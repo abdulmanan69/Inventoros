@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import TableViewport from '@/Components/ui/TableViewport.vue';
 import PluginSlot from '@/Components/PluginSlot.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -70,16 +71,16 @@ const transitionTransfer = (action, data = {}) => {
     router.post(route(`stock-transfers.${action}`, props.transfer.id), data, { onFinish: () => { processing.value = false; } });
 };
 
-const completeTransfer = () => {
-    if (!confirm(t('stockTransfers.show.confirmComplete'))) return;
+const completeTransfer = async () => {
+    if (!await confirmDialog(t('stockTransfers.show.confirmComplete'))) return;
     processing.value = true;
     router.post(route('stock-transfers.complete', props.transfer.id), {}, {
         onFinish: () => { processing.value = false; },
     });
 };
 
-const cancelTransfer = () => {
-    if (!confirm(t('stockTransfers.show.confirmCancel'))) return;
+const cancelTransfer = async () => {
+    if (!await confirmDialog(t('stockTransfers.show.confirmCancel'), { danger: true })) return;
     processing.value = true;
     router.post(route('stock-transfers.cancel', props.transfer.id), {}, {
         onFinish: () => { processing.value = false; },

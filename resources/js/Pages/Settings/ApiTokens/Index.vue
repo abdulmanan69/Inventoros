@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import DialogSurface from '@/Components/DialogSurface.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import TableViewport from '@/Components/ui/TableViewport.vue';
@@ -103,8 +104,8 @@ const abilityErrors = computed(() =>
         .map(([, message]) => message),
 );
 
-const revoke = (token) => {
-    if (confirm(t('settings.apiTokens.revokeConfirm', { name: token.name }))) {
+const revoke = async (token) => {
+    if (await confirmDialog(t('settings.apiTokens.revokeConfirm', { name: token.name }), { danger: true })) {
         router.delete(route('settings.api-tokens.destroy', token.id), { preserveScroll: true });
     }
 };

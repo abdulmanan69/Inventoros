@@ -1,4 +1,5 @@
 <script setup>
+import { confirmDialog } from '@/lib/controls/dialogs';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ActionError from '@/Components/ActionError.vue';
 import PageHeader from '@/Components/ui/PageHeader.vue';
@@ -140,8 +141,8 @@ const fieldInput = 'settings-field-input ds-focus-ring';
 const fieldError = 'settings-field-error';
 
 const leaveForm = useForm({});
-const leave = (organization) => {
-    if (!leaveForm.processing && window.confirm(t('settings.account.confirmLeave', { organization: organization.name }))) {
+const leave = async (organization) => {
+    if (!leaveForm.processing && await confirmDialog(t('settings.account.confirmLeave', { organization: organization.name }))) {
         leaveForm.delete(route('account.organizations.leave', organization.id), { preserveScroll: true });
     }
 };
