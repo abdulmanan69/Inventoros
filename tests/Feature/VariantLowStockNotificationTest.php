@@ -175,6 +175,6 @@ class VariantLowStockNotificationTest extends TestCase
 
         $alert = $this->alerts('low_stock')->first();
         $this->assertNotNull($alert);
-        $this->assertStringContainsString('Current stock: 3', $alert->message);
+        $this->assertStringContainsString('3 on hand', $alert->message);
     }
 }
