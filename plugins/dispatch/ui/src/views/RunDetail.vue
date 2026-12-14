@@ -19,7 +19,7 @@ const adding = ref(false);
 const busy = ref(false);
 
 // The stop being marked, and what the rider enters for it.
-const marking = reactive({ id: null, status: 'delivered', collected: '', method: 'cash', reference: '', note: '', partial: false, refused: {} });
+const marking = reactive({ id: null, status: 'delivered', collected: '', method: 'cash', reference: '', note: '', received_by: '', partial: false, refused: {} });
 const settle = reactive({ open: false, cash_handed: '', note: '' });
 // A delivered stop whose cash was typed wrong.
 const fixing = reactive({ id: null, collected: '', method: 'cash', reference: '', note: '' });
@@ -116,14 +116,88 @@ function startMark(stop, status) {
         method: 'cash',
         reference: '',
         note: '',
+        received_by: '',
         partial: false,
         refused: {},
     });
 }
 
+// Where the phone is right now, as proof of where the stop was marked.
+// Best effort: no answer within a few seconds, or no permission, is fine.
+function whereAmI() {
+    return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+            resolve(null);
+            return;
+        }
+        const timer = setTimeout(() => resolve(null), 5000);
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                clearTimeout(timer);
+                resolve({ lat: position.coords.latitude, lng: position.coords.longitude });
+            },
+            () => {
+                clearTimeout(timer);
+                resolve(null);
+            },
+            { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 },
+        );
+    });
+}
+
+const mapUrl = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+const pinUrl = (stop) => `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`;
+
+// A phone number in the form WhatsApp wants: digits only, with the country
+// code. A local number starting with 0 is taken as Pakistani (0300... -> 92300...).
+function waNumber(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length < 9) {
+        return '';
+    }
+    if (digits.startsWith('00')) {
+        return digits.slice(2);
+    }
+    return digits.startsWith('0') ? `92${digits.slice(1)}` : digits;
+}
+
+const waUrl = (phone, text) => `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
+
+function onTheWayText(stop) {
+    const due = Number(stop.order?.due || 0);
+    return `Assalam o Alaikum. Your order ${stop.order?.number} from ${store.organization} is on the way with our rider ${run.value.rider}.`
+        + (due > 0 ? ` Amount to pay: ${money(due)}.` : '');
+}
+
+function receiptText(stop) {
+    const lines = [`${store.organization}: delivery receipt`, `Order ${stop.order?.number}, delivered ${String(stop.done_at || '').slice(0, 10)}`];
+    (stop.order?.items || []).forEach((item) => lines.push(`${item.quantity} x ${item.name}`));
+    if (stop.refused) {
+        lines.push(`Not taken: ${stop.refused}`);
+    }
+    lines.push(`Received: ${money(stop.collected)}${Number(stop.collected) > 0 ? ` (${METHODS[stop.method] || stop.method})` : ''}`);
+    if (Number(stop.order?.due || 0) > 0) {
+        lines.push(`Balance: ${money(stop.order.due)}`);
+    }
+    if (stop.received_by) {
+        lines.push(`Received by: ${stop.received_by}`);
+    }
+    lines.push('Thank you.');
+    return lines.join('\n');
+}
+
+async function move(stop, direction) {
+    await act(`stops/${stop.id}/move`, { direction }, '');
+}
+
 async function saveMark() {
+    busy.value = true;
+    const place = await whereAmI();
     const ok = await act(`stops/${marking.id}/result`, {
         status: marking.status,
+        received_by: marking.status === 'delivered' ? (marking.received_by || null) : null,
+        lat: place?.lat ?? null,
+        lng: place?.lng ?? null,
         collected: marking.status === 'delivered' ? (marking.collected === '' ? 0 : marking.collected) : null,
         method: marking.status === 'delivered' ? marking.method : null,
         reference: marking.status === 'delivered' && marking.method !== 'cash' ? (marking.reference || null) : null,
@@ -319,6 +393,23 @@ onMounted(load);
                         </div>
                         <p>{{ stop.order?.number }}<template v-if="stop.order?.phone"> · <a :href="`tel:${stop.order.phone}`" class="dsp-link">{{ stop.order.phone }}</a></template></p>
                         <p v-if="stop.order?.address" class="dsp-muted">{{ stop.order.address }}</p>
+                        <p v-if="stop.order?.address || waNumber(stop.order?.phone)" class="dsp-row" style="gap: 14px; margin-top: 4px;">
+                            <a v-if="stop.order?.address" :href="mapUrl(stop.order.address)" target="_blank" rel="noopener" class="dsp-link">Open in Maps</a>
+                            <a
+                                v-if="stop.status === 'pending' && run.status === 'out' && waNumber(stop.order?.phone)"
+                                :href="waUrl(stop.order.phone, onTheWayText(stop))"
+                                target="_blank"
+                                rel="noopener"
+                                class="dsp-link"
+                            >WhatsApp: on the way</a>
+                            <a
+                                v-if="stop.status === 'delivered' && waNumber(stop.order?.phone)"
+                                :href="waUrl(stop.order.phone, receiptText(stop))"
+                                target="_blank"
+                                rel="noopener"
+                                class="dsp-link"
+                            >WhatsApp: send receipt</a>
+                        </p>
                         <p class="dsp-muted dsp-small">
                             <template v-for="(item, i) in stop.order?.items || []" :key="i">{{ i ? ', ' : '' }}{{ item.quantity }} x {{ item.name }}</template>
                         </p>
@@ -327,7 +418,11 @@ onMounted(load);
                             Collected: {{ money(stop.collected) }}<template v-if="Number(stop.collected) > 0 && stop.method !== 'cash'"> ({{ METHODS[stop.method] || stop.method }})</template>
                         </p>
                         <p v-if="stop.refused" class="dsp-neg">Not taken: {{ stop.refused }}. A return is waiting under Returns.</p>
+                        <p v-if="stop.received_by" class="dsp-muted">Received by: {{ stop.received_by }}</p>
                         <p v-if="stop.note" class="dsp-muted">Note: {{ stop.note }}</p>
+                        <p v-if="stop.lat !== null && stop.lat !== undefined" class="dsp-small">
+                            <a :href="pinUrl(stop)" target="_blank" rel="noopener" class="dsp-link">Where it was marked</a>
+                        </p>
 
                         <form v-if="marking.id === stop.id" style="margin-top: 12px;" @submit.prevent="saveMark">
                             <div class="dsp-grid">
@@ -344,6 +439,10 @@ onMounted(load);
                                 <label v-if="marking.status === 'delivered' && marking.method !== 'cash'" class="dsp-field">
                                     <span>{{ marking.method === 'cheque' ? 'Cheque number' : 'Transfer reference' }} (optional)</span>
                                     <input v-model="marking.reference" type="text" class="dsp-input" maxlength="100">
+                                </label>
+                                <label v-if="marking.status === 'delivered'" class="dsp-field">
+                                    <span>Received by (name, optional)</span>
+                                    <input v-model="marking.received_by" type="text" class="dsp-input" maxlength="120" autocomplete="off">
                                 </label>
                                 <label class="dsp-field">
                                     <span>{{ marking.status === 'delivered' ? 'Note (optional)' : 'Why was it not delivered?' }}</span>
@@ -413,9 +512,13 @@ onMounted(load);
                             <button type="button" class="dsp-btn dsp-btn-primary" @click="startMark(stop, 'delivered')">Delivered</button>
                             <button type="button" class="dsp-btn" @click="startMark(stop, 'failed')">Not delivered</button>
                             <button type="button" class="dsp-btn" @click="startMark(stop, 'returned')">Returned</button>
+                            <button v-if="index > 0" type="button" class="dsp-btn" style="flex: 0 0 44px;" :disabled="busy" :aria-label="`Move ${stop.order?.customer || 'stop'} up`" title="Move up" @click="move(stop, 'up')">&uarr;</button>
+                            <button v-if="index < stops.length - 1" type="button" class="dsp-btn" style="flex: 0 0 44px;" :disabled="busy" :aria-label="`Move ${stop.order?.customer || 'stop'} down`" title="Move down" @click="move(stop, 'down')">&darr;</button>
                         </div>
                         <div v-else-if="manage && run.status === 'open'" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="removeStop(stop)">Take off the run</button>
+                            <button v-if="index > 0" type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" :aria-label="`Move ${stop.order?.customer || 'stop'} up`" title="Move up" @click="move(stop, 'up')">&uarr;</button>
+                            <button v-if="index < stops.length - 1" type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" :aria-label="`Move ${stop.order?.customer || 'stop'} down`" title="Move down" @click="move(stop, 'down')">&darr;</button>
                         </div>
                         <div v-else-if="manage && run.status === 'out' && stop.status === 'delivered'" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="startFix(stop)">Wrong amount or method: correct it</button>

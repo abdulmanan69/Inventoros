@@ -618,4 +618,40 @@ final class DispatchTest extends TestCase
         $this->assertSame(1, (int) $line->quantity);
         $this->assertSame((int) $item->id, (int) $line->order_item_id);
     }
+
+    public function test_stops_can_be_put_in_driving_order_and_a_delivery_keeps_its_proof(): void
+    {
+        $user = $this->makeStaffWithPermissions($this->admin->organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
+        $run = $this->makeRun($this->rider('Aslam', $user), $this->order('SO-1'), $this->order('SO-2'), $this->order('SO-3'));
+        [$a, $b, $c] = $run['stops'];
+
+        $this->postJson("/p/dispatch/actions/stops/{$c}/move", ['direction' => 'up'])
+            ->assertOk()->assertJsonPath('stops.1.id', $c)->assertJsonPath('stops.2.id', $b);
+        // The first stop cannot go higher; nothing changes.
+        $this->postJson("/p/dispatch/actions/stops/{$a}/move", ['direction' => 'up'])->assertOk()->assertJsonPath('stops.0.id', $a);
+        $this->postJson("/p/dispatch/actions/stops/{$a}/move", ['direction' => 'sideways'])->assertStatus(422);
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        // The rider sorts their own run and marks a stop with proof.
+        $this->actingAs($user);
+        $this->postJson("/p/dispatch/actions/stops/{$a}/move", ['direction' => 'down'])->assertOk()->assertJsonPath('stops.0.id', $c);
+        $this->postJson("/p/dispatch/actions/stops/{$a}/result", [
+            'status' => 'delivered', 'collected' => 30, 'received_by' => 'Imran (store keeper)', 'lat' => 31.5204, 'lng' => 74.3587,
+        ])->assertOk()
+            ->assertJsonPath('stops.1.received_by', 'Imran (store keeper)')
+            // The place is for the office, not shown to riders.
+            ->assertJsonPath('stops.1.lat', null);
+
+        $this->actingAs($this->admin);
+        $detail = $this->getJson("/p/dispatch/data/runs/{$run['id']}")->assertOk();
+        $this->assertEqualsWithDelta(31.5204, $detail->json('stops.1.lat'), 0.0001);
+        $this->assertEqualsWithDelta(74.3587, $detail->json('stops.1.lng'), 0.0001);
+
+        $this->postJson("/p/dispatch/actions/stops/{$b}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$c}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 90])->assertOk();
+        // A finished run keeps its order.
+        $this->postJson("/p/dispatch/actions/stops/{$a}/move", ['direction' => 'up'])->assertStatus(422);
+    }
 }

@@ -441,6 +441,10 @@ final class Controller
             'refused' => 'nullable|array|max:200',
             'refused.*.order_item_id' => 'required|integer|distinct',
             'refused.*.quantity' => 'required|integer|min:0|max:1000000',
+            // Proof of delivery.
+            'received_by' => 'nullable|string|max:120',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
         ]);
 
         return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
@@ -489,11 +493,49 @@ final class Controller
                     'payment_id' => $paymentId,
                     'refused' => $refused,
                     'return_id' => $returnId,
+                    'received_by' => $data['status'] === 'delivered' ? (trim((string) ($data['received_by'] ?? '')) ?: null) : null,
+                    'lat' => isset($data['lat'], $data['lng']) ? round((float) $data['lat'], 7) : null,
+                    'lng' => isset($data['lat'], $data['lng']) ? round((float) $data['lng'], 7) : null,
                     'note' => $note !== '' ? $note : null,
                     'done_by' => $user->id,
                     'done_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                return (int) $run->id;
+            });
+
+            return $this->detail($request, $runId);
+        });
+    }
+
+    /**
+     * Move a stop one place up or down the list, so the stops read in the
+     * order the rider will drive them. A rider may sort their own run.
+     */
+    public function moveStop(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+        $data = $request->validate(['direction' => ['required', Rule::in(['up', 'down'])]]);
+
+        return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
+            $runId = DB::transaction(function () use ($user, $organizationId, $data, $id) {
+                $stop = $this->own('dsp_stops', $organizationId, $id);
+                $run = $this->lockRun($organizationId, (int) $stop->run_id);
+                $this->authorizeRun($user, $run);
+                $this->must(in_array($run->status, ['open', 'out'], true), 'The stops of a finished run cannot be moved.');
+
+                $ids = DB::table('dsp_stops')->where('run_id', $run->id)->orderBy('position')->orderBy('id')
+                    ->pluck('id')->map(fn ($value) => (int) $value)->all();
+                $at = array_search($id, $ids, true);
+                $to = $data['direction'] === 'up' ? $at - 1 : $at + 1;
+                if ($at !== false && isset($ids[$to])) {
+                    [$ids[$at], $ids[$to]] = [$ids[$to], $ids[$at]];
+                    foreach ($ids as $index => $stopId) {
+                        DB::table('dsp_stops')->where('id', $stopId)->update(['position' => $index + 1]);
+                    }
+                }
 
                 return (int) $run->id;
             });
@@ -518,7 +560,8 @@ final class Controller
                     'This order is already on another run.');
 
                 DB::table('dsp_stops')->where('id', $id)->update([
-                    'status' => 'pending', 'note' => null, 'done_by' => null, 'done_at' => null, 'updated_at' => now(),
+                    'status' => 'pending', 'note' => null, 'done_by' => null, 'done_at' => null,
+                    'lat' => null, 'lng' => null, 'updated_at' => now(),
                 ]);
 
                 return (int) $run->id;
@@ -1078,7 +1121,8 @@ final class Controller
         $orders = Order::withoutGlobalScopes()->where('organization_id', $organizationId)
             ->whereIn('id', $stops->pluck('order_id'))->with(['customer', 'items'])->get()->keyBy('id');
 
-        $rows = $stops->map(function ($stop) use ($orders) {
+        $manage = $user->hasPermission('dispatch.manage');
+        $rows = $stops->map(function ($stop) use ($orders, $manage) {
             $order = $orders->get($stop->order_id);
 
             return [
@@ -1087,6 +1131,10 @@ final class Controller
                 'collected' => number_format((float) $stop->collected, 2, '.', ''),
                 'method' => $stop->method ?? 'cash',
                 'refused' => $stop->refused ?? null,
+                'received_by' => $stop->received_by ?? null,
+                // Where the stop was marked: for the office, not other riders.
+                'lat' => $manage && ($stop->lat ?? null) !== null ? (float) $stop->lat : null,
+                'lng' => $manage && ($stop->lng ?? null) !== null ? (float) $stop->lng : null,
                 'note' => $stop->note,
                 'done_at' => $stop->done_at,
                 'order' => $order ? $this->orderRow($order) + [

@@ -51,6 +51,8 @@ return function (): void {
     Route::middleware($base)->prefix('/p/dispatch/actions')->name('plg.dispatch.')->group(function () {
         // A rider marks their own stops; the controller checks the run is theirs.
         Route::post('/stops/{id}/result', [Controller::class, 'result'])->whereNumber('id')->name('stops.result');
+        // The rider puts the stops in the order they will drive them.
+        Route::post('/stops/{id}/move', [Controller::class, 'moveStop'])->whereNumber('id')->name('stops.move');
 
         Route::middleware('permission:dispatch.manage')->group(function () {
             Route::post('/riders', [Controller::class, 'saveRider'])->name('riders.store');

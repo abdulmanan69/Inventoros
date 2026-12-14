@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 final class Tables
 {
     /** Bumped with every change to the tables or the default roles. */
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     public static function create(): void
     {
@@ -132,6 +132,16 @@ final class Tables
                 // core return raised for them.
                 $table->string('refused', 1000)->nullable();
                 $table->unsignedBigInteger('return_id')->nullable();
+            });
+        }
+        // Added in 1.3.0: proof of delivery.
+        if (! Schema::hasColumn('dsp_stops', 'received_by')) {
+            Schema::table('dsp_stops', function (Blueprint $table) {
+                // Who took the goods at the door, and where the rider's phone
+                // was when the stop was marked (when the phone allowed it).
+                $table->string('received_by', 120)->nullable();
+                $table->decimal('lat', 10, 7)->nullable();
+                $table->decimal('lng', 10, 7)->nullable();
             });
         }
         if (! Schema::hasColumn('dsp_runs', 'taken_from')) {
