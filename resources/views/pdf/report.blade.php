@@ -63,6 +63,7 @@
     @if($truncatedAt)
         <p class="truncated">Showing the first {{ $truncatedAt }} of {{ $totalRows }} rows. Export as CSV or Excel for the full data.</p>
     @endif
+    @include('partials.print-branding')
 </div>
 </body>
 </html>

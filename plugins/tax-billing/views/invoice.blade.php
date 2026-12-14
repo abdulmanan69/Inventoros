@@ -85,5 +85,6 @@
         <p style="margin-top:14px"><strong>Amount in words:</strong> {{ $invoice['total_words'] }}</p>
     @endif
     <p class="muted small">Tax registration details and tax treatment are supplied by the issuer. This document does not constitute a government e-invoice acknowledgement or a tax return.</p>
+    @include('partials.print-branding', ['brandingOrg' => $organizationId ?? null])
 </body>
 </html>

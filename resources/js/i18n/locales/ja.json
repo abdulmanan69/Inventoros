@@ -3046,7 +3046,9 @@
       "shipments30d": "出荷件数（過去30日間）",
       "receipts30d": "仕入入荷件数（過去30日間）",
       "deleteTitle": "組織を削除",
-      "deletePrompt": "この組織を削除するには「{name}」と入力してください。メンバーはアクセスできなくなり、すべての一覧から消えます。アプリからは元に戻せません。"
+      "deletePrompt": "この組織を削除するには「{name}」と入力してください。メンバーはアクセスできなくなり、すべての一覧から消えます。アプリからは元に戻せません。",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "組織を作成",

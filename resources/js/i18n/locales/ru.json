@@ -3046,7 +3046,9 @@
       "shipments30d": "Отправленные грузы (30 дней)",
       "receipts30d": "Поступления по закупкам (30 дней)",
       "deleteTitle": "Удалить организацию",
-      "deletePrompt": "Введите \"{name}\", чтобы удалить эту организацию. Её участники потеряют доступ, и она исчезнет из всех списков. Отменить это из приложения нельзя."
+      "deletePrompt": "Введите \"{name}\", чтобы удалить эту организацию. Её участники потеряют доступ, и она исчезнет из всех списков. Отменить это из приложения нельзя.",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "Создать организацию",

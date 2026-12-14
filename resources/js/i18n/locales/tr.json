@@ -3046,7 +3046,9 @@
       "shipments30d": "Gönderilen sevkiyatlar (30 gün)",
       "receipts30d": "Satın alma mal kabulleri (30 gün)",
       "deleteTitle": "Kuruluşu sil",
-      "deletePrompt": "Bu kuruluşu silmek için \"{name}\" yazın. Üyeleri erişimini kaybeder ve kuruluş tüm listelerden kaldırılır. Bu işlem uygulamadan geri alınamaz."
+      "deletePrompt": "Bu kuruluşu silmek için \"{name}\" yazın. Üyeleri erişimini kaybeder ve kuruluş tüm listelerden kaldırılır. Bu işlem uygulamadan geri alınamaz.",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "Organizasyon oluştur",

@@ -27,6 +27,8 @@ Route::post('/organizations', [OrganizationController::class, 'store'])
     ->middleware('throttle:10,1')->name('organizations.store');
 Route::delete('/organizations/{organization}', [OrganizationController::class, 'destroy'])
     ->whereNumber('organization')->middleware('throttle:10,1')->name('organizations.destroy');
+Route::patch('/organizations/{organization}/print-branding', [OrganizationController::class, 'printBranding'])
+    ->whereNumber('organization')->middleware('throttle:30,1')->name('organizations.print-branding');
 
 // Organization switcher (users who belong to more than one organization)
 Route::post('/organizations/switch', OrganizationSwitchController::class)

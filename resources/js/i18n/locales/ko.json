@@ -3046,7 +3046,9 @@
       "shipments30d": "발송 건수 (최근 30일)",
       "receipts30d": "구매 입고 건수 (최근 30일)",
       "deleteTitle": "조직 삭제",
-      "deletePrompt": "이 조직을 삭제하려면 \"{name}\"을(를) 입력하세요. 구성원은 접근 권한을 잃고 모든 목록에서 사라집니다. 앱에서는 되돌릴 수 없습니다."
+      "deletePrompt": "이 조직을 삭제하려면 \"{name}\"을(를) 입력하세요. 구성원은 접근 권한을 잃고 모든 목록에서 사라집니다. 앱에서는 되돌릴 수 없습니다.",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "조직 만들기",

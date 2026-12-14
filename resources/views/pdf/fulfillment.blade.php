@@ -101,6 +101,6 @@
             <p class="signatures">{{ __('Picked by') }}: ____________________ &nbsp;&nbsp; {{ __('Checked by') }}: ____________________</p>
         @endif
     </div>
-    <div class="footer">{{ __('Page') }} <span class="page"></span></div>
+    <div class="footer">@if($brandingLine = \App\Support\PrintBranding::for(auth()->user()?->organization_id)){{ $brandingLine }} &nbsp;·&nbsp; @endif{{ __('Page') }} <span class="page"></span></div>
 </body>
 </html>

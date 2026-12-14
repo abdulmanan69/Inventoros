@@ -353,6 +353,7 @@
             <p>Generated on {{ $generatedDate }}</p>
             <p>{{ $organization->name }}@if($organization->email) &mdash; {{ $organization->email }}@endif</p>
             <p>Thank you for your business!</p>
+            @include('partials.print-branding', ['brandingOrg' => $organization])
         </div>
     </div>
 </body>

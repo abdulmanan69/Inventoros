@@ -14,6 +14,7 @@ use App\Domains\Platform\Support\PluginAdministration;
 use App\Domains\Reporting\Services\OrganizationOverviewService;
 use App\Domains\Stock\Services\WarehouseService;
 use App\Http\Requests\Organizations\StoreOrganizationRequest;
+use App\Support\PrintBranding;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,9 +41,10 @@ final class OrganizationController extends Controller
             ->paginate(25)->withQueryString();
         $organizations = collect($page->items());
         $mayDelete = OrganizationCreation::allows($viewer);
+        $mayBrand = $this->ownsInstallation($viewer, $active);
 
         return Inertia::render('Organizations/Index', [
-            'organizations' => fn () => $page->through(function (Organization $organization) use ($viewer, $active, $mayDelete): array {
+            'organizations' => fn () => $page->through(function (Organization $organization) use ($viewer, $active, $mayDelete, $mayBrand): array {
                 $member = $active->userIn($viewer, $organization->id);
 
                 return [
@@ -52,6 +54,8 @@ final class OrganizationController extends Controller
                     'role' => $member?->role,
                     'canManageMembers' => $member?->hasPermission(Permission::MANAGE_MEMBERS) ?? false,
                     'canViewSettings' => $member?->hasPermission(Permission::VIEW_SETTINGS) ?? false,
+                    // Only the installation's own administrators see or change the footer line.
+                    'printBranding' => $mayBrand ? PrintBranding::enabled($organization) : null,
                     'canDelete' => $mayDelete
                         && $this->administers($member)
                         && ! $this->isProtected($viewer, $organization),
@@ -140,6 +144,36 @@ final class OrganizationController extends Controller
         $memberships->deleteOrganization($target, $actor);
 
         return to_route('organizations.index')->with('success', __('Organization deleted.'));
+    }
+
+    /**
+     * Switch the supplier's footer line on printed documents on or off for
+     * one organization. Reserved for administrators of the installation's
+     * main organization, so a customer cannot remove it themselves.
+     */
+    public function printBranding(
+        Request $request,
+        int $organization,
+        OrganizationMembershipService $memberships,
+        ActiveOrganization $active,
+    ): RedirectResponse {
+        $actor = $request->user();
+        abort_unless($this->ownsInstallation($actor, $active), 403);
+        $data = $request->validate(['enabled' => ['required', 'boolean']]);
+
+        $target = $memberships->organizationsForQuery($actor)->whereKey($organization)->firstOrFail();
+        PrintBranding::set($target, (bool) $data['enabled']);
+
+        return back()->with('success', $data['enabled']
+            ? __('Footer branding is on for :name.', ['name' => $target->name])
+            : __('Footer branding is off for :name.', ['name' => $target->name]));
+    }
+
+    private function ownsInstallation(User $viewer, ActiveOrganization $active): bool
+    {
+        $main = PluginAdministration::organizationId();
+
+        return $main !== null && $this->administers($active->userIn($viewer, $main));
     }
 
     private function administers(?User $member): bool

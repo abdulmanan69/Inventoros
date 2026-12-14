@@ -84,7 +84,7 @@ return function (): void {
     add_filter('order_invoice_document', function ($document, $provider, $order) {
         if ($provider === 'tax-billing' && isset($order->metadata[Invoices::SNAPSHOT])
             && Plugin::where('slug', 'tax-billing')->where('is_active', true)->exists()) {
-            return ['view' => 'tax-billing::invoice', 'data' => ['invoice' => $order->metadata[Invoices::SNAPSHOT]]];
+            return ['view' => 'tax-billing::invoice', 'data' => ['invoice' => $order->metadata[Invoices::SNAPSHOT], 'organizationId' => (int) $order->organization_id]];
         }
 
         return $document;

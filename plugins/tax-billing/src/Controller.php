@@ -75,6 +75,6 @@ final class Controller extends BaseController
         $snapshot = $order->metadata[Invoices::SNAPSHOT] ?? null;
         abort_unless(is_array($snapshot), 404);
 
-        return Pdf::loadView('tax-billing::invoice', ['invoice' => $snapshot])->download($snapshot['number'].'.pdf');
+        return Pdf::loadView('tax-billing::invoice', ['invoice' => $snapshot, 'organizationId' => (int) $order->organization_id])->download($snapshot['number'].'.pdf');
     }
 }

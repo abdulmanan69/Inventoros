@@ -3046,7 +3046,9 @@
       "shipments30d": "الشحنات المرسلة (آخر 30 يومًا)",
       "receipts30d": "عمليات استلام المشتريات (آخر 30 يومًا)",
       "deleteTitle": "حذف المؤسسة",
-      "deletePrompt": "اكتب \"{name}\" لحذف هذه المؤسسة. سيفقد أعضاؤها حق الوصول وستختفي من جميع القوائم. لا يمكن التراجع عن ذلك من داخل التطبيق."
+      "deletePrompt": "اكتب \"{name}\" لحذف هذه المؤسسة. سيفقد أعضاؤها حق الوصول وستختفي من جميع القوائم. لا يمكن التراجع عن ذلك من داخل التطبيق.",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "إنشاء مؤسسة",

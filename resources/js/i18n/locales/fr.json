@@ -3046,7 +3046,9 @@
       "shipments30d": "Expéditions envoyées (30 jours)",
       "receipts30d": "Réceptions d’achats (30 jours)",
       "deleteTitle": "Supprimer l'organisation",
-      "deletePrompt": "Saisissez \"{name}\" pour supprimer cette organisation. Ses membres perdent leur accès et elle disparaît de toutes les listes. Cette action ne peut pas être annulée depuis l'application."
+      "deletePrompt": "Saisissez \"{name}\" pour supprimer cette organisation. Ses membres perdent leur accès et elle disparaît de toutes les listes. Cette action ne peut pas être annulée depuis l'application.",
+      "branding": "Footer branding",
+      "brandingHint": "Prints the software supplier's name, phone and website at the foot of this organization's receipts and invoices."
     },
     "create": {
       "title": "Créer une organisation",

@@ -207,6 +207,7 @@
         <hr>
 
         <div class="center">Thank you!</div>
+        @include('partials.print-branding', ['brandingOrg' => $organization])
     </div>
 
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">

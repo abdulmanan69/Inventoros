@@ -45,6 +45,10 @@ function filter() {
 function visit(organization, destination) {
     router.post(route('organizations.switch'), { organization_id: organization.id, destination }, { preserveState: false });
 }
+// The supplier's footer line on this organization's printed documents.
+function setBranding(organization, enabled) {
+    router.patch(route('organizations.print-branding', organization.id), { enabled }, { preserveScroll: true });
+}
 // The name must be typed: this closes the organization for everyone.
 async function remove(organization) {
     const typed = await promptDialog(t('organizations.overview.deletePrompt', { name: organization.name }), {
@@ -97,6 +101,10 @@ async function remove(organization) {
                     <div class="flex flex-wrap items-center gap-2">
                         <Button v-if="organization.canManageMembers" variant="link" size="sm" @click="visit(organization, 'organization.members.index')">{{ t('nav.members') }}</Button>
                         <Button v-if="organization.canViewSettings" variant="link" size="sm" @click="visit(organization, 'settings.organization.index')">{{ t('nav.settings') }}</Button>
+                        <label v-if="organization.printBranding !== null && organization.printBranding !== undefined" class="flex items-center gap-1.5 text-sm text-text-secondary" :title="t('organizations.overview.brandingHint')">
+                            <input type="checkbox" class="rounded border-border-subtle text-brand" :checked="organization.printBranding" @change="setBranding(organization, $event.target.checked)" />
+                            {{ t('organizations.overview.branding') }}
+                        </label>
                         <PluginSlot slot="organization-actions" :components="pluginComponents?.organizationActions" :context="{ organization }" />
                         <Button v-if="organization.id !== page.props.auth.organization?.id" variant="secondary" size="sm" @click="visit(organization)">{{ t('organizations.overview.switch') }}</Button>
                         <Badge v-else size="sm" variant="brand">{{ t('common.active') }}</Badge>
