@@ -1,0 +1,361 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Plugins;
+
+use App\Enums\OrderStatus;
+use App\Models\Customer;
+use App\Models\Inventory\Product;
+use App\Models\Order\Order;
+use App\Models\User;
+use App\Services\PluginService;
+use App\Support\PluginPageRoutes;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
+use Tests\Feature\Portal\BuildsPortalFixtures;
+use Tests\TestCase;
+
+/**
+ * The Dispatch plugin: riders, delivery runs, cash on delivery and settlement.
+ */
+final class DispatchTest extends TestCase
+{
+    use BuildsPortalFixtures, RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->markInstalled();
+        Mail::fake();
+        $this->admin = $this->makeStaff($this->makeOrganization('Corner Shop'), 'admin@example.test');
+        $this->actingAs($this->admin);
+        app(PluginService::class)->activatePlugin('dispatch');
+        Route::middleware('web')->group(fn () => PluginPageRoutes::register());
+        Route::getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        app(PluginService::class)->deactivatePlugin('dispatch');
+        parent::tearDown();
+    }
+
+    /** A rider, optionally one who signs in. */
+    private function rider(string $name = 'Aslam', ?User $user = null): int
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/p/dispatch/actions/riders', ['name' => $name, 'user_id' => $user?->id])
+            ->assertOk();
+
+        return (int) DB::table('dsp_riders')->where('name', $name)->value('id');
+    }
+
+    private function order(string $number, int $quantity = 3, array $attributes = []): Order
+    {
+        $organization = $this->admin->organization;
+        $customer = Customer::query()->where('organization_id', $organization->id)->first()
+            ?? $this->makeCustomer($organization, 'City Clinic');
+        $product = Product::query()->where('organization_id', $organization->id)->first()
+            ?? $this->makeProduct($organization, 'SKU-1', 100);
+
+        return $this->makeOrder($customer, $number, OrderStatus::PENDING, [
+            ['product' => $product, 'quantity' => $quantity, 'unit_price' => 10],
+        ], $attributes);
+    }
+
+    /**
+     * A run with the given orders.
+     *
+     * @return array{id: int, stops: array<int, int>}
+     */
+    private function run(int $riderId, Order ...$orders): array
+    {
+        $response = $this->actingAs($this->admin)->postJson('/p/dispatch/actions/runs', [
+            'date' => now()->toDateString(),
+            'rider_id' => $riderId,
+            'order_ids' => array_map(fn (Order $order) => $order->id, $orders),
+        ])->assertOk();
+
+        return ['id' => (int) $response->json('run.id'), 'stops' => array_column($response->json('stops'), 'id')];
+    }
+
+    public function test_the_page_opens_only_for_a_user_who_may_use_it(): void
+    {
+        $this->get('/p/dispatch')->assertOk();
+        $this->getJson('/p/dispatch/data/boot')->assertOk()->assertJsonPath('can.manage', true);
+
+        $member = $this->makeStaffWithPermissions($this->admin->organization, 'member@example.test', ['view_orders']);
+        $this->actingAs($member)->get('/p/dispatch')->assertForbidden();
+        $this->actingAs($member)->getJson('/p/dispatch/data/boot')->assertForbidden();
+    }
+
+    public function test_riders_and_vehicles_are_saved_and_a_user_links_to_one_rider_only(): void
+    {
+        $user = $this->makeStaffWithPermissions($this->admin->organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
+        $riderId = $this->rider('Aslam', $user);
+
+        $this->postJson('/p/dispatch/actions/riders', ['name' => 'Bilal', 'user_id' => $user->id])
+            ->assertStatus(422)->assertJsonValidationErrors('user_id');
+
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}", ['name' => 'Aslam Khan', 'phone' => '0300-1234567', 'user_id' => $user->id])
+            ->assertOk()->assertJsonPath('riders.0.name', 'Aslam Khan')->assertJsonPath('riders.0.phone', '0300-1234567');
+
+        $this->postJson('/p/dispatch/actions/vehicles', ['name' => 'Loader', 'plate' => 'LEA-123'])
+            ->assertOk()->assertJsonPath('vehicles.0.plate', 'LEA-123');
+
+        // Another organization's user cannot be linked.
+        $outsider = $this->makeStaff($this->makeOrganization('Other Shop'), 'other@example.test');
+        $this->postJson('/p/dispatch/actions/riders', ['name' => 'Chand', 'user_id' => $outsider->id])
+            ->assertStatus(422)->assertJsonValidationErrors('user_id');
+    }
+
+    public function test_a_run_takes_waiting_orders_and_an_order_goes_on_one_run_only(): void
+    {
+        $riderId = $this->rider();
+        $first = $this->order('SO-1');
+        $second = $this->order('SO-2');
+        $this->order('SO-3', 1, ['source' => 'counter']);
+        $this->order('SO-4', 1, ['status' => OrderStatus::DELIVERED]);
+
+        $numbers = fn () => array_column($this->getJson('/p/dispatch/data/orders')->assertOk()->json('orders'), 'number');
+        $this->assertSame(['SO-1', 'SO-2'], $numbers());
+
+        $response = $this->postJson('/p/dispatch/actions/runs', [
+            'date' => now()->toDateString(), 'rider_id' => $riderId, 'order_ids' => [$first->id],
+        ])->assertOk();
+        $response->assertJsonPath('run.number', 'DR-00001')->assertJsonPath('run.status', 'open')
+            ->assertJsonPath('run.stops', 1)->assertJsonPath('stops.0.order.number', 'SO-1')
+            ->assertJsonPath('stops.0.order.items.0.quantity', 3);
+
+        $this->assertSame(['SO-2'], $numbers());
+
+        // The same order on a second run is refused, and no empty run is left behind.
+        $this->postJson('/p/dispatch/actions/runs', [
+            'date' => now()->toDateString(), 'rider_id' => $riderId, 'order_ids' => [$first->id, $second->id],
+        ])->assertStatus(422)->assertJsonValidationErrors('order_ids');
+        $this->assertSame(1, DB::table('dsp_runs')->count());
+
+        // Taken off the run, it can be picked again.
+        $this->postJson('/p/dispatch/actions/stops/'.$response->json('stops.0.id').'/remove')->assertOk()->assertJsonPath('run.stops', 0);
+        $this->assertSame(['SO-1', 'SO-2'], $numbers());
+    }
+
+    public function test_sending_a_run_out_marks_its_orders_shipped(): void
+    {
+        $run = $this->run($this->rider(), $first = $this->order('SO-1'), $second = $this->order('SO-2'));
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk()->assertJsonPath('run.status', 'out');
+
+        $this->assertSame(OrderStatus::SHIPPED, $first->fresh()->status);
+        $this->assertSame(OrderStatus::SHIPPED, $second->fresh()->status);
+        $this->assertNotNull($first->fresh()->shipped_at);
+
+        // Once out, it cannot be cancelled or changed.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/cancel")->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/remove")->assertStatus(422);
+    }
+
+    public function test_a_run_that_has_not_gone_out_can_be_cancelled(): void
+    {
+        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/cancel")->assertOk()->assertJsonPath('run.status', 'cancelled');
+
+        $this->assertSame(OrderStatus::PENDING, $order->fresh()->status);
+        $this->getJson('/p/dispatch/data/orders')->assertJsonPath('orders.0.number', 'SO-1');
+    }
+
+    public function test_a_delivered_stop_records_the_cash_and_marks_the_order_delivered(): void
+    {
+        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+        $stop = $run['stops'][0];
+
+        // Nothing can be marked before the run goes out.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'delivered', 'collected' => 30])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        // More cash than the order is worth is refused and nothing is saved.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'delivered', 'collected' => 50])->assertStatus(422);
+        $this->assertSame('pending', DB::table('dsp_stops')->where('id', $stop)->value('status'));
+        $this->assertSame(OrderStatus::SHIPPED, $order->fresh()->status);
+        $this->assertSame(0, $order->payments()->count());
+
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'delivered', 'collected' => 30])
+            ->assertOk()
+            ->assertJsonPath('stops.0.status', 'delivered')
+            ->assertJsonPath('stops.0.collected', '30.00')
+            ->assertJsonPath('run.collected', '30.00')
+            ->assertJsonPath('run.pending', 0);
+
+        $order = $order->fresh();
+        $this->assertSame(OrderStatus::DELIVERED, $order->status);
+        $this->assertNotNull($order->delivered_at);
+        $payment = $order->payments()->first();
+        $this->assertNotNull($payment);
+        $this->assertEquals(30.0, (float) $payment->amount);
+        $this->assertSame('DR-00001', $payment->reference);
+        $this->assertSame((int) $payment->id, (int) DB::table('dsp_stops')->where('id', $stop)->value('payment_id'));
+
+        // A marked stop is final.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'failed', 'note' => 'x'])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/reopen")->assertStatus(422);
+    }
+
+    public function test_a_delivery_on_credit_records_no_payment(): void
+    {
+        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered'])
+            ->assertOk()->assertJsonPath('stops.0.collected', '0.00');
+
+        $this->assertSame(OrderStatus::DELIVERED, $order->fresh()->status);
+        $this->assertSame(0, $order->payments()->count());
+    }
+
+    public function test_a_failed_stop_needs_a_reason_and_frees_the_order_for_another_run(): void
+    {
+        $riderId = $this->rider();
+        $run = $this->run($riderId, $order = $this->order('SO-1'));
+        $stop = $run['stops'][0];
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'failed'])
+            ->assertStatus(422)->assertJsonValidationErrors('note');
+
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'failed', 'note' => 'Shop closed'])
+            ->assertOk()->assertJsonPath('stops.0.status', 'failed')->assertJsonPath('stops.0.note', 'Shop closed')
+            ->assertJsonPath('run.failed', 1);
+
+        // The order is still shipped, and it can go out again.
+        $this->assertSame(OrderStatus::SHIPPED, $order->fresh()->status);
+        $this->getJson('/p/dispatch/data/orders')->assertJsonPath('orders.0.number', 'SO-1');
+
+        // Marked by mistake: it goes back on the list, unless it is already on another run.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/reopen")->assertOk()->assertJsonPath('stops.0.status', 'pending');
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'returned', 'note' => 'Refused'])->assertOk();
+        $this->run($riderId, $order);
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/reopen")->assertStatus(422);
+    }
+
+    public function test_a_rider_sees_and_marks_only_their_own_runs(): void
+    {
+        $organization = $this->admin->organization;
+        $user = $this->makeStaffWithPermissions($organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
+        $mine = $this->run($this->rider('Aslam', $user), $order = $this->order('SO-1'));
+        $theirs = $this->run($this->rider('Bilal'), $this->order('SO-2'));
+        $this->postJson("/p/dispatch/actions/runs/{$mine['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$theirs['id']}/dispatch")->assertOk();
+
+        $this->actingAs($user);
+        $this->get('/p/dispatch')->assertOk();
+        $this->getJson('/p/dispatch/data/boot')->assertOk()->assertJsonPath('can.manage', false)->assertJsonPath('can.deliver', true);
+        $runs = $this->getJson('/p/dispatch/data/runs')->assertOk()->json('runs');
+        $this->assertSame([$mine['id']], array_column($runs, 'id'));
+
+        $this->getJson("/p/dispatch/data/runs/{$mine['id']}")->assertOk();
+        $this->getJson("/p/dispatch/data/runs/{$theirs['id']}")->assertForbidden();
+        $this->postJson("/p/dispatch/actions/stops/{$theirs['stops'][0]}/result", ['status' => 'delivered'])->assertForbidden();
+
+        // Planning stays with the office.
+        $this->getJson('/p/dispatch/data/orders')->assertForbidden();
+        $this->postJson('/p/dispatch/actions/riders', ['name' => 'Me'])->assertForbidden();
+        $this->postJson("/p/dispatch/actions/runs/{$mine['id']}/settle", ['cash_handed' => 0])->assertForbidden();
+
+        // The rider records the cash without the core payment permission.
+        $this->postJson("/p/dispatch/actions/stops/{$mine['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->assertSame(OrderStatus::DELIVERED, $order->fresh()->status);
+        $this->assertSame(1, $order->payments()->count());
+
+        // With view alone, nothing is shown and nothing can be marked.
+        $viewer = $this->makeStaffWithPermissions($organization, 'viewer@example.test', ['dispatch.view']);
+        $this->actingAs($viewer);
+        $this->assertSame([], $this->getJson('/p/dispatch/data/runs')->assertOk()->json('runs'));
+        $this->getJson("/p/dispatch/data/runs/{$mine['id']}")->assertForbidden();
+    }
+
+    public function test_another_organization_cannot_reach_a_run(): void
+    {
+        $run = $this->run($this->rider(), $this->order('SO-1'));
+
+        $outsider = $this->makeStaff($this->makeOrganization('Other Shop'), 'other@example.test');
+        $this->actingAs($outsider);
+
+        $this->getJson("/p/dispatch/data/runs/{$run['id']}")->assertNotFound();
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertNotFound();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered'])->assertNotFound();
+        $this->assertSame([], $this->getJson('/p/dispatch/data/runs')->json('runs'));
+    }
+
+    public function test_settling_needs_every_stop_marked_and_a_note_when_the_cash_differs(): void
+    {
+        $run = $this->run($this->rider(), $this->order('SO-1'), $this->order('SO-2'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 30])->assertStatus(422);
+
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][1]}/result", ['status' => 'failed', 'note' => 'Not home'])->assertOk();
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 25])
+            ->assertStatus(422)->assertJsonValidationErrors('note');
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 25, 'note' => 'Rs 5 short, to recover'])
+            ->assertOk()
+            ->assertJsonPath('run.status', 'settled')
+            ->assertJsonPath('run.collected', '30.00')
+            ->assertJsonPath('run.cash_handed', '25.00')
+            ->assertJsonPath('run.difference', '-5.00');
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 30])->assertStatus(422);
+        $this->assertSame([], $this->getJson('/p/dispatch/data/runs')->json('runs'));
+        $this->assertCount(1, $this->getJson('/p/dispatch/data/runs?status=settled')->json('runs'));
+    }
+
+    public function test_a_rider_with_a_run_in_progress_cannot_be_made_inactive(): void
+    {
+        $riderId = $this->rider();
+        $run = $this->run($riderId, $this->order('SO-1'));
+
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}", ['name' => 'Aslam', 'is_active' => false])
+            ->assertStatus(422)->assertJsonValidationErrors('is_active');
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/cancel")->assertOk();
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}", ['name' => 'Aslam', 'is_active' => false])->assertOk();
+
+        // An inactive rider gets no new run.
+        $this->postJson('/p/dispatch/actions/runs', [
+            'date' => now()->toDateString(), 'rider_id' => $riderId, 'order_ids' => [$this->order('SO-2')->id],
+        ])->assertStatus(422)->assertJsonValidationErrors('rider_id');
+    }
+
+    public function test_the_roles_are_set_up_once_per_organization(): void
+    {
+        $org = $this->makeOrganization('Second Shop');
+        \App\Domains\Organizations\Support\DefaultJobRoles::ensureFor($org->id);
+        $permissions = fn (string $name) => json_decode((string) DB::table('roles')
+            ->where('organization_id', $org->id)->where('name', $name)->value('permissions'), true);
+        $this->assertNotContains('dispatch.manage', $permissions('Warehouse staff'));
+
+        \Plugins\Dispatch\Roles::ensureFor($org->id);
+
+        $this->assertContains('dispatch.manage', $permissions('Warehouse staff'));
+        $this->assertContains('dispatch.view', $permissions('Warehouse staff'));
+        $this->assertEqualsCanonicalizing(['dispatch.view', 'dispatch.deliver'], $permissions('Rider'));
+        $this->assertNotContains('dispatch.view', $permissions('Cashier'));
+
+        // An administrator's later change is never undone.
+        DB::table('roles')->where('organization_id', $org->id)->where('name', 'Rider')->delete();
+        DB::table('roles')->where('organization_id', $org->id)->where('name', 'Warehouse staff')
+            ->update(['permissions' => json_encode(['view_products'])]);
+        \Plugins\Dispatch\Roles::ensureFor($org->id);
+        \Plugins\Dispatch\Roles::ensureAll();
+        $this->assertSame(['view_products'], $permissions('Warehouse staff'));
+        $this->assertSame(0, DB::table('roles')->where('organization_id', $org->id)->where('name', 'Rider')->count());
+    }
+}
