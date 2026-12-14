@@ -274,6 +274,14 @@ trait HasRolesAndPermissions
                 $this->roles()->syncWithoutDetaching([$roleModel->id]);
             }
         }
+        $this->forgetLoadedRoles();
+    }
+
+    /** Roles changed: the copies kept for permission and role checks are out of date. */
+    private function forgetLoadedRoles(): void
+    {
+        $this->unsetRelation('roles');
+        $this->guestOrganizationRoles = [];
     }
 
     /**
@@ -289,6 +297,7 @@ trait HasRolesAndPermissions
                 $this->roles()->detach($roleModel->id);
             }
         }
+        $this->forgetLoadedRoles();
     }
 
     /**
@@ -303,5 +312,6 @@ trait HasRolesAndPermissions
         })->filter()->values()->toArray();
 
         $this->roles()->sync($roleIds);
+        $this->forgetLoadedRoles();
     }
 }
