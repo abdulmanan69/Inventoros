@@ -73,7 +73,7 @@ final class DispatchTest extends TestCase
      *
      * @return array{id: int, stops: array<int, int>}
      */
-    private function run(int $riderId, Order ...$orders): array
+    private function makeRun(int $riderId, Order ...$orders): array
     {
         $response = $this->actingAs($this->admin)->postJson('/p/dispatch/actions/runs', [
             'date' => now()->toDateString(),
@@ -147,7 +147,7 @@ final class DispatchTest extends TestCase
 
     public function test_sending_a_run_out_marks_its_orders_shipped(): void
     {
-        $run = $this->run($this->rider(), $first = $this->order('SO-1'), $second = $this->order('SO-2'));
+        $run = $this->makeRun($this->rider(), $first = $this->order('SO-1'), $second = $this->order('SO-2'));
 
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk()->assertJsonPath('run.status', 'out');
 
@@ -162,7 +162,7 @@ final class DispatchTest extends TestCase
 
     public function test_a_run_that_has_not_gone_out_can_be_cancelled(): void
     {
-        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
 
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/cancel")->assertOk()->assertJsonPath('run.status', 'cancelled');
 
@@ -172,7 +172,7 @@ final class DispatchTest extends TestCase
 
     public function test_a_delivered_stop_records_the_cash_and_marks_the_order_delivered(): void
     {
-        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
         $stop = $run['stops'][0];
 
         // Nothing can be marked before the run goes out.
@@ -208,7 +208,7 @@ final class DispatchTest extends TestCase
 
     public function test_a_delivery_on_credit_records_no_payment(): void
     {
-        $run = $this->run($this->rider(), $order = $this->order('SO-1'));
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
 
         $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered'])
@@ -221,7 +221,7 @@ final class DispatchTest extends TestCase
     public function test_a_failed_stop_needs_a_reason_and_frees_the_order_for_another_run(): void
     {
         $riderId = $this->rider();
-        $run = $this->run($riderId, $order = $this->order('SO-1'));
+        $run = $this->makeRun($riderId, $order = $this->order('SO-1'));
         $stop = $run['stops'][0];
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
 
@@ -239,7 +239,7 @@ final class DispatchTest extends TestCase
         // Marked by mistake: it goes back on the list, unless it is already on another run.
         $this->postJson("/p/dispatch/actions/stops/{$stop}/reopen")->assertOk()->assertJsonPath('stops.0.status', 'pending');
         $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'returned', 'note' => 'Refused'])->assertOk();
-        $this->run($riderId, $order);
+        $this->makeRun($riderId, $order);
         $this->postJson("/p/dispatch/actions/stops/{$stop}/reopen")->assertStatus(422);
     }
 
@@ -247,8 +247,8 @@ final class DispatchTest extends TestCase
     {
         $organization = $this->admin->organization;
         $user = $this->makeStaffWithPermissions($organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
-        $mine = $this->run($this->rider('Aslam', $user), $order = $this->order('SO-1'));
-        $theirs = $this->run($this->rider('Bilal'), $this->order('SO-2'));
+        $mine = $this->makeRun($this->rider('Aslam', $user), $order = $this->order('SO-1'));
+        $theirs = $this->makeRun($this->rider('Bilal'), $this->order('SO-2'));
         $this->postJson("/p/dispatch/actions/runs/{$mine['id']}/dispatch")->assertOk();
         $this->postJson("/p/dispatch/actions/runs/{$theirs['id']}/dispatch")->assertOk();
 
@@ -281,7 +281,7 @@ final class DispatchTest extends TestCase
 
     public function test_another_organization_cannot_reach_a_run(): void
     {
-        $run = $this->run($this->rider(), $this->order('SO-1'));
+        $run = $this->makeRun($this->rider(), $this->order('SO-1'));
 
         $outsider = $this->makeStaff($this->makeOrganization('Other Shop'), 'other@example.test');
         $this->actingAs($outsider);
@@ -294,7 +294,7 @@ final class DispatchTest extends TestCase
 
     public function test_settling_needs_every_stop_marked_and_a_note_when_the_cash_differs(): void
     {
-        $run = $this->run($this->rider(), $this->order('SO-1'), $this->order('SO-2'));
+        $run = $this->makeRun($this->rider(), $this->order('SO-1'), $this->order('SO-2'));
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
         $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
 
@@ -320,7 +320,7 @@ final class DispatchTest extends TestCase
     public function test_a_rider_with_a_run_in_progress_cannot_be_made_inactive(): void
     {
         $riderId = $this->rider();
-        $run = $this->run($riderId, $this->order('SO-1'));
+        $run = $this->makeRun($riderId, $this->order('SO-1'));
 
         $this->postJson("/p/dispatch/actions/riders/{$riderId}", ['name' => 'Aslam', 'is_active' => false])
             ->assertStatus(422)->assertJsonValidationErrors('is_active');
