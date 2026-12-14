@@ -669,6 +669,28 @@ final class DispatchTest extends TestCase
         $this->assertSame('10.00', $order->fresh()->balanceDue());
     }
 
+    public function test_the_rider_and_the_office_are_told_in_the_bell(): void
+    {
+        $user = $this->makeStaffWithPermissions($this->admin->organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
+        $run = $this->makeRun($this->rider('Aslam', $user), $this->order('SO-1'));
+        $told = fn ($person, string $type) => DB::table('notifications')->where('user_id', $person->id)->where('type', $type)->count();
+
+        // Sent out by the office: the rider hears, the sender does not.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->assertSame(1, $told($user, 'dispatch_run_out'));
+        $this->assertSame(0, $told($this->admin, 'dispatch_run_out'));
+        $this->assertSame("/p/dispatch#run/{$run['id']}", DB::table('notifications')->where('user_id', $user->id)->value('action_url'));
+
+        // Not delivered by the rider: the office hears, the rider does not.
+        $this->actingAs($user)->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'failed', 'note' => 'Shop closed'])->assertOk();
+        $this->assertSame(1, $told($this->admin, 'dispatch_stop_failed'));
+        $this->assertSame(0, $told($user, 'dispatch_stop_failed'));
+
+        // Cash short at settling goes to the rider.
+        $this->actingAs($this->admin)->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 0])->assertOk();
+        $this->assertSame(0, $told($user, 'dispatch_cash_difference'));
+    }
+
     public function test_stops_can_be_put_in_driving_order_and_a_delivery_keeps_its_proof(): void
     {
         $user = $this->makeStaffWithPermissions($this->admin->organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);

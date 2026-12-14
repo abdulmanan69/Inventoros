@@ -10,6 +10,7 @@ use Plugins\Dispatch\Tables;
 
 require_once __DIR__.'/src/Tables.php';
 require_once __DIR__.'/src/Roles.php';
+require_once __DIR__.'/src/Notify.php';
 require_once __DIR__.'/src/RefusedGoods.php';
 require_once __DIR__.'/src/Controller.php';
 

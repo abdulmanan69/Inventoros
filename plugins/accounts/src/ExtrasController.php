@@ -159,6 +159,7 @@ final class ExtrasController
         return $this->guard(function () use ($request, $data, $id) {
             $extras = $this->extras($request);
             $extras->bounceCheque($id, $data, (int) $request->user()->id);
+            Notify::chequeBounced((int) $request->user()->organization_id, $id, (int) $request->user()->id);
 
             return ['ok' => true] + $extras->cheques();
         });

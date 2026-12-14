@@ -368,7 +368,7 @@ final class Controller
         $organizationId = (int) $request->user()->organization_id;
 
         return $this->guard(function () use ($request, $organizationId, $id) {
-            DB::transaction(function () use ($organizationId, $id) {
+            DB::transaction(function () use ($request, $organizationId, $id) {
                 $run = $this->lockRun($organizationId, $id);
                 $this->must($run->status === 'open', 'This run has already gone out.');
 
@@ -395,6 +395,9 @@ final class Controller
                 DB::table('dsp_runs')->where('id', $id)->update([
                     'status' => 'out', 'dispatched_at' => now(), 'updated_at' => now(),
                 ]);
+
+                Notify::rider($organizationId, (int) $run->rider_id, 'dispatch_run_out', "Run {$run->number} is yours",
+                    $orderIds->count().' stop(s) to deliver. Open the run for the addresses and what to collect.', $id, (int) $request->user()->id);
             });
 
             return $this->detail($request, $id);
@@ -427,13 +430,16 @@ final class Controller
         $organizationId = (int) $request->user()->organization_id;
 
         return $this->guard(function () use ($request, $organizationId, $id) {
-            DB::transaction(function () use ($organizationId, $id) {
+            DB::transaction(function () use ($request, $organizationId, $id) {
                 $run = $this->lockRun($organizationId, $id);
                 $this->must($run->status === 'out', 'Only a run that is out can be called back.');
                 $this->must(! DB::table('dsp_stops')->where('run_id', $id)->where('status', '!=', 'pending')->exists(),
                     'A stop is already marked, so the run cannot be called back. Mark the other stops not delivered and settle it.');
 
                 DB::table('dsp_runs')->where('id', $id)->update(['status' => 'open', 'dispatched_at' => null, 'updated_at' => now()]);
+
+                Notify::rider($organizationId, (int) $run->rider_id, 'dispatch_run_recalled', "Run {$run->number} was called back",
+                    'Do not leave with it. The office is changing the run and will send it out again.', $id, (int) $request->user()->id, 'high');
             });
 
             return $this->detail($request, $id);
@@ -483,6 +489,10 @@ final class Controller
                         'notes' => mb_substr(trim(($run->notes ? $run->notes.' | ' : '')."Taken over from {$from}"), 0, 500),
                         'updated_at' => now(),
                     ]);
+                    Notify::rider($organizationId, (int) $rider->id, 'dispatch_run_out', "Run {$run->number} is yours",
+                        "Taken over from {$from}: {$pending->count()} stop(s) to deliver.", $id, (int) $user->id, 'high');
+                    Notify::rider($organizationId, (int) $run->rider_id, 'dispatch_run_handed_over', "Run {$run->number} went to {$rider->name}",
+                        'You no longer deliver this run.', $id, (int) $user->id, 'high');
 
                     return null;
                 }
@@ -498,6 +508,11 @@ final class Controller
                     'taken_from' => $id,
                 ]);
                 DB::table('dsp_stops')->whereIn('id', $pending)->update(['run_id' => $newId, 'updated_at' => now()]);
+                $newNumber = (string) DB::table('dsp_runs')->where('id', $newId)->value('number');
+                Notify::rider($organizationId, (int) $rider->id, 'dispatch_run_out', "Run {$newNumber} is yours",
+                    "Taken over from {$from}: {$pending->count()} stop(s) to deliver.", $newId, (int) $user->id, 'high');
+                Notify::rider($organizationId, (int) $run->rider_id, 'dispatch_run_handed_over', "{$pending->count()} stop(s) of {$run->number} went to {$rider->name}",
+                    'You keep the stops you already marked, to hand in their cash.', $id, (int) $user->id, 'high');
 
                 return ['id' => $newId, 'number' => (string) DB::table('dsp_runs')->where('id', $newId)->value('number'),
                     'rider' => $rider->name, 'stops' => $pending->count()];
@@ -585,6 +600,21 @@ final class Controller
                     'done_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                // The office hears about what went wrong on the road.
+                if ($data['status'] !== 'delivered' || $refused !== null) {
+                    $about = Order::withoutGlobalScopes()->where('organization_id', $organizationId)->find($stop->order_id);
+                    $label = trim(($about?->order_number ?? 'Order').' '.($about?->customer_name ? "({$about->customer_name})" : ''));
+                    $riderName = (string) DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
+                    if ($refused !== null) {
+                        Notify::office($organizationId, 'dispatch_goods_refused', "Goods not taken: {$label}",
+                            "{$riderName} on {$run->number}: {$refused}".($note !== '' ? ". {$note}" : ''), (int) $run->id, (int) $user->id, 'high');
+                    } else {
+                        Notify::office($organizationId, 'dispatch_stop_failed',
+                            ($data['status'] === 'returned' ? 'Returned' : 'Not delivered').": {$label}",
+                            "{$riderName} on {$run->number}: {$note}", (int) $run->id, (int) $user->id, 'high');
+                    }
+                }
 
                 return (int) $run->id;
             });
@@ -695,6 +725,13 @@ final class Controller
                 $difference = round($expected - $handed, 2);
                 $this->addEntry($organizationId, (int) $run->rider_id, $id, $difference > 0 ? 'shortage' : 'excess',
                     $difference, $note !== '' ? $note : null, $user, "Dispatch {$run->number}");
+                if (abs($difference) >= 0.005) {
+                    $amount = number_format(abs($difference), 2);
+                    Notify::rider($organizationId, (int) $run->rider_id, 'dispatch_cash_difference',
+                        "Run {$run->number} settled: cash ".($difference > 0 ? "short by {$amount}" : "over by {$amount}"),
+                        ($difference > 0 ? 'The shortage is on your balance as money you owe.' : 'The extra is on your balance as money owed to you.')
+                        .($note !== '' ? " Note: {$note}" : ''), $id, (int) $user->id, 'high');
+                }
 
                 // Back on the shelf, and off what the customer owes.
                 if ($data['goods_back'] ?? true) {

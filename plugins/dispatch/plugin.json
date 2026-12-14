@@ -1,7 +1,7 @@
 {
     "name": "Dispatch",
     "description": "Deliveries with your own riders and vehicles: build a dispatch run from sales orders, print the load sheet, mark each stop delivered, failed or returned, collect cash on delivery as a payment on the order, and settle the rider's cash at the end of the run.",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "author": "AdrewStock",
     "requires": "2.0.0",
     "requires_php": "8.4.1",

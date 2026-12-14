@@ -52,6 +52,7 @@ final class Controller
     public function boot(Request $request): JsonResponse
     {
         $books = $this->books($request);
+        Notify::chequesDue((int) $request->user()->organization_id);
 
         return response()->json([
             'accounts' => $books->accounts(),

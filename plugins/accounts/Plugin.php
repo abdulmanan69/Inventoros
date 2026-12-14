@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Plugins\Accounts\AutoPost;
 use Plugins\Accounts\Controller;
+use Illuminate\Support\Facades\Schedule;
 use Plugins\Accounts\ExtrasController;
+use Plugins\Accounts\Notify;
 use Plugins\Accounts\Roles;
 use Plugins\Accounts\Tables;
 
@@ -16,6 +18,7 @@ require_once __DIR__.'/src/AutoPost.php';
 require_once __DIR__.'/src/Reports.php';
 require_once __DIR__.'/src/Registers.php';
 require_once __DIR__.'/src/Extras.php';
+require_once __DIR__.'/src/Notify.php';
 require_once __DIR__.'/src/Controller.php';
 require_once __DIR__.'/src/ExtrasController.php';
 
@@ -143,4 +146,19 @@ return function (): void {
     }
     add_action('return_received', $record('return'));
     add_action('stock_adjusted', $record('adjustment'));
+
+    // Money that came in shows in the bell of those who may see payments.
+    add_action('payment_recorded', function ($payment, $order = null, $actor = null): void {
+        Notify::payment($payment, $order, $actor);
+    }, 20);
+
+    // Cheques whose date has come, once a morning. Opening Accounts runs the
+    // same check, so a host without the scheduler still gets the reminder.
+    if (app()->runningInConsole()) {
+        try {
+            Schedule::call(fn () => Notify::chequesDue())->dailyAt('03:10')->name('accounts-cheques-due');
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
 };

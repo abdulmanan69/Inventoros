@@ -131,6 +131,14 @@ final class NotificationService
      * @param  string  $notificationType  The notification type to check
      * @return bool True if user should receive this notification type
      */
+    /** The signed-in user caused the event: they already know. */
+    private static function isActor(User $user): bool
+    {
+        $actor = auth()->id();
+
+        return $actor !== null && (int) $actor === (int) $user->id;
+    }
+
     private static function shouldNotifyUser(User $user, string $notificationType): bool
     {
         $preferences = $user->notification_preferences ?? [];
@@ -515,7 +523,7 @@ final class NotificationService
     {
         // Get the user to check preferences
         $user = self::memberIn($order->created_by, $order->organization_id);
-        if (! $user || ! self::shouldNotifyUser($user, 'order_status_updated')) {
+        if (! $user || self::isActor($user) || ! self::shouldNotifyUser($user, 'order_status_updated')) {
             return;
         }
 
@@ -556,7 +564,8 @@ final class NotificationService
     {
         // Get the user to check preferences
         $user = self::memberIn($order->created_by, $order->organization_id);
-        if (! $user || ! self::shouldNotifyUser($user, 'order_shipped')) {
+        // Whoever shipped it themselves does not need telling.
+        if (! $user || self::isActor($user) || ! self::shouldNotifyUser($user, 'order_shipped')) {
             return;
         }
 
@@ -586,7 +595,7 @@ final class NotificationService
     {
         // Get the user to check preferences
         $user = self::memberIn($order->created_by, $order->organization_id);
-        if (! $user || ! self::shouldNotifyUser($user, 'order_delivered')) {
+        if (! $user || self::isActor($user) || ! self::shouldNotifyUser($user, 'order_delivered')) {
             return;
         }
 

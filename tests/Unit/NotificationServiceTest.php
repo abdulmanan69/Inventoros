@@ -51,6 +51,33 @@ class NotificationServiceTest extends TestCase
         Mail::fake();
     }
 
+    /**
+     * The order's creator is told only about what someone else did to it,
+     * so these events come from nobody in particular.
+     */
+    private function byAnotherUser(): void
+    {
+        auth()->guard()->forgetUser();
+    }
+
+    public function test_the_creator_is_not_told_about_their_own_shipment(): void
+    {
+        $order = Order::create([
+            'organization_id' => $this->organization->id,
+            'created_by' => $this->user->id,
+            'order_number' => 'ORD-OWN',
+            'customer_name' => 'Own Action',
+            'status' => 'shipped',
+            'total' => 10.00,
+        ]);
+
+        NotificationService::createOrderShippedNotification($order);
+        NotificationService::createOrderDeliveredNotification($order);
+
+        $this->assertDatabaseMissing('notifications', ['user_id' => $this->user->id, 'type' => 'order_shipped']);
+        $this->assertDatabaseMissing('notifications', ['user_id' => $this->user->id, 'type' => 'order_delivered']);
+    }
+
     // ========================================
     // Low Stock Notifications
     // ========================================
@@ -232,6 +259,8 @@ class NotificationServiceTest extends TestCase
             'total' => 50.00,
         ]);
 
+        $this->byAnotherUser();
+
         NotificationService::createOrderStatusNotification($order, 'pending');
 
         $this->assertDatabaseHas('notifications', [
@@ -251,6 +280,8 @@ class NotificationServiceTest extends TestCase
             'status' => 'cancelled',
             'total' => 50.00,
         ]);
+
+        $this->byAnotherUser();
 
         NotificationService::createOrderStatusNotification($order, 'pending');
 
@@ -276,6 +307,8 @@ class NotificationServiceTest extends TestCase
             'total' => 50.00,
         ]);
 
+        $this->byAnotherUser();
+
         NotificationService::createOrderStatusNotification($order, 'pending');
 
         $this->assertDatabaseMissing('notifications', [
@@ -298,6 +331,8 @@ class NotificationServiceTest extends TestCase
             'status' => 'shipped',
             'total' => 75.00,
         ]);
+
+        $this->byAnotherUser();
 
         NotificationService::createOrderShippedNotification($order);
 
@@ -323,6 +358,8 @@ class NotificationServiceTest extends TestCase
             'status' => 'delivered',
             'total' => 75.00,
         ]);
+
+        $this->byAnotherUser();
 
         NotificationService::createOrderDeliveredNotification($order);
 
@@ -410,6 +447,8 @@ class NotificationServiceTest extends TestCase
         // Delete the user (nullOnDelete sets created_by to null)
         $tempUser->forceDelete();
         $order->refresh();
+
+        $this->byAnotherUser();
 
         NotificationService::createOrderStatusNotification($order, 'pending');
 
