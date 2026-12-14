@@ -147,6 +147,14 @@ final class AutoPost
 
             return;
         }
+        // A credit for goods that came back, not money: the sales return
+        // voucher has already taken it off the customer's balance.
+        if ($p->type !== 'refund' && $p->method === 'other' && $p->reference !== null && DB::table('return_orders')
+            ->where('organization_id', $b->org)->where('order_id', $p->order_id)->where('return_number', $p->reference)->exists()) {
+            $b->replace('payment', $id, null);
+
+            return;
+        }
         $o = DB::table('orders')->where('id', $p->order_id)->first();
         $customer = $o && $o->customer_id ? (int) $o->customer_id : null;
         $money = $b->moneyAccount((string) $p->method);

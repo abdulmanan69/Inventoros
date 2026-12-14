@@ -663,6 +663,8 @@ final class Controller
         $data = $request->validate([
             'cash_handed' => 'required|numeric|decimal:0,2|min:0|max:99999999',
             'note' => 'nullable|string|max:500',
+            // The goods customers did not take came back with the rider.
+            'goods_back' => 'nullable|boolean',
         ]);
 
         return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
@@ -693,6 +695,11 @@ final class Controller
                 $difference = round($expected - $handed, 2);
                 $this->addEntry($organizationId, (int) $run->rider_id, $id, $difference > 0 ? 'shortage' : 'excess',
                     $difference, $note !== '' ? $note : null, $user, "Dispatch {$run->number}");
+
+                // Back on the shelf, and off what the customer owes.
+                if ($data['goods_back'] ?? true) {
+                    RefusedGoods::receiveForRun($organizationId, $id, $user);
+                }
             });
 
             return $this->detail($request, $id);
@@ -1203,17 +1210,20 @@ final class Controller
 
         // Without the signature images: they are read one at a time.
         $stops = DB::table('dsp_stops')->where('run_id', $id)->orderBy('position')->orderBy('id')->get([
-            'id', 'order_id', 'status', 'collected', 'method', 'refused', 'received_by', 'lat', 'lng', 'note', 'done_at',
+            'id', 'order_id', 'status', 'collected', 'method', 'refused', 'return_id', 'received_by', 'lat', 'lng', 'note', 'done_at',
             DB::raw('CASE WHEN signature IS NULL THEN 0 ELSE 1 END AS signed'),
         ]);
+        $returns = DB::table('return_orders')->where('organization_id', $organizationId)
+            ->whereIn('id', $stops->pluck('return_id')->filter()->values())->get(['id', 'return_number', 'status', 'refund_amount'])->keyBy('id');
         $orders = Order::withoutGlobalScopes()->where('organization_id', $organizationId)
             ->whereIn('id', $stops->pluck('order_id'))->with(['customer', 'items'])->get()->keyBy('id');
         $notes = DB::table('dsp_customer_notes')->where('organization_id', $organizationId)
             ->whereIn('customer_id', $orders->pluck('customer_id')->filter()->unique()->values())->pluck('note', 'customer_id');
 
         $manage = $user->hasPermission('dispatch.manage');
-        $rows = $stops->map(function ($stop) use ($orders, $manage, $notes) {
+        $rows = $stops->map(function ($stop) use ($orders, $manage, $notes, $returns) {
             $order = $orders->get($stop->order_id);
+            $return = $stop->return_id !== null ? $returns->get($stop->return_id) : null;
 
             return [
                 'id' => (int) $stop->id,
@@ -1221,6 +1231,13 @@ final class Controller
                 'collected' => number_format((float) $stop->collected, 2, '.', ''),
                 'method' => $stop->method ?? 'cash',
                 'refused' => $stop->refused ?? null,
+                // The return raised for those goods: waiting until it is received.
+                'return' => $return ? [
+                    'number' => $return->return_number,
+                    'value' => number_format((float) $return->refund_amount, 2, '.', ''),
+                    'waiting' => in_array($return->status, ['pending', 'approved'], true),
+                    'rejected' => $return->status === 'rejected',
+                ] : null,
                 'received_by' => $stop->received_by ?? null,
                 'signed' => (bool) $stop->signed,
                 // Where the stop was marked: for the office, not other riders.

@@ -24,7 +24,7 @@ const marking = reactive({ id: null, status: 'delivered', collected: '', method:
 // The delivery note of a customer being written, and signatures already fetched.
 const noting = reactive({ stop: null, text: '' });
 const signatures = reactive({});
-const settle = reactive({ open: false, cash_handed: '', note: '' });
+const settle = reactive({ open: false, cash_handed: '', note: '', goods_back: true });
 // A delivered stop whose cash was typed wrong.
 const fixing = reactive({ id: null, collected: '', method: 'cash', reference: '', note: '' });
 // Another rider takes over a run that is out.
@@ -34,6 +34,7 @@ const METHODS = { cash: 'Cash', bank_transfer: 'Bank transfer', cheque: 'Cheque'
 
 const manage = computed(() => store.can.manage);
 const canMark = computed(() => run.value?.status === 'out' && (store.can.manage || store.can.deliver));
+const waitingReturns = computed(() => stops.value.filter((stop) => stop.return?.waiting));
 const difference = computed(() => Number(settle.cash_handed || 0) - Number(run.value?.cash || 0));
 // Paid by bank transfer or cheque: recorded on the orders, not carried by the rider.
 const notCash = computed(() => Number(run.value?.collected || 0) - Number(run.value?.cash || 0));
@@ -257,11 +258,11 @@ async function reopen(stop) {
 function startSettle() {
     error.value = '';
     notice.value = '';
-    Object.assign(settle, { open: true, cash_handed: String(Number(run.value.cash || 0)), note: '' });
+    Object.assign(settle, { open: true, cash_handed: String(Number(run.value.cash || 0)), note: '', goods_back: true });
 }
 
 async function saveSettle() {
-    const ok = await act(`runs/${props.id}/settle`, { cash_handed: settle.cash_handed, note: settle.note || null }, 'Run settled.');
+    const ok = await act(`runs/${props.id}/settle`, { cash_handed: settle.cash_handed, note: settle.note || null, goods_back: settle.goods_back }, 'Run settled.');
     if (ok) {
         settle.open = false;
         // A difference went on the rider's balance.
@@ -413,6 +414,18 @@ onMounted(load);
                             <input v-model="settle.note" type="text" class="dsp-input" maxlength="500" :required="Math.abs(difference) >= 0.005">
                         </label>
                     </div>
+                    <div v-if="waitingReturns.length" style="margin-top: 12px;">
+                        <label style="display: flex; gap: 8px; align-items: center;">
+                            <input v-model="settle.goods_back" type="checkbox" class="dsp-check">
+                            <span>The goods not taken are back in the warehouse</span>
+                        </label>
+                        <p class="dsp-small" style="margin-top: 4px;">
+                            {{ waitingReturns.map((stop) => `${stop.order?.number}: ${stop.refused}`).join('; ') }}.
+                            {{ settle.goods_back
+                                ? 'They go back into stock and their value comes off what each customer owes.'
+                                : 'The returns stay waiting under Returns. The customers still show the full amount until someone receives them.' }}
+                        </p>
+                    </div>
                     <p v-if="Math.abs(difference) >= 0.005" class="dsp-neg" style="margin-top: 8px;">
                         {{ difference < 0 ? 'Short by' : 'Over by' }} {{ money(Math.abs(difference)) }}.
                         {{ difference < 0 ? `${run.rider} will owe this amount.` : `This amount will be owed to ${run.rider}.` }}
@@ -476,7 +489,12 @@ onMounted(load);
                         <p v-else-if="stop.status === 'delivered'" class="dsp-due">
                             Collected: {{ money(stop.collected) }}<template v-if="Number(stop.collected) > 0 && stop.method !== 'cash'"> ({{ METHODS[stop.method] || stop.method }})</template>
                         </p>
-                        <p v-if="stop.refused" class="dsp-neg">Not taken: {{ stop.refused }}. A return is waiting under Returns.</p>
+                        <p v-if="stop.refused" class="dsp-neg">
+                            Not taken: {{ stop.refused }}.
+                            <template v-if="stop.return?.waiting">Worth {{ money(stop.return.value) }}: it comes off what the customer owes when the goods are back (return {{ stop.return.number }}).</template>
+                            <template v-else-if="stop.return?.rejected">Return {{ stop.return.number }} was rejected: the customer still owes for these goods.</template>
+                            <template v-else-if="stop.return">Back in stock. {{ money(stop.return.value) }} taken off what the customer owes (return {{ stop.return.number }}).</template>
+                        </p>
                         <p v-if="stop.received_by" class="dsp-muted">Received by: {{ stop.received_by }}</p>
                         <p v-if="stop.signed" class="dsp-small">
                             <button type="button" class="dsp-link" @click="showSignature(stop)">{{ signatures[stop.id] ? 'Hide signature' : 'Show signature' }}</button>

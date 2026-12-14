@@ -4,11 +4,13 @@ use App\Http\Middleware\EnsurePluginActive;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Plugins\Dispatch\Controller;
+use Plugins\Dispatch\RefusedGoods;
 use Plugins\Dispatch\Roles;
 use Plugins\Dispatch\Tables;
 
 require_once __DIR__.'/src/Tables.php';
 require_once __DIR__.'/src/Roles.php';
+require_once __DIR__.'/src/RefusedGoods.php';
 require_once __DIR__.'/src/Controller.php';
 
 return function (): void {
@@ -29,6 +31,16 @@ return function (): void {
     add_action('organization_created', function ($organization): void {
         try {
             Roles::ensureFor((int) $organization->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    });
+
+    // Goods not taken at the door come off what the customer owes as soon
+    // as the return is received, at settling or under Returns.
+    add_action('return_received', function ($return, $user = null): void {
+        try {
+            RefusedGoods::credit($return, $user);
         } catch (\Throwable $e) {
             report($e);
         }

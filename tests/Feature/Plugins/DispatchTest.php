@@ -617,6 +617,56 @@ final class DispatchTest extends TestCase
         $line = DB::table('return_order_items')->where('return_order_id', $return->id)->first();
         $this->assertSame(1, (int) $line->quantity);
         $this->assertSame((int) $item->id, (int) $line->order_item_id);
+
+        // Until the goods are back the customer still shows the full balance.
+        $this->assertSame('10.00', $order->fresh()->balanceDue());
+        $this->getJson("/p/dispatch/data/runs/{$run['id']}")->assertOk()
+            ->assertJsonPath('stops.0.return.waiting', true)
+            ->assertJsonPath('stops.0.return.value', '10.00');
+    }
+
+    public function test_settling_a_run_takes_the_goods_not_taken_back_and_off_the_balance(): void
+    {
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $item = $order->items()->first();
+        $stock = (int) DB::table('products')->where('id', $item->product_id)->value('stock');
+
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", [
+            'status' => 'delivered', 'collected' => 20, 'refused' => [['order_item_id' => $item->id, 'quantity' => 1]],
+        ])->assertOk();
+        $this->assertSame('10.00', $order->fresh()->balanceDue());
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 20])->assertOk()
+            ->assertJsonPath('stops.0.return.waiting', false)
+            ->assertJsonPath('stops.0.order.due', '0.00');
+
+        $return = DB::table('return_orders')->where('order_id', $order->id)->first();
+        $this->assertSame('received', $return->status);
+        $this->assertSame($stock + 1, (int) DB::table('products')->where('id', $item->product_id)->value('stock'));
+
+        // The credit is on the order, once, and is not cash.
+        $credit = DB::table('order_payments')->where('order_id', $order->id)->where('reference', $return->return_number)->get();
+        $this->assertCount(1, $credit);
+        $this->assertSame('other', $credit[0]->method);
+        $this->assertSame('10.00', number_format((float) $credit[0]->amount, 2, '.', ''));
+        $this->assertSame('0.00', $order->fresh()->balanceDue());
+        $this->assertSame('30.00', number_format((float) $order->fresh()->amount_paid, 2, '.', ''));
+    }
+
+    public function test_goods_not_back_yet_stay_a_waiting_return_when_the_run_is_settled(): void
+    {
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $item = $order->items()->first();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", [
+            'status' => 'delivered', 'collected' => 20, 'refused' => [['order_item_id' => $item->id, 'quantity' => 1]],
+        ])->assertOk();
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 20, 'goods_back' => false])->assertOk()
+            ->assertJsonPath('stops.0.return.waiting', true);
+        $this->assertSame('pending', DB::table('return_orders')->where('order_id', $order->id)->value('status'));
+        $this->assertSame('10.00', $order->fresh()->balanceDue());
     }
 
     public function test_stops_can_be_put_in_driving_order_and_a_delivery_keeps_its_proof(): void

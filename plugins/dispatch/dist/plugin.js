@@ -1,4 +1,4 @@
-var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: d, Teleport: f, Text: p, TrackOpTypes: m, Transition: h, TransitionGroup: g, TriggerOpTypes: _, VueElement: v, __esModule: y, assertNumber: b, callWithAsyncErrorHandling: x, callWithErrorHandling: S, camelize: ee, capitalize: te, cloneVNode: ne, compatUtils: C, compile: w, computed: T, createApp: re, createBlock: E, createCommentVNode: D, createElementBlock: O, createElementVNode: k, createHydrationRenderer: ie, createPropsRestProxy: ae, createRenderer: oe, createSSRApp: se, createSlots: ce, createStaticVNode: A, createTextVNode: j, createVNode: M, customRef: le, defineAsyncComponent: ue, defineComponent: de, defineCustomElement: fe, defineEmits: pe, defineExpose: me, defineModel: N, defineOptions: P, defineProps: he, defineSSRCustomElement: ge, defineSlots: F, devtools: _e, effect: ve, effectScope: ye, getCurrentInstance: be, getCurrentScope: xe, getCurrentWatcher: Se, getTransitionRawChildren: Ce, guardReactiveProps: we, h: Te, handleError: Ee, hasInjectionContext: De, hydrate: Oe, hydrateOnIdle: ke, hydrateOnInteraction: Ae, hydrateOnMediaQuery: je, hydrateOnVisible: Me, initCustomFormatter: Ne, initDirectivesForSSR: Pe, inject: Fe, isMemoSame: Ie, isProxy: Le, isReactive: Re, isReadonly: ze, isRef: Be, isRuntimeOnly: Ve, isShallow: He, isVNode: Ue, markRaw: We, mergeDefaults: Ge, mergeModels: Ke, mergeProps: qe, nextTick: Je, nodeOps: Ye, normalizeClass: I, normalizeProps: Xe, normalizeStyle: Ze, onActivated: Qe, onBeforeMount: $e, onBeforeUnmount: et, onBeforeUpdate: tt, onDeactivated: nt, onErrorCaptured: rt, onMounted: L, onRenderTracked: it, onRenderTriggered: at, onScopeDispose: ot, onServerPrefetch: st, onUnmounted: ct, onUpdated: lt, onWatcherCleanup: ut, openBlock: R, patchProp: dt, popScopeId: ft, provide: pt, proxyRefs: mt, pushScopeId: ht, queuePostFlushCb: gt, reactive: z, readonly: _t, ref: B, registerRuntimeCompiler: vt, render: yt, renderList: V, renderSlot: bt, resolveComponent: xt, resolveDirective: St, resolveDynamicComponent: Ct, resolveFilter: wt, resolveTransitionHooks: Tt, setBlockTracking: Et, setDevtoolsHook: Dt, setTransitionHooks: Ot, shallowReactive: kt, shallowReadonly: At, shallowRef: jt, ssrContextKey: Mt, ssrUtils: Nt, stop: Pt, toDisplayString: H, toHandlerKey: Ft, toHandlers: It, toRaw: Lt, toRef: Rt, toRefs: zt, toValue: Bt, transformVNodeArgs: Vt, triggerRef: Ht, unref: U, useAttrs: Ut, useCssModule: Wt, useCssVars: Gt, useHost: Kt, useId: qt, useModel: Jt, useSSRContext: Yt, useShadowRoot: Xt, useSlots: Zt, useTemplateRef: Qt, useTransitionState: $t, vModelCheckbox: W, vModelDynamic: en, vModelRadio: tn, vModelSelect: G, vModelText: K, vShow: nn, version: rn, warn: an, watch: on, watchEffect: sn, watchPostEffect: cn, watchSyncEffect: ln, withAsyncContext: un, withCtx: dn, withDefaults: fn, withDirectives: q, withKeys: pn, withMemo: mn, withModifiers: J, withScopeId: hn } = window.Inventoros.Vue, Y = z({
+var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: d, Teleport: f, Text: p, TrackOpTypes: m, Transition: h, TransitionGroup: g, TriggerOpTypes: _, VueElement: v, __esModule: y, assertNumber: b, callWithAsyncErrorHandling: x, callWithErrorHandling: S, camelize: ee, capitalize: te, cloneVNode: ne, compatUtils: C, compile: w, computed: T, createApp: E, createBlock: D, createCommentVNode: O, createElementBlock: k, createElementVNode: A, createHydrationRenderer: re, createPropsRestProxy: ie, createRenderer: ae, createSSRApp: oe, createSlots: se, createStaticVNode: ce, createTextVNode: j, createVNode: M, customRef: N, defineAsyncComponent: le, defineComponent: ue, defineCustomElement: de, defineEmits: fe, defineExpose: pe, defineModel: me, defineOptions: P, defineProps: he, defineSSRCustomElement: ge, defineSlots: _e, devtools: F, effect: ve, effectScope: ye, getCurrentInstance: be, getCurrentScope: xe, getCurrentWatcher: Se, getTransitionRawChildren: Ce, guardReactiveProps: we, h: Te, handleError: Ee, hasInjectionContext: De, hydrate: Oe, hydrateOnIdle: ke, hydrateOnInteraction: Ae, hydrateOnMediaQuery: je, hydrateOnVisible: Me, initCustomFormatter: Ne, initDirectivesForSSR: Pe, inject: Fe, isMemoSame: Ie, isProxy: Le, isReactive: Re, isReadonly: ze, isRef: Be, isRuntimeOnly: Ve, isShallow: He, isVNode: Ue, markRaw: We, mergeDefaults: Ge, mergeModels: Ke, mergeProps: qe, nextTick: Je, nodeOps: Ye, normalizeClass: I, normalizeProps: Xe, normalizeStyle: Ze, onActivated: Qe, onBeforeMount: $e, onBeforeUnmount: et, onBeforeUpdate: tt, onDeactivated: nt, onErrorCaptured: rt, onMounted: L, onRenderTracked: it, onRenderTriggered: at, onScopeDispose: ot, onServerPrefetch: st, onUnmounted: ct, onUpdated: lt, onWatcherCleanup: ut, openBlock: R, patchProp: dt, popScopeId: ft, provide: pt, proxyRefs: mt, pushScopeId: ht, queuePostFlushCb: gt, reactive: z, readonly: _t, ref: B, registerRuntimeCompiler: vt, render: yt, renderList: V, renderSlot: bt, resolveComponent: xt, resolveDirective: St, resolveDynamicComponent: Ct, resolveFilter: wt, resolveTransitionHooks: Tt, setBlockTracking: Et, setDevtoolsHook: Dt, setTransitionHooks: Ot, shallowReactive: kt, shallowReadonly: At, shallowRef: jt, ssrContextKey: Mt, ssrUtils: Nt, stop: Pt, toDisplayString: H, toHandlerKey: Ft, toHandlers: It, toRaw: Lt, toRef: Rt, toRefs: zt, toValue: Bt, transformVNodeArgs: Vt, triggerRef: Ht, unref: U, useAttrs: Ut, useCssModule: Wt, useCssVars: Gt, useHost: Kt, useId: qt, useModel: Jt, useSSRContext: Yt, useShadowRoot: Xt, useSlots: Zt, useTemplateRef: Qt, useTransitionState: $t, vModelCheckbox: W, vModelDynamic: en, vModelRadio: tn, vModelSelect: G, vModelText: K, vShow: nn, version: rn, warn: an, watch: on, watchEffect: sn, watchPostEffect: cn, watchSyncEffect: ln, withAsyncContext: un, withCtx: dn, withDefaults: fn, withDirectives: q, withKeys: pn, withMemo: mn, withModifiers: J, withScopeId: hn } = window.Inventoros.Vue, Y = z({
 	dataUrl: "",
 	actionUrl: "",
 	currency: "USD",
@@ -149,75 +149,75 @@ var Cn = {
 			c.value = !1, e.ok ? (i.value = e.data.runs, a.value = e.data.summary || null) : o.value = e.error;
 		}
 		let u = () => Y.riders.filter((e) => e.is_active).length;
-		return on(r, l), L(l), (e, t) => (R(), O("div", null, [
-			k("div", Cn, [k("label", wn, [t[4] ||= k("span", null, "Show", -1), q(k("select", {
+		return on(r, l), L(l), (e, t) => (R(), k("div", null, [
+			A("div", Cn, [A("label", wn, [t[4] ||= A("span", null, "Show", -1), q(A("select", {
 				"onUpdate:modelValue": t[0] ||= (e) => r.value = e,
 				class: "dsp-select"
 			}, [...t[3] ||= [
-				k("option", { value: "active" }, "Loading and out for delivery", -1),
-				k("option", { value: "settled" }, "Settled", -1),
-				k("option", { value: "all" }, "All runs", -1)
-			]], 512), [[G, r.value]])]), U(Y).can.manage && u() ? (R(), O("button", {
+				A("option", { value: "active" }, "Loading and out for delivery", -1),
+				A("option", { value: "settled" }, "Settled", -1),
+				A("option", { value: "all" }, "All runs", -1)
+			]], 512), [[G, r.value]])]), U(Y).can.manage && u() ? (R(), k("button", {
 				key: 0,
 				type: "button",
 				class: "dsp-btn dsp-btn-primary",
 				onClick: t[1] ||= (e) => n("new")
-			}, " New run ")) : D("", !0)]),
-			o.value ? (R(), O("p", Tn, H(o.value), 1)) : D("", !0),
-			a.value && (a.value.runs_out || Number(a.value.balance) !== 0) ? (R(), O("div", En, [
-				k("div", Dn, [
-					t[5] ||= k("span", null, "Out now", -1),
-					k("strong", null, H(a.value.runs_out), 1),
-					t[6] ||= k("small", null, "run(s) on the road", -1)
+			}, " New run ")) : O("", !0)]),
+			o.value ? (R(), k("p", Tn, H(o.value), 1)) : O("", !0),
+			a.value && (a.value.runs_out || Number(a.value.balance) !== 0) ? (R(), k("div", En, [
+				A("div", Dn, [
+					t[5] ||= A("span", null, "Out now", -1),
+					A("strong", null, H(a.value.runs_out), 1),
+					t[6] ||= A("small", null, "run(s) on the road", -1)
 				]),
-				k("div", On, [
-					t[7] ||= k("span", null, "Stops left", -1),
-					k("strong", null, H(a.value.stops_left), 1),
-					k("small", null, H(a.value.stops_done) + " done", 1)
+				A("div", On, [
+					t[7] ||= A("span", null, "Stops left", -1),
+					A("strong", null, H(a.value.stops_left), 1),
+					A("small", null, H(a.value.stops_done) + " done", 1)
 				]),
-				k("div", kn, [
-					t[8] ||= k("span", null, "Cash in hand", -1),
-					k("strong", null, H(U(Q)(a.value.cash_in_hand)), 1),
-					t[9] ||= k("small", null, "collected, not handed in yet", -1)
+				A("div", kn, [
+					t[8] ||= A("span", null, "Cash in hand", -1),
+					A("strong", null, H(U(Q)(a.value.cash_in_hand)), 1),
+					t[9] ||= A("small", null, "collected, not handed in yet", -1)
 				]),
-				Number(a.value.balance) === 0 ? D("", !0) : (R(), O("div", An, [
-					k("span", null, H(U(Y).can.manage ? "Rider balances" : "Your balance"), 1),
-					k("strong", { class: I(Number(a.value.balance) > 0 ? "dsp-neg" : "") }, H(U(Q)(Math.abs(Number(a.value.balance)))), 3),
-					U(Y).can.manage ? (R(), O("small", jn, H(Number(a.value.balance) > 0 ? "owed to the company" : "owed to riders"), 1)) : (R(), O("small", Mn, H(Number(a.value.balance) > 0 ? "you owe the company" : "the company owes you"), 1))
+				Number(a.value.balance) === 0 ? O("", !0) : (R(), k("div", An, [
+					A("span", null, H(U(Y).can.manage ? "Rider balances" : "Your balance"), 1),
+					A("strong", { class: I(Number(a.value.balance) > 0 ? "dsp-neg" : "") }, H(U(Q)(Math.abs(Number(a.value.balance)))), 3),
+					U(Y).can.manage ? (R(), k("small", jn, H(Number(a.value.balance) > 0 ? "owed to the company" : "owed to riders"), 1)) : (R(), k("small", Mn, H(Number(a.value.balance) > 0 ? "you owe the company" : "the company owes you"), 1))
 				]))
-			])) : D("", !0),
-			U(Y).can.manage && !u() ? (R(), O("div", Nn, [
-				t[10] ||= k("h2", null, "Add a rider first", -1),
-				t[11] ||= k("p", { class: "dsp-muted" }, "A run needs a rider to carry it. Add your riders, and their vehicles if you want them on the load sheet.", -1),
-				k("button", {
+			])) : O("", !0),
+			U(Y).can.manage && !u() ? (R(), k("div", Nn, [
+				t[10] ||= A("h2", null, "Add a rider first", -1),
+				t[11] ||= A("p", { class: "dsp-muted" }, "A run needs a rider to carry it. Add your riders, and their vehicles if you want them on the load sheet.", -1),
+				A("button", {
 					type: "button",
 					class: "dsp-btn dsp-btn-primary",
 					style: { "margin-top": "12px" },
 					onClick: t[2] ||= (e) => n("riders")
 				}, "Add riders")
-			])) : (R(), O("div", Pn, [c.value ? (R(), O("p", Fn, "Loading...")) : i.value.length ? (R(), O("div", Ln, [k("table", Rn, [t[12] ||= k("thead", null, [k("tr", null, [
-				k("th", null, "Run"),
-				k("th", null, "Date"),
-				k("th", null, "Rider"),
-				k("th", null, "Vehicle"),
-				k("th", null, "Status"),
-				k("th", { class: "dsp-num" }, "Stops"),
-				k("th", { class: "dsp-num" }, "Left"),
-				k("th", { class: "dsp-num" }, "Cash collected")
-			])], -1), k("tbody", null, [(R(!0), O(s, null, V(i.value, (e) => (R(), O("tr", { key: e.id }, [
-				k("td", null, [k("button", {
+			])) : (R(), k("div", Pn, [c.value ? (R(), k("p", Fn, "Loading...")) : i.value.length ? (R(), k("div", Ln, [A("table", Rn, [t[12] ||= A("thead", null, [A("tr", null, [
+				A("th", null, "Run"),
+				A("th", null, "Date"),
+				A("th", null, "Rider"),
+				A("th", null, "Vehicle"),
+				A("th", null, "Status"),
+				A("th", { class: "dsp-num" }, "Stops"),
+				A("th", { class: "dsp-num" }, "Left"),
+				A("th", { class: "dsp-num" }, "Cash collected")
+			])], -1), A("tbody", null, [(R(!0), k(s, null, V(i.value, (e) => (R(), k("tr", { key: e.id }, [
+				A("td", null, [A("button", {
 					type: "button",
 					class: "dsp-link",
 					onClick: (t) => n("open", e.id)
 				}, H(e.number), 9, zn)]),
-				k("td", null, H(e.date), 1),
-				k("td", null, H(e.rider), 1),
-				k("td", null, H(e.vehicle || ""), 1),
-				k("td", null, [k("span", { class: I(["dsp-badge", U(bn)[e.status]]) }, H(U(yn)[e.status]), 3)]),
-				k("td", Bn, H(e.stops), 1),
-				k("td", Vn, H(e.pending), 1),
-				k("td", Hn, H(U(Q)(e.collected)), 1)
-			]))), 128))])])])) : (R(), O("p", In, H(U(Y).can.manage ? "No runs here yet. Press New run to send orders out." : "No runs are assigned to you right now."), 1))]))
+				A("td", null, H(e.date), 1),
+				A("td", null, H(e.rider), 1),
+				A("td", null, H(e.vehicle || ""), 1),
+				A("td", null, [A("span", { class: I(["dsp-badge", U(bn)[e.status]]) }, H(U(yn)[e.status]), 3)]),
+				A("td", Bn, H(e.stops), 1),
+				A("td", Vn, H(e.pending), 1),
+				A("td", Hn, H(U(Q)(e.collected)), 1)
+			]))), 128))])])])) : (R(), k("p", In, H(U(Y).can.manage ? "No runs here yet. Press New run to send orders out." : "No runs are assigned to you right now."), 1))]))
 		]));
 	}
 }, Wn = { class: "dsp-head" }, Gn = {
@@ -287,82 +287,82 @@ var Cn = {
 			});
 			p.value = !1, e.ok ? r("saved", e.data.run.id) : d.value = e.error;
 		}
-		return L(y), (t, n) => (R(), O("form", {
+		return L(y), (t, n) => (R(), k("form", {
 			class: "dsp-card",
 			style: { "margin-top": "16px" },
 			onSubmit: J(b, ["prevent"])
 		}, [
-			k("div", Wn, [k("h2", null, H(e.runId ? "Add orders to the run" : "New run"), 1), k("button", {
+			A("div", Wn, [A("h2", null, H(e.runId ? "Add orders to the run" : "New run"), 1), A("button", {
 				type: "button",
 				class: "dsp-btn dsp-btn-small",
 				onClick: n[0] ||= (e) => r("cancel")
 			}, "Cancel")]),
-			e.runId ? D("", !0) : (R(), O("div", Gn, [
-				k("label", Kn, [n[7] ||= k("span", null, "Date", -1), q(k("input", {
+			e.runId ? O("", !0) : (R(), k("div", Gn, [
+				A("label", Kn, [n[7] ||= A("span", null, "Date", -1), q(A("input", {
 					"onUpdate:modelValue": n[1] ||= (e) => o.date = e,
 					type: "date",
 					class: "dsp-input",
 					required: ""
 				}, null, 512), [[K, o.date]])]),
-				k("label", qn, [n[8] ||= k("span", null, "Rider", -1), q(k("select", {
+				A("label", qn, [n[8] ||= A("span", null, "Rider", -1), q(A("select", {
 					"onUpdate:modelValue": n[2] ||= (e) => o.rider_id = e,
 					class: "dsp-select",
 					required: ""
-				}, [(R(!0), O(s, null, V(i.value, (e) => (R(), O("option", {
+				}, [(R(!0), k(s, null, V(i.value, (e) => (R(), k("option", {
 					key: e.id,
 					value: e.id
 				}, H(e.name), 9, Jn))), 128))], 512), [[G, o.rider_id]])]),
-				k("label", Yn, [n[10] ||= k("span", null, "Vehicle (optional)", -1), q(k("select", {
+				A("label", Yn, [n[10] ||= A("span", null, "Vehicle (optional)", -1), q(A("select", {
 					"onUpdate:modelValue": n[3] ||= (e) => o.vehicle_id = e,
 					class: "dsp-select"
-				}, [n[9] ||= k("option", { value: null }, "None", -1), (R(!0), O(s, null, V(a.value, (e) => (R(), O("option", {
+				}, [n[9] ||= A("option", { value: null }, "None", -1), (R(!0), k(s, null, V(a.value, (e) => (R(), k("option", {
 					key: e.id,
 					value: e.id
 				}, H(e.name) + H(e.plate ? ` (${e.plate})` : ""), 9, Xn))), 128))], 512), [[G, o.vehicle_id]])]),
-				k("label", Zn, [n[11] ||= k("span", null, "Note (optional)", -1), q(k("input", {
+				A("label", Zn, [n[11] ||= A("span", null, "Note (optional)", -1), q(A("input", {
 					"onUpdate:modelValue": n[4] ||= (e) => o.notes = e,
 					type: "text",
 					class: "dsp-input",
 					maxlength: "500"
 				}, null, 512), [[K, o.notes]])])
 			])),
-			n[19] ||= k("h3", null, "Orders to send", -1),
-			f.value ? (R(), O("p", Qn, "Loading...")) : c.value.length ? (R(), O(s, { key: 3 }, [k("label", er, [n[12] ||= k("span", null, "Find an order", -1), q(k("input", {
+			n[19] ||= A("h3", null, "Orders to send", -1),
+			f.value ? (R(), k("p", Qn, "Loading...")) : c.value.length ? (R(), k(s, { key: 3 }, [A("label", er, [n[12] ||= A("span", null, "Find an order", -1), q(A("input", {
 				"onUpdate:modelValue": n[5] ||= (e) => u.value = e,
 				type: "search",
 				class: "dsp-input",
 				placeholder: "Order number, customer or address"
-			}, null, 512), [[K, u.value]])]), k("div", tr, [k("table", nr, [k("thead", null, [k("tr", null, [
-				k("th", null, [k("input", {
+			}, null, 512), [[K, u.value]])]), A("div", tr, [A("table", nr, [A("thead", null, [A("tr", null, [
+				A("th", null, [A("input", {
 					type: "checkbox",
 					class: "dsp-check",
 					checked: _.value,
 					"aria-label": "Select all shown orders",
 					onChange: v
 				}, null, 40, rr)]),
-				n[13] ||= k("th", null, "Order", -1),
-				n[14] ||= k("th", null, "Customer", -1),
-				n[15] ||= k("th", null, "Address", -1),
-				n[16] ||= k("th", null, "Status", -1),
-				n[17] ||= k("th", { class: "dsp-num" }, "Items", -1),
-				n[18] ||= k("th", { class: "dsp-num" }, "To collect", -1)
-			])]), k("tbody", null, [(R(!0), O(s, null, V(m.value, (e) => (R(), O("tr", { key: e.id }, [
-				k("td", null, [q(k("input", {
+				n[13] ||= A("th", null, "Order", -1),
+				n[14] ||= A("th", null, "Customer", -1),
+				n[15] ||= A("th", null, "Address", -1),
+				n[16] ||= A("th", null, "Status", -1),
+				n[17] ||= A("th", { class: "dsp-num" }, "Items", -1),
+				n[18] ||= A("th", { class: "dsp-num" }, "To collect", -1)
+			])]), A("tbody", null, [(R(!0), k(s, null, V(m.value, (e) => (R(), k("tr", { key: e.id }, [
+				A("td", null, [q(A("input", {
 					"onUpdate:modelValue": n[6] ||= (e) => l.value = e,
 					type: "checkbox",
 					class: "dsp-check",
 					value: e.id,
 					"aria-label": `Select order ${e.number}`
 				}, null, 8, ir), [[W, l.value]])]),
-				k("td", null, H(e.number), 1),
-				k("td", null, [j(H(e.customer), 1), e.phone ? (R(), O("div", ar, H(e.phone), 1)) : D("", !0)]),
-				k("td", null, H(e.address || ""), 1),
-				k("td", null, H(e.status), 1),
-				k("td", or, H(e.items_count), 1),
-				k("td", sr, H(U(Q)(e.due)), 1)
-			]))), 128))])])])], 64)) : (R(), O("p", $n, " No orders are waiting for delivery. Orders that are pending, processing or shipped appear here; counter sales and orders already on a run do not. ")),
-			d.value ? (R(), O("p", cr, H(d.value), 1)) : D("", !0),
-			k("div", lr, [k("span", null, H(l.value.length) + " selected, " + H(U(Q)(g.value)) + " to collect", 1), k("button", {
+				A("td", null, H(e.number), 1),
+				A("td", null, [j(H(e.customer), 1), e.phone ? (R(), k("div", ar, H(e.phone), 1)) : O("", !0)]),
+				A("td", null, H(e.address || ""), 1),
+				A("td", null, H(e.status), 1),
+				A("td", or, H(e.items_count), 1),
+				A("td", sr, H(U(Q)(e.due)), 1)
+			]))), 128))])])])], 64)) : (R(), k("p", $n, " No orders are waiting for delivery. Orders that are pending, processing or shipped appear here; counter sales and orders already on a run do not. ")),
+			d.value ? (R(), k("p", cr, H(d.value), 1)) : O("", !0),
+			A("div", lr, [A("span", null, H(l.value.length) + " selected, " + H(U(Q)(g.value)) + " to collect", 1), A("button", {
 				type: "submit",
 				class: "dsp-btn dsp-btn-primary",
 				disabled: p.value || !l.value.length || !e.runId && !o.rider_id
@@ -407,7 +407,7 @@ var Cn = {
 		}
 		return L(() => {
 			i = r.value.getContext("2d"), i.lineWidth = 2.5, i.lineCap = "round", i.lineJoin = "round", i.strokeStyle = "#111111", c();
-		}), (e, t) => (R(), O("div", fr, [k("canvas", {
+		}), (e, t) => (R(), k("div", fr, [A("canvas", {
 			ref_key: "canvas",
 			ref: r,
 			width: "600",
@@ -420,7 +420,7 @@ var Cn = {
 			onPointerup: d,
 			onPointercancel: d,
 			onPointerleave: d
-		}, null, 544), k("button", {
+		}, null, 544), A("button", {
 			type: "button",
 			class: "dsp-btn dsp-btn-small",
 			style: { "margin-top": "6px" },
@@ -468,133 +468,143 @@ var Cn = {
 	style: { "margin-top": "12px" }
 }, Yr = { class: "dsp-field" }, Xr = { class: "dsp-field" }, Zr = ["required"], Qr = {
 	key: 0,
+	style: { "margin-top": "12px" }
+}, $r = { style: {
+	display: "flex",
+	gap: "8px",
+	"align-items": "center"
+} }, ei = {
+	class: "dsp-small",
+	style: { "margin-top": "4px" }
+}, ti = {
+	key: 1,
 	class: "dsp-neg",
 	style: { "margin-top": "8px" }
-}, $r = ["disabled"], ei = {
+}, ni = ["disabled"], ri = {
 	class: "dsp-stops dsp-noprint",
 	style: { "margin-top": "16px" }
-}, ti = {
+}, ii = {
 	key: 0,
 	class: "dsp-muted"
-}, ni = { class: "dsp-stop-top" }, ri = ["href"], ii = {
+}, ai = { class: "dsp-stop-top" }, oi = ["href"], si = {
 	key: 0,
 	class: "dsp-muted"
-}, ai = {
+}, ci = {
 	key: 1,
 	class: "dsp-due"
-}, oi = {
+}, li = {
 	key: 2,
 	class: "dsp-contact"
-}, si = ["href"], ci = ["href"], li = ["href"], ui = ["href"], di = ["onSubmit"], fi = { class: "dsp-field" }, pi = {
+}, ui = ["href"], di = ["href"], fi = ["href"], pi = ["href"], mi = ["onSubmit"], hi = { class: "dsp-field" }, gi = {
 	class: "dsp-row",
 	style: { "margin-top": "8px" }
-}, mi = ["disabled"], hi = ["onClick"], gi = {
+}, _i = ["disabled"], vi = ["onClick"], yi = {
 	key: 4,
 	class: "dsp-small"
-}, _i = ["onClick"], vi = { class: "dsp-muted dsp-small" }, yi = {
+}, bi = ["onClick"], xi = { class: "dsp-muted dsp-small" }, Si = {
 	key: 5,
 	class: "dsp-due"
-}, bi = {
+}, Ci = {
 	key: 6,
 	class: "dsp-due"
-}, xi = {
+}, wi = {
 	key: 7,
 	class: "dsp-neg"
-}, Si = {
+}, Ti = {
 	key: 8,
 	class: "dsp-muted"
-}, Ci = {
+}, Ei = {
 	key: 9,
 	class: "dsp-small"
-}, wi = ["onClick"], Ti = ["src", "alt"], Ei = {
+}, Di = ["onClick"], Oi = ["src", "alt"], ki = {
 	key: 11,
 	class: "dsp-muted"
-}, Di = {
+}, Ai = {
 	key: 12,
 	class: "dsp-small"
-}, Oi = ["href"], ki = { class: "dsp-grid" }, Ai = {
+}, ji = ["href"], Mi = { class: "dsp-grid" }, Ni = {
 	key: 0,
 	class: "dsp-field"
-}, ji = {
+}, Pi = {
 	class: "dsp-row",
 	style: {
 		gap: "6px",
 		"margin-top": "6px"
 	}
-}, Mi = ["onClick"], Ni = {
+}, Fi = ["onClick"], Ii = {
 	key: 1,
 	class: "dsp-field"
-}, Pi = ["value"], Fi = {
+}, Li = ["value"], Ri = {
 	key: 2,
 	class: "dsp-field"
-}, Ii = {
+}, zi = {
 	key: 3,
 	class: "dsp-field"
-}, Li = { class: "dsp-field" }, Ri = ["required"], zi = {
+}, Bi = { class: "dsp-field" }, Vi = ["required"], Hi = {
 	class: "dsp-field",
 	style: { "margin-top": "12px" }
-}, Bi = { style: {
+}, Ui = { style: {
 	display: "flex",
 	gap: "8px",
 	"align-items": "center",
 	"margin-top": "12px",
 	"min-height": "44px",
 	cursor: "pointer"
-} }, Vi = {
+} }, Wi = {
 	key: 0,
-	style: { "margin-top": "8px" }
-}, Hi = {
-	class: "dsp-grid",
-	style: { "margin-top": "8px" }
-}, Ui = ["onUpdate:modelValue", "max"], Wi = {
-	key: 1,
-	class: "dsp-muted dsp-small",
 	style: { "margin-top": "8px" }
 }, Gi = {
+	class: "dsp-grid",
+	style: { "margin-top": "8px" }
+}, Ki = ["onUpdate:modelValue", "max"], qi = {
 	key: 1,
 	class: "dsp-muted dsp-small",
 	style: { "margin-top": "8px" }
-}, Ki = { class: "dsp-stop-actions" }, qi = ["disabled"], Ji = { class: "dsp-grid" }, Yi = { class: "dsp-field" }, Xi = { class: "dsp-field" }, Zi = ["value"], Qi = {
+}, Ji = {
+	key: 1,
+	class: "dsp-muted dsp-small",
+	style: { "margin-top": "8px" }
+}, Yi = { class: "dsp-stop-actions" }, Xi = ["disabled"], Zi = { class: "dsp-grid" }, Qi = { class: "dsp-field" }, $i = { class: "dsp-field" }, ea = ["value"], ta = {
 	key: 0,
 	class: "dsp-field"
-}, $i = { class: "dsp-field" }, ea = { class: "dsp-stop-actions" }, ta = ["disabled"], na = {
+}, na = { class: "dsp-field" }, ra = { class: "dsp-stop-actions" }, ia = ["disabled"], aa = {
 	key: 15,
 	class: "dsp-stop-actions"
-}, ra = ["onClick"], ia = ["onClick"], aa = ["onClick"], oa = [
+}, oa = ["onClick"], sa = ["onClick"], ca = ["onClick"], la = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], sa = [
+], ua = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], ca = {
+], da = {
 	key: 16,
 	class: "dsp-stop-actions"
-}, la = ["disabled", "onClick"], ua = [
+}, fa = ["disabled", "onClick"], pa = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], da = [
+], ma = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], fa = {
+], ha = {
 	key: 17,
 	class: "dsp-stop-actions"
-}, pa = ["disabled", "onClick"], ma = {
+}, ga = ["disabled", "onClick"], _a = {
 	key: 18,
 	class: "dsp-stop-actions"
-}, ha = ["disabled", "onClick"], ga = {
+}, va = ["disabled", "onClick"], ya = {
 	class: "dsp-card dsp-print dsp-sheet",
 	style: { "margin-top": "16px" }
-}, _a = { key: 0 }, va = {
+}, ba = { key: 0 }, xa = {
 	class: "dsp-table-wrap",
 	style: { "margin-top": "12px" }
-}, ya = { class: "dsp-table" }, ba = {
+}, Sa = { class: "dsp-table" }, Ca = {
 	key: 0,
 	class: "dsp-small"
-}, xa = { class: "dsp-num" }, Sa = { colspan: "5" }, Ca = { class: "dsp-num" }, wa = {
+}, wa = { class: "dsp-num" }, Ta = { colspan: "5" }, Ea = { class: "dsp-num" }, Da = {
 	__name: "RunDetail",
 	props: { id: {
 		type: Number,
@@ -619,7 +629,8 @@ var Cn = {
 		}), p = z({}), m = z({
 			open: !1,
 			cash_handed: "",
-			note: ""
+			note: "",
+			goods_back: !0
 		}), h = z({
 			id: null,
 			collected: "",
@@ -634,27 +645,27 @@ var Cn = {
 			cash: "Cash",
 			bank_transfer: "Bank transfer",
 			cheque: "Cheque"
-		}, v = T(() => Y.can.manage), y = T(() => i.value?.status === "out" && (Y.can.manage || Y.can.deliver)), b = T(() => Number(m.cash_handed || 0) - Number(i.value?.cash || 0)), x = T(() => Number(i.value?.collected || 0) - Number(i.value?.cash || 0)), S = T(() => i.value?.status === "out" && i.value.pending === i.value.stops), ee = T(() => Y.riders.filter((e) => e.is_active && e.id !== i.value?.rider_id)), te = T(() => Y.vehicles.filter((e) => e.is_active));
-		function ne(e) {
+		}, v = T(() => Y.can.manage), y = T(() => i.value?.status === "out" && (Y.can.manage || Y.can.deliver)), b = T(() => a.value.filter((e) => e.return?.waiting)), x = T(() => Number(m.cash_handed || 0) - Number(i.value?.cash || 0)), S = T(() => Number(i.value?.collected || 0) - Number(i.value?.cash || 0)), ee = T(() => i.value?.status === "out" && i.value.pending === i.value.stops), te = T(() => Y.riders.filter((e) => e.is_active && e.id !== i.value?.rider_id)), ne = T(() => Y.vehicles.filter((e) => e.is_active));
+		function C(e) {
 			i.value = e.run, a.value = e.stops;
 		}
-		async function C() {
+		async function w() {
 			let e = await X(`runs/${n.id}`);
-			e.ok ? ne(e.data) : o.value = e.error;
+			e.ok ? C(e.data) : o.value = e.error;
 		}
-		async function w(e, t, n) {
+		async function E(e, t, n) {
 			o.value = "", c.value = "", u.value = !0;
 			let r = await Z(e, t);
-			return u.value = !1, r.ok ? (ne(r.data), c.value = typeof n == "function" ? n(r.data) : n, !0) : (o.value = r.error, !1);
+			return u.value = !1, r.ok ? (C(r.data), c.value = typeof n == "function" ? n(r.data) : n, !0) : (o.value = r.error, !1);
 		}
 		async function re() {
-			await $(`Send ${i.value.number} out? Its ${i.value.stops} order(s) will be marked shipped.`, { danger: !1 }) && await w(`runs/${n.id}/dispatch`, {}, "The run is out for delivery.");
+			await $(`Send ${i.value.number} out? Its ${i.value.stops} order(s) will be marked shipped.`, { danger: !1 }) && await E(`runs/${n.id}/dispatch`, {}, "The run is out for delivery.");
 		}
 		async function ie() {
-			await $(`Cancel ${i.value.number}? Its orders go back to the waiting list.`) && await w(`runs/${n.id}/cancel`, {}, "Run cancelled.");
+			await $(`Cancel ${i.value.number}? Its orders go back to the waiting list.`) && await E(`runs/${n.id}/cancel`, {}, "Run cancelled.");
 		}
 		async function ae() {
-			await $(`Call ${i.value.number} back? It returns to loading, where you can change its orders or cancel it. The orders stay marked shipped.`, { danger: !1 }) && await w(`runs/${n.id}/recall`, {}, "The run is back in loading.");
+			await $(`Call ${i.value.number} back? It returns to loading, where you can change its orders or cancel it. The orders stay marked shipped.`, { danger: !1 }) && await E(`runs/${n.id}/recall`, {}, "The run is back in loading.");
 		}
 		function oe() {
 			o.value = "", c.value = "", Object.assign(g, {
@@ -664,15 +675,15 @@ var Cn = {
 			});
 		}
 		async function se() {
-			await w(`runs/${n.id}/handover`, {
+			await E(`runs/${n.id}/handover`, {
 				rider_id: g.rider_id,
 				vehicle_id: g.vehicle_id || null
 			}, (e) => e.moved ? `${e.moved.stops} stop(s) moved to new run ${e.moved.number} for ${e.moved.rider}. Settle this run with ${i.value.rider} for the stops already done.` : `The run now belongs to ${i.value.rider}.`) && (g.open = !1);
 		}
 		async function ce(e) {
-			await $(`Take order ${e.order?.number} off this run?`) && await w(`stops/${e.id}/remove`, {}, "Order taken off the run.");
+			await $(`Take order ${e.order?.number} off this run?`) && await E(`stops/${e.id}/remove`, {}, "Order taken off the run.");
 		}
-		function A(e, t) {
+		function N(e, t) {
 			o.value = "", c.value = "", Object.assign(d, {
 				id: e.id,
 				status: t,
@@ -695,7 +706,7 @@ var Cn = {
 		async function ue(e) {
 			u.value = !0;
 			let t = await Z(`customers/${e.order.customer_id}/note`, { note: f.text || null });
-			u.value = !1, t.ok ? (f.stop = null, c.value = "Delivery note saved. It will show on every delivery to this customer.", C()) : o.value = t.error;
+			u.value = !1, t.ok ? (f.stop = null, c.value = "Delivery note saved. It will show on every delivery to this customer.", w()) : o.value = t.error;
 		}
 		async function de(e) {
 			if (p[e.id]) {
@@ -727,26 +738,26 @@ var Cn = {
 			});
 		}
 		let pe = (e) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e)}`, me = (e) => `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lng}`;
-		function N(e) {
+		function P(e) {
 			let t = String(e || "").replace(/\D/g, "");
 			return t.length < 9 ? "" : t.startsWith("00") ? t.slice(2) : t.startsWith("0") ? `92${t.slice(1)}` : t;
 		}
-		let P = (e, t) => `https://wa.me/${N(e)}?text=${encodeURIComponent(t)}`;
-		function he(e) {
+		let he = (e, t) => `https://wa.me/${P(e)}?text=${encodeURIComponent(t)}`;
+		function ge(e) {
 			let t = Number(e.order?.due || 0);
 			return `Assalam o Alaikum. Your order ${e.order?.number} from ${Y.organization} is on the way with our rider ${i.value.rider}.` + (t > 0 ? ` Amount to pay: ${Q(t)}.` : "");
 		}
-		function ge(e) {
+		function _e(e) {
 			let t = [`${Y.organization}: delivery receipt`, `Order ${e.order?.number}, delivered ${String(e.done_at || "").slice(0, 10)}`];
 			return (e.order?.items || []).forEach((e) => t.push(`${e.quantity} x ${e.name}`)), e.refused && t.push(`Not taken: ${e.refused}`), t.push(`Received: ${Q(e.collected)}${Number(e.collected) > 0 ? ` (${_[e.method] || e.method})` : ""}`), Number(e.order?.due || 0) > 0 && t.push(`Balance: ${Q(e.order.due)}`), e.received_by && t.push(`Received by: ${e.received_by}`), t.push("Thank you."), t.join("\n");
 		}
 		async function F(e, t) {
-			await w(`stops/${e.id}/move`, { direction: t }, "");
+			await E(`stops/${e.id}/move`, { direction: t }, "");
 		}
-		async function _e() {
+		async function ve() {
 			u.value = !0;
 			let e = await fe();
-			await w(`stops/${d.id}/result`, {
+			await E(`stops/${d.id}/result`, {
 				status: d.status,
 				received_by: d.status === "delivered" && d.received_by || null,
 				signature: d.status === "delivered" && d.signature || null,
@@ -762,23 +773,25 @@ var Cn = {
 				note: d.note || null
 			}, d.status === "delivered" ? "Marked delivered." : "Marked. The order can go on another run.") && (d.id = null);
 		}
-		async function ve(e) {
-			await w(`stops/${e.id}/reopen`, {}, "The stop is back on the list.");
+		async function ye(e) {
+			await E(`stops/${e.id}/reopen`, {}, "The stop is back on the list.");
 		}
-		function ye() {
+		function be() {
 			o.value = "", c.value = "", Object.assign(m, {
 				open: !0,
 				cash_handed: String(Number(i.value.cash || 0)),
-				note: ""
+				note: "",
+				goods_back: !0
 			});
 		}
-		async function be() {
-			await w(`runs/${n.id}/settle`, {
+		async function xe() {
+			await E(`runs/${n.id}/settle`, {
 				cash_handed: m.cash_handed,
-				note: m.note || null
+				note: m.note || null,
+				goods_back: m.goods_back
 			}, "Run settled.") && (m.open = !1, vn());
 		}
-		function xe(e) {
+		function Se(e) {
 			o.value = "", c.value = "", d.id = null, Object.assign(h, {
 				id: e.id,
 				collected: String(Number(e.collected || 0)),
@@ -787,335 +800,340 @@ var Cn = {
 				note: ""
 			});
 		}
-		async function Se() {
-			await w(`stops/${h.id}/correct`, {
+		async function Ce() {
+			await E(`stops/${h.id}/correct`, {
 				collected: h.collected === "" ? 0 : h.collected,
 				method: h.method,
 				reference: h.method === "cash" ? null : h.reference || null,
 				note: h.note
 			}, "Payment corrected. The order payment was replaced.") && (h.id = null);
 		}
-		function Ce() {
-			l.value = !1, c.value = "Orders added.", C();
+		function we() {
+			l.value = !1, c.value = "Orders added.", w();
 		}
-		let we = () => window.print();
-		return L(C), (e, t) => (R(), O("div", mr, [
-			k("button", {
+		let Te = () => window.print();
+		return L(w), (e, t) => (R(), k("div", mr, [
+			A("button", {
 				type: "button",
 				class: "dsp-link dsp-noprint",
 				onClick: t[0] ||= (e) => r("back")
 			}, "← All runs"),
-			o.value ? (R(), O("p", hr, H(o.value), 1)) : D("", !0),
-			c.value ? (R(), O("p", gr, H(c.value), 1)) : D("", !0),
-			!i.value && !o.value ? (R(), O("p", _r, "Loading...")) : D("", !0),
-			i.value ? (R(), O(s, { key: 3 }, [l.value ? (R(), E(dr, {
+			o.value ? (R(), k("p", hr, H(o.value), 1)) : O("", !0),
+			c.value ? (R(), k("p", gr, H(c.value), 1)) : O("", !0),
+			!i.value && !o.value ? (R(), k("p", _r, "Loading...")) : O("", !0),
+			i.value ? (R(), k(s, { key: 3 }, [l.value ? (R(), D(dr, {
 				key: 0,
 				"run-id": i.value.id,
-				onSaved: Ce,
+				onSaved: we,
 				onCancel: t[1] ||= (e) => l.value = !1
-			}, null, 8, ["run-id"])) : (R(), O(s, { key: 1 }, [
-				k("div", vr, [k("h2", yr, [j(H(i.value.number) + " ", 1), k("span", { class: I(["dsp-badge", U(bn)[i.value.status]]) }, H(U(yn)[i.value.status]), 3)]), k("div", br, [
-					k("button", {
+			}, null, 8, ["run-id"])) : (R(), k(s, { key: 1 }, [
+				A("div", vr, [A("h2", yr, [j(H(i.value.number) + " ", 1), A("span", { class: I(["dsp-badge", U(bn)[i.value.status]]) }, H(U(yn)[i.value.status]), 3)]), A("div", br, [
+					A("button", {
 						type: "button",
 						class: "dsp-btn",
-						onClick: we
+						onClick: Te
 					}, "Print load sheet"),
-					v.value && i.value.status === "open" ? (R(), O(s, { key: 0 }, [
-						k("button", {
+					v.value && i.value.status === "open" ? (R(), k(s, { key: 0 }, [
+						A("button", {
 							type: "button",
 							class: "dsp-btn",
 							onClick: t[2] ||= (e) => l.value = !0
 						}, "Add orders"),
-						k("button", {
+						A("button", {
 							type: "button",
 							class: "dsp-btn dsp-btn-danger",
 							disabled: u.value,
 							onClick: ie
 						}, "Cancel run", 8, xr),
-						k("button", {
+						A("button", {
 							type: "button",
 							class: "dsp-btn dsp-btn-primary",
 							disabled: u.value || !i.value.stops,
 							onClick: re
 						}, "Send out", 8, Sr)
-					], 64)) : D("", !0),
-					v.value && i.value.status === "out" && !m.open && !g.open ? (R(), O(s, { key: 1 }, [S.value ? (R(), O("button", {
+					], 64)) : O("", !0),
+					v.value && i.value.status === "out" && !m.open && !g.open ? (R(), k(s, { key: 1 }, [ee.value ? (R(), k("button", {
 						key: 0,
 						type: "button",
 						class: "dsp-btn",
 						disabled: u.value,
 						onClick: ae
-					}, "Call back", 8, Cr)) : D("", !0), i.value.pending > 0 ? (R(), O("button", {
+					}, "Call back", 8, Cr)) : O("", !0), i.value.pending > 0 ? (R(), k("button", {
 						key: 1,
 						type: "button",
 						class: "dsp-btn",
 						disabled: u.value,
 						onClick: oe
-					}, "Hand over", 8, wr)) : D("", !0)], 64)) : D("", !0),
-					v.value && i.value.status === "out" && !m.open ? (R(), O("button", {
+					}, "Hand over", 8, wr)) : O("", !0)], 64)) : O("", !0),
+					v.value && i.value.status === "out" && !m.open ? (R(), k("button", {
 						key: 2,
 						type: "button",
 						class: "dsp-btn dsp-btn-primary",
 						disabled: i.value.pending > 0,
 						title: i.value.pending > 0 ? "Mark every stop first" : "",
-						onClick: ye
-					}, " Settle cash ", 8, Tr)) : D("", !0)
+						onClick: be
+					}, " Settle cash ", 8, Tr)) : O("", !0)
 				])]),
-				k("div", Er, [
-					k("div", Dr, [
-						t[24] ||= k("span", null, "Rider", -1),
-						k("strong", null, H(i.value.rider), 1),
-						k("small", null, H(i.value.vehicle || "No vehicle") + " · " + H(i.value.date), 1)
+				A("div", Er, [
+					A("div", Dr, [
+						t[25] ||= A("span", null, "Rider", -1),
+						A("strong", null, H(i.value.rider), 1),
+						A("small", null, H(i.value.vehicle || "No vehicle") + " · " + H(i.value.date), 1)
 					]),
-					k("div", Or, [
-						t[25] ||= k("span", null, "Stops", -1),
-						k("strong", null, H(i.value.stops), 1),
-						k("small", null, H(i.value.delivered) + " delivered, " + H(i.value.failed + i.value.returned) + " not, " + H(i.value.pending) + " left", 1)
+					A("div", Or, [
+						t[26] ||= A("span", null, "Stops", -1),
+						A("strong", null, H(i.value.stops), 1),
+						A("small", null, H(i.value.delivered) + " delivered, " + H(i.value.failed + i.value.returned) + " not, " + H(i.value.pending) + " left", 1)
 					]),
-					k("div", kr, [t[26] ||= k("span", null, "Still to collect", -1), k("strong", null, H(U(Q)(i.value.to_collect)), 1)]),
-					k("div", Ar, [
-						t[27] ||= k("span", null, "Cash collected", -1),
-						k("strong", null, H(U(Q)(i.value.cash)), 1),
-						x.value > 0 ? (R(), O("small", jr, "plus " + H(U(Q)(x.value)) + " by bank or cheque", 1)) : D("", !0)
+					A("div", kr, [t[27] ||= A("span", null, "Still to collect", -1), A("strong", null, H(U(Q)(i.value.to_collect)), 1)]),
+					A("div", Ar, [
+						t[28] ||= A("span", null, "Cash collected", -1),
+						A("strong", null, H(U(Q)(i.value.cash)), 1),
+						S.value > 0 ? (R(), k("small", jr, "plus " + H(U(Q)(S.value)) + " by bank or cheque", 1)) : O("", !0)
 					]),
-					i.value.status === "settled" ? (R(), O("div", Mr, [
-						t[28] ||= k("span", null, "Cash handed in", -1),
-						k("strong", null, H(U(Q)(i.value.cash_handed)), 1),
-						Number(i.value.difference) === 0 ? (R(), O("small", Pr, "Matches")) : (R(), O("small", Nr, H(Number(i.value.difference) < 0 ? "Short by" : "Over by") + " " + H(U(Q)(Math.abs(Number(i.value.difference)))), 1))
-					])) : D("", !0)
+					i.value.status === "settled" ? (R(), k("div", Mr, [
+						t[29] ||= A("span", null, "Cash handed in", -1),
+						A("strong", null, H(U(Q)(i.value.cash_handed)), 1),
+						Number(i.value.difference) === 0 ? (R(), k("small", Pr, "Matches")) : (R(), k("small", Nr, H(Number(i.value.difference) < 0 ? "Short by" : "Over by") + " " + H(U(Q)(Math.abs(Number(i.value.difference)))), 1))
+					])) : O("", !0)
 				]),
-				i.value.status === "out" && v.value && i.value.pending > 0 ? (R(), O("p", Fr, " Mark all " + H(i.value.pending) + " remaining stop(s) to settle the cash. ", 1)) : D("", !0),
-				i.value.settle_note ? (R(), O("p", Ir, "Settlement note: " + H(i.value.settle_note), 1)) : D("", !0),
-				g.open ? (R(), O("form", {
+				i.value.status === "out" && v.value && i.value.pending > 0 ? (R(), k("p", Fr, " Mark all " + H(i.value.pending) + " remaining stop(s) to settle the cash. ", 1)) : O("", !0),
+				i.value.settle_note ? (R(), k("p", Ir, "Settlement note: " + H(i.value.settle_note), 1)) : O("", !0),
+				g.open ? (R(), k("form", {
 					key: 2,
 					class: "dsp-card dsp-noprint",
 					style: { "margin-top": "16px" },
 					onSubmit: J(se, ["prevent"])
 				}, [
-					k("div", Lr, [k("h2", null, "Hand " + H(i.value.number) + " over to another rider", 1), k("button", {
+					A("div", Lr, [A("h2", null, "Hand " + H(i.value.number) + " over to another rider", 1), A("button", {
 						type: "button",
 						class: "dsp-btn dsp-btn-small",
 						onClick: t[3] ||= (e) => g.open = !1
 					}, "Cancel")]),
-					S.value ? (R(), O("p", Rr, "No stop is marked yet, so the whole run moves to the new rider.")) : (R(), O("p", zr, H(i.value.rider) + " keeps this run with the " + H(i.value.stops - i.value.pending) + " stop(s) already marked, to settle that cash. The " + H(i.value.pending) + " stop(s) still to deliver move to a new run for the new rider. ", 1)),
-					ee.value.length ? D("", !0) : (R(), O("p", Br, "There is no other active rider. Add one under Riders and vehicles.")),
-					k("div", Vr, [k("label", Hr, [t[30] ||= k("span", null, "New rider", -1), q(k("select", {
+					ee.value ? (R(), k("p", Rr, "No stop is marked yet, so the whole run moves to the new rider.")) : (R(), k("p", zr, H(i.value.rider) + " keeps this run with the " + H(i.value.stops - i.value.pending) + " stop(s) already marked, to settle that cash. The " + H(i.value.pending) + " stop(s) still to deliver move to a new run for the new rider. ", 1)),
+					te.value.length ? O("", !0) : (R(), k("p", Br, "There is no other active rider. Add one under Riders and vehicles.")),
+					A("div", Vr, [A("label", Hr, [t[31] ||= A("span", null, "New rider", -1), q(A("select", {
 						"onUpdate:modelValue": t[4] ||= (e) => g.rider_id = e,
 						class: "dsp-input",
 						required: ""
-					}, [t[29] ||= k("option", {
+					}, [t[30] ||= A("option", {
 						value: "",
 						disabled: ""
-					}, "Choose a rider", -1), (R(!0), O(s, null, V(ee.value, (e) => (R(), O("option", {
+					}, "Choose a rider", -1), (R(!0), k(s, null, V(te.value, (e) => (R(), k("option", {
 						key: e.id,
 						value: e.id
-					}, H(e.name), 9, Ur))), 128))], 512), [[G, g.rider_id]])]), k("label", Wr, [t[32] ||= k("span", null, "Vehicle", -1), q(k("select", {
+					}, H(e.name), 9, Ur))), 128))], 512), [[G, g.rider_id]])]), A("label", Wr, [t[33] ||= A("span", null, "Vehicle", -1), q(A("select", {
 						"onUpdate:modelValue": t[5] ||= (e) => g.vehicle_id = e,
 						class: "dsp-input"
-					}, [t[31] ||= k("option", { value: "" }, "No vehicle", -1), (R(!0), O(s, null, V(te.value, (e) => (R(), O("option", {
+					}, [t[32] ||= A("option", { value: "" }, "No vehicle", -1), (R(!0), k(s, null, V(ne.value, (e) => (R(), k("option", {
 						key: e.id,
 						value: e.id
 					}, H(e.name) + H(e.plate ? ` (${e.plate})` : ""), 9, Gr))), 128))], 512), [[G, g.vehicle_id]])])]),
-					k("button", {
+					A("button", {
 						type: "submit",
 						class: "dsp-btn dsp-btn-primary",
 						style: { "margin-top": "12px" },
 						disabled: u.value || !g.rider_id
 					}, "Hand over", 8, Kr)
-				], 32)) : D("", !0),
-				m.open ? (R(), O("form", {
+				], 32)) : O("", !0),
+				m.open ? (R(), k("form", {
 					key: 3,
 					class: "dsp-card dsp-noprint",
 					style: { "margin-top": "16px" },
-					onSubmit: J(be, ["prevent"])
+					onSubmit: J(xe, ["prevent"])
 				}, [
-					k("div", qr, [k("h2", null, "Settle cash for " + H(i.value.number), 1), k("button", {
+					A("div", qr, [A("h2", null, "Settle cash for " + H(i.value.number), 1), A("button", {
 						type: "button",
 						class: "dsp-btn dsp-btn-small",
 						onClick: t[6] ||= (e) => m.open = !1
 					}, "Cancel")]),
-					k("p", null, [
+					A("p", null, [
 						j(" The stops say " + H(i.value.rider) + " collected ", 1),
-						k("strong", null, H(U(Q)(i.value.cash)), 1),
-						t[33] ||= j(" in cash. ", -1),
-						x.value > 0 ? (R(), O(s, { key: 0 }, [j("Another " + H(U(Q)(x.value)) + " was paid by bank transfer or cheque and is not counted here.", 1)], 64)) : D("", !0)
+						A("strong", null, H(U(Q)(i.value.cash)), 1),
+						t[34] ||= j(" in cash. ", -1),
+						S.value > 0 ? (R(), k(s, { key: 0 }, [j("Another " + H(U(Q)(S.value)) + " was paid by bank transfer or cheque and is not counted here.", 1)], 64)) : O("", !0)
 					]),
-					k("div", Jr, [k("label", Yr, [t[34] ||= k("span", null, "Cash handed in", -1), q(k("input", {
+					A("div", Jr, [A("label", Yr, [t[35] ||= A("span", null, "Cash handed in", -1), q(A("input", {
 						"onUpdate:modelValue": t[7] ||= (e) => m.cash_handed = e,
 						type: "number",
 						min: "0",
 						step: "0.01",
 						class: "dsp-input dsp-num",
 						required: ""
-					}, null, 512), [[K, m.cash_handed]])]), k("label", Xr, [k("span", null, "Note" + H(Math.abs(b.value) >= .005 ? " (needed: the cash does not match)" : " (optional)"), 1), q(k("input", {
+					}, null, 512), [[K, m.cash_handed]])]), A("label", Xr, [A("span", null, "Note" + H(Math.abs(x.value) >= .005 ? " (needed: the cash does not match)" : " (optional)"), 1), q(A("input", {
 						"onUpdate:modelValue": t[8] ||= (e) => m.note = e,
 						type: "text",
 						class: "dsp-input",
 						maxlength: "500",
-						required: Math.abs(b.value) >= .005
+						required: Math.abs(x.value) >= .005
 					}, null, 8, Zr), [[K, m.note]])])]),
-					Math.abs(b.value) >= .005 ? (R(), O("p", Qr, H(b.value < 0 ? "Short by" : "Over by") + " " + H(U(Q)(Math.abs(b.value))) + ". " + H(b.value < 0 ? `${i.value.rider} will owe this amount.` : `This amount will be owed to ${i.value.rider}.`) + " It goes on the rider's balance" + H(U(Y).accounts ? " and is posted to Accounts (Employee advances)" : "") + ". ", 1)) : D("", !0),
-					k("button", {
+					b.value.length ? (R(), k("div", Qr, [A("label", $r, [q(A("input", {
+						"onUpdate:modelValue": t[9] ||= (e) => m.goods_back = e,
+						type: "checkbox",
+						class: "dsp-check"
+					}, null, 512), [[W, m.goods_back]]), t[36] ||= A("span", null, "The goods not taken are back in the warehouse", -1)]), A("p", ei, H(b.value.map((e) => `${e.order?.number}: ${e.refused}`).join("; ")) + ". " + H(m.goods_back ? "They go back into stock and their value comes off what each customer owes." : "The returns stay waiting under Returns. The customers still show the full amount until someone receives them."), 1)])) : O("", !0),
+					Math.abs(x.value) >= .005 ? (R(), k("p", ti, H(x.value < 0 ? "Short by" : "Over by") + " " + H(U(Q)(Math.abs(x.value))) + ". " + H(x.value < 0 ? `${i.value.rider} will owe this amount.` : `This amount will be owed to ${i.value.rider}.`) + " It goes on the rider's balance" + H(U(Y).accounts ? " and is posted to Accounts (Employee advances)" : "") + ". ", 1)) : O("", !0),
+					A("button", {
 						type: "submit",
 						class: "dsp-btn dsp-btn-primary",
 						style: { "margin-top": "12px" },
 						disabled: u.value
-					}, "Settle run", 8, $r)
-				], 32)) : D("", !0),
-				k("div", ei, [a.value.length ? D("", !0) : (R(), O("p", ti, "This run has no orders.")), (R(!0), O(s, null, V(a.value, (e, n) => (R(), O("div", {
+					}, "Settle run", 8, ni)
+				], 32)) : O("", !0),
+				A("div", ri, [a.value.length ? O("", !0) : (R(), k("p", ii, "This run has no orders.")), (R(!0), k(s, null, V(a.value, (e, n) => (R(), k("div", {
 					key: e.id,
 					class: "dsp-stop"
 				}, [
-					k("div", ni, [k("strong", null, H(n + 1) + ". " + H(e.order?.customer || "Order"), 1), k("span", { class: I(["dsp-badge", U(Sn)[e.status]]) }, H(U(xn)[e.status]), 3)]),
-					k("p", null, [j(H(e.order?.number), 1), e.order?.phone ? (R(), O(s, { key: 0 }, [t[35] ||= j(" · ", -1), k("a", {
+					A("div", ai, [A("strong", null, H(n + 1) + ". " + H(e.order?.customer || "Order"), 1), A("span", { class: I(["dsp-badge", U(Sn)[e.status]]) }, H(U(xn)[e.status]), 3)]),
+					A("p", null, [j(H(e.order?.number), 1), e.order?.phone ? (R(), k(s, { key: 0 }, [t[37] ||= j(" · ", -1), A("a", {
 						href: `tel:${e.order.phone}`,
 						class: "dsp-link"
-					}, H(e.order.phone), 9, ri)], 64)) : D("", !0)]),
-					e.order?.address ? (R(), O("p", ii, H(e.order.address), 1)) : D("", !0),
-					e.order?.delivery_note && f.stop !== e.id ? (R(), O("p", ai, " Delivery note: " + H(e.order.delivery_note), 1)) : D("", !0),
-					e.order?.address || e.order?.phone ? (R(), O("div", oi, [
-						e.order?.phone ? (R(), O("a", {
+					}, H(e.order.phone), 9, oi)], 64)) : O("", !0)]),
+					e.order?.address ? (R(), k("p", si, H(e.order.address), 1)) : O("", !0),
+					e.order?.delivery_note && f.stop !== e.id ? (R(), k("p", ci, " Delivery note: " + H(e.order.delivery_note), 1)) : O("", !0),
+					e.order?.address || e.order?.phone ? (R(), k("div", li, [
+						e.order?.phone ? (R(), k("a", {
 							key: 0,
 							href: `tel:${e.order.phone}`,
 							class: "dsp-btn"
-						}, "Call", 8, si)) : D("", !0),
-						e.status === "pending" && i.value.status === "out" && N(e.order?.phone) ? (R(), O("a", {
+						}, "Call", 8, ui)) : O("", !0),
+						e.status === "pending" && i.value.status === "out" && P(e.order?.phone) ? (R(), k("a", {
 							key: 1,
-							href: P(e.order.phone, he(e)),
+							href: he(e.order.phone, ge(e)),
 							target: "_blank",
 							rel: "noopener",
 							class: "dsp-btn",
 							title: "Opens WhatsApp with a ready message: your order is on the way"
-						}, "WhatsApp", 8, ci)) : D("", !0),
-						e.status === "delivered" && N(e.order?.phone) ? (R(), O("a", {
+						}, "WhatsApp", 8, di)) : O("", !0),
+						e.status === "delivered" && P(e.order?.phone) ? (R(), k("a", {
 							key: 2,
-							href: P(e.order.phone, ge(e)),
+							href: he(e.order.phone, _e(e)),
 							target: "_blank",
 							rel: "noopener",
 							class: "dsp-btn",
 							title: "Opens WhatsApp with the delivery receipt ready to send"
-						}, "Send receipt", 8, li)) : D("", !0),
-						e.order?.address ? (R(), O("a", {
+						}, "Send receipt", 8, fi)) : O("", !0),
+						e.order?.address ? (R(), k("a", {
 							key: 3,
 							href: pe(e.order.address),
 							target: "_blank",
 							rel: "noopener",
 							class: "dsp-btn"
-						}, "Map", 8, ui)) : D("", !0)
-					])) : D("", !0),
-					f.stop === e.id ? (R(), O("form", {
+						}, "Map", 8, pi)) : O("", !0)
+					])) : O("", !0),
+					f.stop === e.id ? (R(), k("form", {
 						key: 3,
 						style: { "margin-top": "10px" },
 						onSubmit: J((t) => ue(e), ["prevent"])
-					}, [k("label", fi, [k("span", null, "Delivery note for " + H(e.order?.customer) + " (shown on every delivery)", 1), q(k("input", {
-						"onUpdate:modelValue": t[9] ||= (e) => f.text = e,
+					}, [A("label", hi, [A("span", null, "Delivery note for " + H(e.order?.customer) + " (shown on every delivery)", 1), q(A("input", {
+						"onUpdate:modelValue": t[10] ||= (e) => f.text = e,
 						type: "text",
 						class: "dsp-input",
 						maxlength: "500",
 						placeholder: "Back gate, after 2 pm, ask for Imran"
-					}, null, 512), [[K, f.text]])]), k("div", pi, [k("button", {
+					}, null, 512), [[K, f.text]])]), A("div", gi, [A("button", {
 						type: "submit",
 						class: "dsp-btn dsp-btn-small dsp-btn-primary",
 						disabled: u.value
-					}, "Save note", 8, mi), k("button", {
+					}, "Save note", 8, _i), A("button", {
 						type: "button",
 						class: "dsp-btn dsp-btn-small",
 						onClick: (e) => f.stop = null
-					}, "Cancel", 8, hi)])], 40, di)) : e.order?.customer_id && (v.value || y.value) ? (R(), O("p", gi, [k("button", {
+					}, "Cancel", 8, vi)])], 40, mi)) : e.order?.customer_id && (v.value || y.value) ? (R(), k("p", yi, [A("button", {
 						type: "button",
 						class: "dsp-link",
 						onClick: (t) => le(e)
-					}, H(e.order.delivery_note ? "Change delivery note" : "Add a delivery note for this customer"), 9, _i)])) : D("", !0),
-					k("p", vi, [(R(!0), O(s, null, V(e.order?.items || [], (e, t) => (R(), O(s, { key: t }, [j(H(t ? ", " : "") + H(e.quantity) + " x " + H(e.name), 1)], 64))), 128))]),
-					e.status === "pending" ? (R(), O("p", yi, "To collect: " + H(U(Q)(e.order?.due)), 1)) : e.status === "delivered" ? (R(), O("p", bi, [j(" Collected: " + H(U(Q)(e.collected)), 1), Number(e.collected) > 0 && e.method !== "cash" ? (R(), O(s, { key: 0 }, [j(" (" + H(_[e.method] || e.method) + ")", 1)], 64)) : D("", !0)])) : D("", !0),
-					e.refused ? (R(), O("p", xi, "Not taken: " + H(e.refused) + ". A return is waiting under Returns.", 1)) : D("", !0),
-					e.received_by ? (R(), O("p", Si, "Received by: " + H(e.received_by), 1)) : D("", !0),
-					e.signed ? (R(), O("p", Ci, [k("button", {
+					}, H(e.order.delivery_note ? "Change delivery note" : "Add a delivery note for this customer"), 9, bi)])) : O("", !0),
+					A("p", xi, [(R(!0), k(s, null, V(e.order?.items || [], (e, t) => (R(), k(s, { key: t }, [j(H(t ? ", " : "") + H(e.quantity) + " x " + H(e.name), 1)], 64))), 128))]),
+					e.status === "pending" ? (R(), k("p", Si, "To collect: " + H(U(Q)(e.order?.due)), 1)) : e.status === "delivered" ? (R(), k("p", Ci, [j(" Collected: " + H(U(Q)(e.collected)), 1), Number(e.collected) > 0 && e.method !== "cash" ? (R(), k(s, { key: 0 }, [j(" (" + H(_[e.method] || e.method) + ")", 1)], 64)) : O("", !0)])) : O("", !0),
+					e.refused ? (R(), k("p", wi, [j(" Not taken: " + H(e.refused) + ". ", 1), e.return?.waiting ? (R(), k(s, { key: 0 }, [j("Worth " + H(U(Q)(e.return.value)) + ": it comes off what the customer owes when the goods are back (return " + H(e.return.number) + ").", 1)], 64)) : e.return?.rejected ? (R(), k(s, { key: 1 }, [j("Return " + H(e.return.number) + " was rejected: the customer still owes for these goods.", 1)], 64)) : e.return ? (R(), k(s, { key: 2 }, [j("Back in stock. " + H(U(Q)(e.return.value)) + " taken off what the customer owes (return " + H(e.return.number) + ").", 1)], 64)) : O("", !0)])) : O("", !0),
+					e.received_by ? (R(), k("p", Ti, "Received by: " + H(e.received_by), 1)) : O("", !0),
+					e.signed ? (R(), k("p", Ei, [A("button", {
 						type: "button",
 						class: "dsp-link",
 						onClick: (t) => de(e)
-					}, H(p[e.id] ? "Hide signature" : "Show signature"), 9, wi)])) : D("", !0),
-					p[e.id] ? (R(), O("img", {
+					}, H(p[e.id] ? "Hide signature" : "Show signature"), 9, Di)])) : O("", !0),
+					p[e.id] ? (R(), k("img", {
 						key: 10,
 						src: p[e.id],
 						alt: `Signature of ${e.received_by || "the receiver"}`,
 						class: "dsp-sign-image"
-					}, null, 8, Ti)) : D("", !0),
-					e.note ? (R(), O("p", Ei, "Note: " + H(e.note), 1)) : D("", !0),
-					e.lat !== null && e.lat !== void 0 ? (R(), O("p", Di, [k("a", {
+					}, null, 8, Oi)) : O("", !0),
+					e.note ? (R(), k("p", ki, "Note: " + H(e.note), 1)) : O("", !0),
+					e.lat !== null && e.lat !== void 0 ? (R(), k("p", Ai, [A("a", {
 						href: me(e),
 						target: "_blank",
 						rel: "noopener",
 						class: "dsp-link"
-					}, "Where it was marked", 8, Oi)])) : D("", !0),
-					d.id === e.id ? (R(), O("form", {
+					}, "Where it was marked", 8, ji)])) : O("", !0),
+					d.id === e.id ? (R(), k("form", {
 						key: 13,
 						style: { "margin-top": "12px" },
-						onSubmit: J(_e, ["prevent"])
+						onSubmit: J(ve, ["prevent"])
 					}, [
-						k("div", ki, [
-							d.status === "delivered" ? (R(), O("label", Ai, [
-								t[36] ||= k("span", null, "Amount collected", -1),
-								q(k("input", {
-									"onUpdate:modelValue": t[10] ||= (e) => d.collected = e,
+						A("div", Mi, [
+							d.status === "delivered" ? (R(), k("label", Ni, [
+								t[38] ||= A("span", null, "Amount collected", -1),
+								q(A("input", {
+									"onUpdate:modelValue": t[11] ||= (e) => d.collected = e,
 									type: "number",
 									min: "0",
 									step: "0.01",
 									inputmode: "decimal",
 									class: "dsp-input dsp-num"
 								}, null, 512), [[K, d.collected]]),
-								k("span", ji, [k("button", {
+								A("span", Pi, [A("button", {
 									type: "button",
 									class: "dsp-btn dsp-btn-small",
 									onClick: (t) => d.collected = String(Number(e.order?.due || 0))
-								}, "Full amount", 8, Mi), k("button", {
+								}, "Full amount", 8, Fi), A("button", {
 									type: "button",
 									class: "dsp-btn dsp-btn-small",
-									onClick: t[11] ||= (e) => d.collected = "0"
+									onClick: t[12] ||= (e) => d.collected = "0"
 								}, "Nothing now")])
-							])) : D("", !0),
-							d.status === "delivered" ? (R(), O("label", Ni, [t[37] ||= k("span", null, "Paid by", -1), q(k("select", {
-								"onUpdate:modelValue": t[12] ||= (e) => d.method = e,
+							])) : O("", !0),
+							d.status === "delivered" ? (R(), k("label", Ii, [t[39] ||= A("span", null, "Paid by", -1), q(A("select", {
+								"onUpdate:modelValue": t[13] ||= (e) => d.method = e,
 								class: "dsp-input"
-							}, [(R(), O(s, null, V(_, (e, t) => k("option", {
+							}, [(R(), k(s, null, V(_, (e, t) => A("option", {
 								key: t,
 								value: t
-							}, H(e), 9, Pi)), 64))], 512), [[G, d.method]])])) : D("", !0),
-							d.status === "delivered" && d.method !== "cash" ? (R(), O("label", Fi, [k("span", null, H(d.method === "cheque" ? "Cheque number" : "Transfer reference") + " (optional)", 1), q(k("input", {
-								"onUpdate:modelValue": t[13] ||= (e) => d.reference = e,
+							}, H(e), 9, Li)), 64))], 512), [[G, d.method]])])) : O("", !0),
+							d.status === "delivered" && d.method !== "cash" ? (R(), k("label", Ri, [A("span", null, H(d.method === "cheque" ? "Cheque number" : "Transfer reference") + " (optional)", 1), q(A("input", {
+								"onUpdate:modelValue": t[14] ||= (e) => d.reference = e,
 								type: "text",
 								class: "dsp-input",
 								maxlength: "100"
-							}, null, 512), [[K, d.reference]])])) : D("", !0),
-							d.status === "delivered" ? (R(), O("label", Ii, [t[38] ||= k("span", null, "Received by (name, optional)", -1), q(k("input", {
-								"onUpdate:modelValue": t[14] ||= (e) => d.received_by = e,
+							}, null, 512), [[K, d.reference]])])) : O("", !0),
+							d.status === "delivered" ? (R(), k("label", zi, [t[40] ||= A("span", null, "Received by (name, optional)", -1), q(A("input", {
+								"onUpdate:modelValue": t[15] ||= (e) => d.received_by = e,
 								type: "text",
 								class: "dsp-input",
 								maxlength: "120",
 								autocomplete: "off"
-							}, null, 512), [[K, d.received_by]])])) : D("", !0),
-							k("label", Li, [k("span", null, H(d.status === "delivered" ? "Note (optional)" : "Why was it not delivered?"), 1), q(k("input", {
-								"onUpdate:modelValue": t[15] ||= (e) => d.note = e,
+							}, null, 512), [[K, d.received_by]])])) : O("", !0),
+							A("label", Bi, [A("span", null, H(d.status === "delivered" ? "Note (optional)" : "Why was it not delivered?"), 1), q(A("input", {
+								"onUpdate:modelValue": t[16] ||= (e) => d.note = e,
 								type: "text",
 								class: "dsp-input",
 								maxlength: "500",
 								required: d.status !== "delivered"
-							}, null, 8, Ri), [[K, d.note]])])
+							}, null, 8, Vi), [[K, d.note]])])
 						]),
-						d.status === "delivered" ? (R(), O(s, { key: 0 }, [
-							k("div", zi, [t[39] ||= k("span", null, "Receiver's signature (optional)", -1), M(pr, {
+						d.status === "delivered" ? (R(), k(s, { key: 0 }, [
+							A("div", Hi, [t[41] ||= A("span", null, "Receiver's signature (optional)", -1), M(pr, {
 								modelValue: d.signature,
-								"onUpdate:modelValue": t[16] ||= (e) => d.signature = e
+								"onUpdate:modelValue": t[17] ||= (e) => d.signature = e
 							}, null, 8, ["modelValue"])]),
-							k("label", Bi, [q(k("input", {
-								"onUpdate:modelValue": t[17] ||= (e) => d.partial = e,
+							A("label", Ui, [q(A("input", {
+								"onUpdate:modelValue": t[18] ||= (e) => d.partial = e,
 								type: "checkbox",
 								class: "dsp-check"
-							}, null, 512), [[W, d.partial]]), t[40] ||= k("span", null, "The customer did not take everything", -1)]),
-							d.partial ? (R(), O("div", Vi, [t[41] ||= k("p", { class: "dsp-muted dsp-small" }, "How many of each were NOT taken? Change the amount collected to what was really paid.", -1), k("div", Hi, [(R(!0), O(s, null, V(e.order?.items || [], (e) => (R(), O("label", {
+							}, null, 512), [[W, d.partial]]), t[42] ||= A("span", null, "The customer did not take everything", -1)]),
+							d.partial ? (R(), k("div", Wi, [t[43] ||= A("p", { class: "dsp-muted dsp-small" }, "How many of each were NOT taken? Change the amount collected to what was really paid.", -1), A("div", Gi, [(R(!0), k(s, null, V(e.order?.items || [], (e) => (R(), k("label", {
 								key: e.id,
 								class: "dsp-field"
-							}, [k("span", null, H(e.name) + " (of " + H(e.quantity) + ")", 1), q(k("input", {
+							}, [A("span", null, H(e.name) + " (of " + H(e.quantity) + ")", 1), q(A("input", {
 								"onUpdate:modelValue": (t) => d.refused[e.id] = t,
 								type: "number",
 								min: "0",
@@ -1124,27 +1142,27 @@ var Cn = {
 								inputmode: "numeric",
 								class: "dsp-input dsp-num",
 								placeholder: "0"
-							}, null, 8, Ui), [[K, d.refused[e.id]]])]))), 128))])])) : D("", !0),
-							d.method === "cash" ? D("", !0) : (R(), O("p", Wi, " This amount is recorded on the order but is not counted in the cash you hand in. "))
-						], 64)) : D("", !0),
-						d.status === "returned" ? (R(), O("p", Gi, " The goods came back. Record the return under Returns so the stock goes back on the shelf. ")) : D("", !0),
-						k("div", Ki, [k("button", {
+							}, null, 8, Ki), [[K, d.refused[e.id]]])]))), 128))])])) : O("", !0),
+							d.method === "cash" ? O("", !0) : (R(), k("p", qi, " This amount is recorded on the order but is not counted in the cash you hand in. "))
+						], 64)) : O("", !0),
+						d.status === "returned" ? (R(), k("p", Ji, " The goods came back. Record the return under Returns so the stock goes back on the shelf. ")) : O("", !0),
+						A("div", Yi, [A("button", {
 							type: "submit",
 							class: "dsp-btn dsp-btn-primary",
 							disabled: u.value
-						}, H(d.status === "delivered" ? "Confirm delivered" : d.status === "failed" ? "Confirm not delivered" : "Confirm returned"), 9, qi), k("button", {
+						}, H(d.status === "delivered" ? "Confirm delivered" : d.status === "failed" ? "Confirm not delivered" : "Confirm returned"), 9, Xi), A("button", {
 							type: "button",
 							class: "dsp-btn",
-							onClick: t[18] ||= (e) => d.id = null
+							onClick: t[19] ||= (e) => d.id = null
 						}, "Back")])
-					], 32)) : h.id === e.id ? (R(), O("form", {
+					], 32)) : h.id === e.id ? (R(), k("form", {
 						key: 14,
 						style: { "margin-top": "12px" },
-						onSubmit: J(Se, ["prevent"])
+						onSubmit: J(Ce, ["prevent"])
 					}, [
-						k("div", Ji, [
-							k("label", Yi, [t[42] ||= k("span", null, "Amount really collected", -1), q(k("input", {
-								"onUpdate:modelValue": t[19] ||= (e) => h.collected = e,
+						A("div", Zi, [
+							A("label", Qi, [t[44] ||= A("span", null, "Amount really collected", -1), q(A("input", {
+								"onUpdate:modelValue": t[20] ||= (e) => h.collected = e,
 								type: "number",
 								min: "0",
 								step: "0.01",
@@ -1152,57 +1170,57 @@ var Cn = {
 								class: "dsp-input dsp-num",
 								required: ""
 							}, null, 512), [[K, h.collected]])]),
-							k("label", Xi, [t[43] ||= k("span", null, "Paid by", -1), q(k("select", {
-								"onUpdate:modelValue": t[20] ||= (e) => h.method = e,
+							A("label", $i, [t[45] ||= A("span", null, "Paid by", -1), q(A("select", {
+								"onUpdate:modelValue": t[21] ||= (e) => h.method = e,
 								class: "dsp-input"
-							}, [(R(), O(s, null, V(_, (e, t) => k("option", {
+							}, [(R(), k(s, null, V(_, (e, t) => A("option", {
 								key: t,
 								value: t
-							}, H(e), 9, Zi)), 64))], 512), [[G, h.method]])]),
-							h.method === "cash" ? D("", !0) : (R(), O("label", Qi, [k("span", null, H(h.method === "cheque" ? "Cheque number" : "Transfer reference") + " (optional)", 1), q(k("input", {
-								"onUpdate:modelValue": t[21] ||= (e) => h.reference = e,
+							}, H(e), 9, ea)), 64))], 512), [[G, h.method]])]),
+							h.method === "cash" ? O("", !0) : (R(), k("label", ta, [A("span", null, H(h.method === "cheque" ? "Cheque number" : "Transfer reference") + " (optional)", 1), q(A("input", {
+								"onUpdate:modelValue": t[22] ||= (e) => h.reference = e,
 								type: "text",
 								class: "dsp-input",
 								maxlength: "100"
 							}, null, 512), [[K, h.reference]])])),
-							k("label", $i, [t[44] ||= k("span", null, "Why is it being corrected?", -1), q(k("input", {
-								"onUpdate:modelValue": t[22] ||= (e) => h.note = e,
+							A("label", na, [t[46] ||= A("span", null, "Why is it being corrected?", -1), q(A("input", {
+								"onUpdate:modelValue": t[23] ||= (e) => h.note = e,
 								type: "text",
 								class: "dsp-input",
 								maxlength: "500",
 								required: ""
 							}, null, 512), [[K, h.note]])])
 						]),
-						t[45] ||= k("p", {
+						t[47] ||= A("p", {
 							class: "dsp-muted dsp-small",
 							style: { "margin-top": "8px" }
 						}, " The payment recorded on the order is voided and the right amount is recorded in its place. ", -1),
-						k("div", ea, [k("button", {
+						A("div", ra, [A("button", {
 							type: "submit",
 							class: "dsp-btn dsp-btn-primary",
 							disabled: u.value
-						}, "Save correction", 8, ta), k("button", {
+						}, "Save correction", 8, ia), A("button", {
 							type: "button",
 							class: "dsp-btn",
-							onClick: t[23] ||= (e) => h.id = null
+							onClick: t[24] ||= (e) => h.id = null
 						}, "Back")])
-					], 32)) : e.status === "pending" && y.value ? (R(), O("div", na, [
-						k("button", {
+					], 32)) : e.status === "pending" && y.value ? (R(), k("div", aa, [
+						A("button", {
 							type: "button",
 							class: "dsp-btn dsp-btn-primary",
-							onClick: (t) => A(e, "delivered")
-						}, "Delivered", 8, ra),
-						k("button", {
+							onClick: (t) => N(e, "delivered")
+						}, "Delivered", 8, oa),
+						A("button", {
 							type: "button",
 							class: "dsp-btn",
-							onClick: (t) => A(e, "failed")
-						}, "Not delivered", 8, ia),
-						k("button", {
+							onClick: (t) => N(e, "failed")
+						}, "Not delivered", 8, sa),
+						A("button", {
 							type: "button",
 							class: "dsp-btn",
-							onClick: (t) => A(e, "returned")
-						}, "Returned", 8, aa),
-						n > 0 ? (R(), O("button", {
+							onClick: (t) => N(e, "returned")
+						}, "Returned", 8, ca),
+						n > 0 ? (R(), k("button", {
 							key: 0,
 							type: "button",
 							class: "dsp-btn",
@@ -1211,8 +1229,8 @@ var Cn = {
 							"aria-label": `Move ${e.order?.customer || "stop"} up`,
 							title: "Move up",
 							onClick: (t) => F(e, "up")
-						}, "↑", 8, oa)) : D("", !0),
-						n < a.value.length - 1 ? (R(), O("button", {
+						}, "↑", 8, la)) : O("", !0),
+						n < a.value.length - 1 ? (R(), k("button", {
 							key: 1,
 							type: "button",
 							class: "dsp-btn",
@@ -1221,9 +1239,9 @@ var Cn = {
 							"aria-label": `Move ${e.order?.customer || "stop"} down`,
 							title: "Move down",
 							onClick: (t) => F(e, "down")
-						}, "↓", 8, sa)) : D("", !0)
-					])) : v.value && i.value.status === "open" ? (R(), O("div", ca, [
-						k("button", {
+						}, "↓", 8, ua)) : O("", !0)
+					])) : v.value && i.value.status === "open" ? (R(), k("div", da, [
+						A("button", {
 							type: "button",
 							class: "dsp-btn dsp-btn-small",
 							style: {
@@ -1232,8 +1250,8 @@ var Cn = {
 							},
 							disabled: u.value,
 							onClick: (t) => ce(e)
-						}, "Take off the run", 8, la),
-						n > 0 ? (R(), O("button", {
+						}, "Take off the run", 8, fa),
+						n > 0 ? (R(), k("button", {
 							key: 0,
 							type: "button",
 							class: "dsp-btn dsp-btn-small",
@@ -1245,8 +1263,8 @@ var Cn = {
 							"aria-label": `Move ${e.order?.customer || "stop"} up`,
 							title: "Move up",
 							onClick: (t) => F(e, "up")
-						}, "↑", 8, ua)) : D("", !0),
-						n < a.value.length - 1 ? (R(), O("button", {
+						}, "↑", 8, pa)) : O("", !0),
+						n < a.value.length - 1 ? (R(), k("button", {
 							key: 1,
 							type: "button",
 							class: "dsp-btn dsp-btn-small",
@@ -1258,8 +1276,8 @@ var Cn = {
 							"aria-label": `Move ${e.order?.customer || "stop"} down`,
 							title: "Move down",
 							onClick: (t) => F(e, "down")
-						}, "↓", 8, da)) : D("", !0)
-					])) : v.value && i.value.status === "out" && e.status === "delivered" ? (R(), O("div", fa, [k("button", {
+						}, "↓", 8, ma)) : O("", !0)
+					])) : v.value && i.value.status === "out" && e.status === "delivered" ? (R(), k("div", ha, [A("button", {
 						type: "button",
 						class: "dsp-btn dsp-btn-small",
 						style: {
@@ -1267,8 +1285,8 @@ var Cn = {
 							height: "30px"
 						},
 						disabled: u.value,
-						onClick: (t) => xe(e)
-					}, "Wrong amount or method: correct it", 8, pa)])) : v.value && i.value.status === "out" && ["failed", "returned"].includes(e.status) ? (R(), O("div", ma, [k("button", {
+						onClick: (t) => Se(e)
+					}, "Wrong amount or method: correct it", 8, ga)])) : v.value && i.value.status === "out" && ["failed", "returned"].includes(e.status) ? (R(), k("div", _a, [A("button", {
 						type: "button",
 						class: "dsp-btn dsp-btn-small",
 						style: {
@@ -1276,87 +1294,87 @@ var Cn = {
 							height: "30px"
 						},
 						disabled: u.value,
-						onClick: (t) => ve(e)
-					}, "Marked by mistake: put back", 8, ha)])) : D("", !0)
+						onClick: (t) => ye(e)
+					}, "Marked by mistake: put back", 8, va)])) : O("", !0)
 				]))), 128))]),
-				k("div", ga, [
-					k("h2", null, "Load sheet " + H(i.value.number), 1),
-					k("p", null, [j(H(U(Y).organization) + " · " + H(i.value.date) + " · Rider: " + H(i.value.rider), 1), i.value.vehicle ? (R(), O(s, { key: 0 }, [j(" · Vehicle: " + H(i.value.vehicle), 1)], 64)) : D("", !0)]),
-					i.value.notes ? (R(), O("p", _a, "Note: " + H(i.value.notes), 1)) : D("", !0),
-					k("div", va, [k("table", ya, [
-						t[48] ||= k("thead", null, [k("tr", null, [
-							k("th", null, "#"),
-							k("th", null, "Order"),
-							k("th", null, "Customer"),
-							k("th", null, "Address"),
-							k("th", null, "Items"),
-							k("th", { class: "dsp-num" }, "To collect"),
-							k("th", null, "Received by (sign)")
+				A("div", ya, [
+					A("h2", null, "Load sheet " + H(i.value.number), 1),
+					A("p", null, [j(H(U(Y).organization) + " · " + H(i.value.date) + " · Rider: " + H(i.value.rider), 1), i.value.vehicle ? (R(), k(s, { key: 0 }, [j(" · Vehicle: " + H(i.value.vehicle), 1)], 64)) : O("", !0)]),
+					i.value.notes ? (R(), k("p", ba, "Note: " + H(i.value.notes), 1)) : O("", !0),
+					A("div", xa, [A("table", Sa, [
+						t[50] ||= A("thead", null, [A("tr", null, [
+							A("th", null, "#"),
+							A("th", null, "Order"),
+							A("th", null, "Customer"),
+							A("th", null, "Address"),
+							A("th", null, "Items"),
+							A("th", { class: "dsp-num" }, "To collect"),
+							A("th", null, "Received by (sign)")
 						])], -1),
-						k("tbody", null, [(R(!0), O(s, null, V(a.value, (e, n) => (R(), O("tr", { key: e.id }, [
-							k("td", null, H(n + 1), 1),
-							k("td", null, H(e.order?.number), 1),
-							k("td", null, [j(H(e.order?.customer), 1), e.order?.phone ? (R(), O("div", ba, H(e.order.phone), 1)) : D("", !0)]),
-							k("td", null, H(e.order?.address || ""), 1),
-							k("td", null, [(R(!0), O(s, null, V(e.order?.items || [], (e, t) => (R(), O("div", { key: t }, H(e.quantity) + " x " + H(e.name), 1))), 128))]),
-							k("td", xa, H(U(Q)(e.status === "delivered" ? e.collected : e.order?.due)), 1),
-							t[46] ||= k("td", { style: { "min-width": "120px" } }, null, -1)
+						A("tbody", null, [(R(!0), k(s, null, V(a.value, (e, n) => (R(), k("tr", { key: e.id }, [
+							A("td", null, H(n + 1), 1),
+							A("td", null, H(e.order?.number), 1),
+							A("td", null, [j(H(e.order?.customer), 1), e.order?.phone ? (R(), k("div", Ca, H(e.order.phone), 1)) : O("", !0)]),
+							A("td", null, H(e.order?.address || ""), 1),
+							A("td", null, [(R(!0), k(s, null, V(e.order?.items || [], (e, t) => (R(), k("div", { key: t }, H(e.quantity) + " x " + H(e.name), 1))), 128))]),
+							A("td", wa, H(U(Q)(e.status === "delivered" ? e.collected : e.order?.due)), 1),
+							t[48] ||= A("td", { style: { "min-width": "120px" } }, null, -1)
 						]))), 128))]),
-						k("tfoot", null, [k("tr", null, [
-							k("td", Sa, H(a.value.length) + " order(s)", 1),
-							k("td", Ca, H(U(Q)(Number(i.value.to_collect) + Number(i.value.collected))), 1),
-							t[47] ||= k("td", null, null, -1)
+						A("tfoot", null, [A("tr", null, [
+							A("td", Ta, H(a.value.length) + " order(s)", 1),
+							A("td", Ea, H(U(Q)(Number(i.value.to_collect) + Number(i.value.collected))), 1),
+							t[49] ||= A("td", null, null, -1)
 						])])
 					])]),
-					t[49] ||= k("div", { class: "dsp-sheet-foot" }, [
-						k("span", null, "Loaded by"),
-						k("span", null, "Rider"),
-						k("span", null, "Cash received by")
+					t[51] ||= A("div", { class: "dsp-sheet-foot" }, [
+						A("span", null, "Loaded by"),
+						A("span", null, "Rider"),
+						A("span", null, "Cash received by")
 					], -1)
 				])
-			], 64))], 64)) : D("", !0)
+			], 64))], 64)) : O("", !0)
 		]));
 	}
-}, Ta = { style: { "margin-top": "16px" } }, Ea = {
+}, Oa = { style: { "margin-top": "16px" } }, ka = {
 	key: 0,
 	class: "dsp-message dsp-message-bad"
-}, Da = {
+}, Aa = {
 	key: 1,
 	class: "dsp-message dsp-message-ok"
-}, Oa = { class: "dsp-head" }, ka = { class: "dsp-grid" }, Aa = { class: "dsp-field" }, ja = { class: "dsp-field" }, Ma = { class: "dsp-field" }, Na = ["value"], Pa = { class: "dsp-field" }, Fa = { class: "dsp-head" }, Ia = { class: "dsp-grid" }, La = { class: "dsp-field" }, Ra = { class: "dsp-field" }, za = { class: "dsp-field" }, Ba = {
+}, ja = { class: "dsp-head" }, Ma = { class: "dsp-grid" }, Na = { class: "dsp-field" }, Pa = { class: "dsp-field" }, Fa = { class: "dsp-field" }, Ia = ["value"], La = { class: "dsp-field" }, Ra = { class: "dsp-head" }, za = { class: "dsp-grid" }, Ba = { class: "dsp-field" }, Va = { class: "dsp-field" }, Ha = { class: "dsp-field" }, Ua = {
 	key: 4,
 	class: "dsp-card",
 	style: { "margin-bottom": "16px" }
-}, Va = { class: "dsp-head" }, Ha = {
+}, Wa = { class: "dsp-head" }, Ga = {
 	key: 0,
 	class: "dsp-neg"
-}, Ua = { key: 1 }, Wa = {
+}, Ka = { key: 1 }, qa = {
 	key: 2,
 	class: "dsp-muted"
-}, Ga = { class: "dsp-grid" }, Ka = { class: "dsp-field" }, qa = { class: "dsp-field" }, Ja = {
+}, Ja = { class: "dsp-grid" }, Ya = { class: "dsp-field" }, Xa = { class: "dsp-field" }, Za = {
 	key: 0,
 	class: "dsp-muted dsp-small",
 	style: { "margin-top": "8px" }
-}, Ya = ["disabled"], Xa = {
+}, Qa = ["disabled"], $a = {
 	key: 4,
 	class: "dsp-table-wrap",
 	style: { "margin-top": "16px" }
-}, Za = { class: "dsp-table" }, Qa = { class: "dsp-num" }, $a = { class: "dsp-num" }, eo = { class: "dsp-two" }, to = { class: "dsp-card" }, no = { class: "dsp-head" }, ro = {
+}, eo = { class: "dsp-table" }, to = { class: "dsp-num" }, no = { class: "dsp-num" }, ro = { class: "dsp-two" }, io = { class: "dsp-card" }, ao = { class: "dsp-head" }, oo = {
 	key: 0,
 	class: "dsp-muted"
-}, io = {
+}, so = {
 	key: 1,
 	class: "dsp-table-wrap"
-}, ao = { class: "dsp-table" }, oo = { class: "dsp-num" }, so = ["onClick"], co = ["onClick"], lo = {
+}, co = { class: "dsp-table" }, lo = { class: "dsp-num" }, uo = ["onClick"], fo = ["onClick"], po = {
 	class: "dsp-card",
 	style: { "margin-top": "0" }
-}, uo = { class: "dsp-head" }, fo = {
+}, mo = { class: "dsp-head" }, ho = {
 	key: 0,
 	class: "dsp-muted"
-}, po = {
+}, go = {
 	key: 1,
 	class: "dsp-table-wrap"
-}, mo = { class: "dsp-table" }, ho = ["onClick"], go = {
+}, _o = { class: "dsp-table" }, vo = ["onClick"], yo = {
 	__name: "People",
 	setup(e) {
 		let t = B(""), n = B(""), r = z({
@@ -1457,69 +1475,69 @@ var Cn = {
 			e.ok ? (Y.vehicles = e.data.vehicles, i.open = !1, n.value = "Vehicle saved.") : t.value = e.error;
 		}
 		let _ = (e) => Y.users.find((t) => t.id === e)?.name || "";
-		return (e, v) => (R(), O("div", Ta, [
-			t.value ? (R(), O("p", Ea, H(t.value), 1)) : D("", !0),
-			n.value ? (R(), O("p", Da, H(n.value), 1)) : D("", !0),
-			r.open ? (R(), O("form", {
+		return (e, v) => (R(), k("div", Oa, [
+			t.value ? (R(), k("p", ka, H(t.value), 1)) : O("", !0),
+			n.value ? (R(), k("p", Aa, H(n.value), 1)) : O("", !0),
+			r.open ? (R(), k("form", {
 				key: 2,
 				class: "dsp-card",
 				style: { "margin-bottom": "16px" },
 				onSubmit: J(h, ["prevent"])
 			}, [
-				k("div", Oa, [k("h2", null, H(r.id ? "Edit rider" : "New rider"), 1), k("button", {
+				A("div", ja, [A("h2", null, H(r.id ? "Edit rider" : "New rider"), 1), A("button", {
 					type: "button",
 					class: "dsp-btn dsp-btn-small",
 					onClick: v[0] ||= (e) => r.open = !1
 				}, "Cancel")]),
-				k("div", ka, [
-					k("label", Aa, [v[14] ||= k("span", null, "Name", -1), q(k("input", {
+				A("div", Ma, [
+					A("label", Na, [v[14] ||= A("span", null, "Name", -1), q(A("input", {
 						"onUpdate:modelValue": v[1] ||= (e) => r.name = e,
 						type: "text",
 						class: "dsp-input",
 						maxlength: "120",
 						required: ""
 					}, null, 512), [[K, r.name]])]),
-					k("label", ja, [v[15] ||= k("span", null, "Phone (optional)", -1), q(k("input", {
+					A("label", Pa, [v[15] ||= A("span", null, "Phone (optional)", -1), q(A("input", {
 						"onUpdate:modelValue": v[2] ||= (e) => r.phone = e,
 						type: "tel",
 						class: "dsp-input",
 						maxlength: "40"
 					}, null, 512), [[K, r.phone]])]),
-					k("label", Ma, [v[17] ||= k("span", null, "Signs in as (optional)", -1), q(k("select", {
+					A("label", Fa, [v[17] ||= A("span", null, "Signs in as (optional)", -1), q(A("select", {
 						"onUpdate:modelValue": v[3] ||= (e) => r.user_id = e,
 						class: "dsp-select"
-					}, [v[16] ||= k("option", { value: null }, "No login: the office marks the stops", -1), (R(!0), O(s, null, V(U(Y).users, (e) => (R(), O("option", {
+					}, [v[16] ||= A("option", { value: null }, "No login: the office marks the stops", -1), (R(!0), k(s, null, V(U(Y).users, (e) => (R(), k("option", {
 						key: e.id,
 						value: e.id
-					}, H(e.name), 9, Na))), 128))], 512), [[G, r.user_id]])]),
-					k("label", Pa, [v[19] ||= k("span", null, "Status", -1), q(k("select", {
+					}, H(e.name), 9, Ia))), 128))], 512), [[G, r.user_id]])]),
+					A("label", La, [v[19] ||= A("span", null, "Status", -1), q(A("select", {
 						"onUpdate:modelValue": v[4] ||= (e) => r.is_active = e,
 						class: "dsp-select"
-					}, [...v[18] ||= [k("option", { value: !0 }, "Active", -1), k("option", { value: !1 }, "Not active", -1)]], 512), [[G, r.is_active]])])
+					}, [...v[18] ||= [A("option", { value: !0 }, "Active", -1), A("option", { value: !1 }, "Not active", -1)]], 512), [[G, r.is_active]])])
 				]),
-				v[20] ||= k("p", {
+				v[20] ||= A("p", {
 					class: "dsp-muted dsp-small",
 					style: { "margin-top": "8px" }
 				}, " To let a rider mark deliveries on their phone, create a user for them with the Rider role, then pick that user here. ", -1),
-				v[21] ||= k("button", {
+				v[21] ||= A("button", {
 					type: "submit",
 					class: "dsp-btn dsp-btn-primary",
 					style: { "margin-top": "12px" }
 				}, "Save rider", -1)
-			], 32)) : D("", !0),
-			i.open ? (R(), O("form", {
+			], 32)) : O("", !0),
+			i.open ? (R(), k("form", {
 				key: 3,
 				class: "dsp-card",
 				style: { "margin-bottom": "16px" },
 				onSubmit: J(g, ["prevent"])
 			}, [
-				k("div", Fa, [k("h2", null, H(i.id ? "Edit vehicle" : "New vehicle"), 1), k("button", {
+				A("div", Ra, [A("h2", null, H(i.id ? "Edit vehicle" : "New vehicle"), 1), A("button", {
 					type: "button",
 					class: "dsp-btn dsp-btn-small",
 					onClick: v[5] ||= (e) => i.open = !1
 				}, "Cancel")]),
-				k("div", Ia, [
-					k("label", La, [v[22] ||= k("span", null, "Name", -1), q(k("input", {
+				A("div", za, [
+					A("label", Ba, [v[22] ||= A("span", null, "Name", -1), q(A("input", {
 						"onUpdate:modelValue": v[6] ||= (e) => i.name = e,
 						type: "text",
 						class: "dsp-input",
@@ -1527,130 +1545,130 @@ var Cn = {
 						placeholder: "Loader rickshaw, van, bike",
 						required: ""
 					}, null, 512), [[K, i.name]])]),
-					k("label", Ra, [v[23] ||= k("span", null, "Number plate (optional)", -1), q(k("input", {
+					A("label", Va, [v[23] ||= A("span", null, "Number plate (optional)", -1), q(A("input", {
 						"onUpdate:modelValue": v[7] ||= (e) => i.plate = e,
 						type: "text",
 						class: "dsp-input",
 						maxlength: "40"
 					}, null, 512), [[K, i.plate]])]),
-					k("label", za, [v[25] ||= k("span", null, "Status", -1), q(k("select", {
+					A("label", Ha, [v[25] ||= A("span", null, "Status", -1), q(A("select", {
 						"onUpdate:modelValue": v[8] ||= (e) => i.is_active = e,
 						class: "dsp-select"
-					}, [...v[24] ||= [k("option", { value: !0 }, "Active", -1), k("option", { value: !1 }, "Not active", -1)]], 512), [[G, i.is_active]])])
+					}, [...v[24] ||= [A("option", { value: !0 }, "Active", -1), A("option", { value: !1 }, "Not active", -1)]], 512), [[G, i.is_active]])])
 				]),
-				v[26] ||= k("button", {
+				v[26] ||= A("button", {
 					type: "submit",
 					class: "dsp-btn dsp-btn-primary",
 					style: { "margin-top": "12px" }
 				}, "Save vehicle", -1)
-			], 32)) : D("", !0),
-			a.open && o.value ? (R(), O("div", Ba, [
-				k("div", Va, [k("h2", null, "Balance of " + H(o.value.name), 1), k("button", {
+			], 32)) : O("", !0),
+			a.open && o.value ? (R(), k("div", Ua, [
+				A("div", Wa, [A("h2", null, "Balance of " + H(o.value.name), 1), A("button", {
 					type: "button",
 					class: "dsp-btn dsp-btn-small",
 					onClick: v[9] ||= (e) => a.open = !1
 				}, "Close")]),
-				f(o.value) ? (R(), O("p", Ha, H(o.value.name) + " owes " + H(U(Q)(o.value.balance)) + ".", 1)) : p(o.value) ? (R(), O("p", Ua, H(o.value.name) + " is owed " + H(U(Q)(Math.abs(Number(o.value.balance)))) + ".", 1)) : (R(), O("p", Wa, "Nothing is owed either way.")),
-				f(o.value) || p(o.value) ? (R(), O("form", {
+				f(o.value) ? (R(), k("p", Ga, H(o.value.name) + " owes " + H(U(Q)(o.value.balance)) + ".", 1)) : p(o.value) ? (R(), k("p", Ka, H(o.value.name) + " is owed " + H(U(Q)(Math.abs(Number(o.value.balance)))) + ".", 1)) : (R(), k("p", qa, "Nothing is owed either way.")),
+				f(o.value) || p(o.value) ? (R(), k("form", {
 					key: 3,
 					style: { "margin-top": "12px" },
 					onSubmit: J(d, ["prevent"])
 				}, [
-					k("div", Ga, [k("label", Ka, [k("span", null, H(f(o.value) ? "Cash the rider pays back now" : "Cash paid to the rider now"), 1), q(k("input", {
+					A("div", Ja, [A("label", Ya, [A("span", null, H(f(o.value) ? "Cash the rider pays back now" : "Cash paid to the rider now"), 1), q(A("input", {
 						"onUpdate:modelValue": v[10] ||= (e) => a.amount = e,
 						type: "number",
 						min: "0.01",
 						step: "0.01",
 						class: "dsp-input dsp-num",
 						required: ""
-					}, null, 512), [[K, a.amount]])]), k("label", qa, [v[27] ||= k("span", null, "Note (optional)", -1), q(k("input", {
+					}, null, 512), [[K, a.amount]])]), A("label", Xa, [v[27] ||= A("span", null, "Note (optional)", -1), q(A("input", {
 						"onUpdate:modelValue": v[11] ||= (e) => a.note = e,
 						type: "text",
 						class: "dsp-input",
 						maxlength: "500"
 					}, null, 512), [[K, a.note]])])]),
-					U(Y).accounts ? (R(), O("p", Ja, "Posted to Accounts: Cash in hand and Employee advances.")) : D("", !0),
-					k("button", {
+					U(Y).accounts ? (R(), k("p", Za, "Posted to Accounts: Cash in hand and Employee advances.")) : O("", !0),
+					A("button", {
 						type: "submit",
 						class: "dsp-btn dsp-btn-primary",
 						style: { "margin-top": "12px" },
 						disabled: a.busy
-					}, H(f(o.value) ? "Record cash received" : "Record cash paid"), 9, Ya)
-				], 32)) : D("", !0),
-				a.entries.length ? (R(), O("div", Xa, [k("table", Za, [v[28] ||= k("thead", null, [k("tr", null, [
-					k("th", null, "Date"),
-					k("th", null, "What"),
-					k("th", null, "Run"),
-					k("th", null, "Note"),
-					k("th", { class: "dsp-num" }, "Rider owes"),
-					k("th", { class: "dsp-num" }, "Rider is owed")
-				])], -1), k("tbody", null, [(R(!0), O(s, null, V(a.entries, (e) => (R(), O("tr", { key: e.id }, [
-					k("td", null, H(e.date), 1),
-					k("td", null, H(c[e.kind] || e.kind), 1),
-					k("td", null, H(e.run || ""), 1),
-					k("td", null, H(e.note || ""), 1),
-					k("td", Qa, H(Number(e.amount) > 0 ? U(Q)(e.amount) : ""), 1),
-					k("td", $a, H(Number(e.amount) < 0 ? U(Q)(Math.abs(Number(e.amount))) : ""), 1)
-				]))), 128))])])])) : D("", !0)
-			])) : D("", !0),
-			k("div", eo, [k("div", to, [k("div", no, [v[29] ||= k("h2", null, "Riders", -1), k("button", {
+					}, H(f(o.value) ? "Record cash received" : "Record cash paid"), 9, Qa)
+				], 32)) : O("", !0),
+				a.entries.length ? (R(), k("div", $a, [A("table", eo, [v[28] ||= A("thead", null, [A("tr", null, [
+					A("th", null, "Date"),
+					A("th", null, "What"),
+					A("th", null, "Run"),
+					A("th", null, "Note"),
+					A("th", { class: "dsp-num" }, "Rider owes"),
+					A("th", { class: "dsp-num" }, "Rider is owed")
+				])], -1), A("tbody", null, [(R(!0), k(s, null, V(a.entries, (e) => (R(), k("tr", { key: e.id }, [
+					A("td", null, H(e.date), 1),
+					A("td", null, H(c[e.kind] || e.kind), 1),
+					A("td", null, H(e.run || ""), 1),
+					A("td", null, H(e.note || ""), 1),
+					A("td", to, H(Number(e.amount) > 0 ? U(Q)(e.amount) : ""), 1),
+					A("td", no, H(Number(e.amount) < 0 ? U(Q)(Math.abs(Number(e.amount))) : ""), 1)
+				]))), 128))])])])) : O("", !0)
+			])) : O("", !0),
+			A("div", ro, [A("div", io, [A("div", ao, [v[29] ||= A("h2", null, "Riders", -1), A("button", {
 				type: "button",
 				class: "dsp-btn dsp-btn-small dsp-btn-primary",
 				onClick: v[12] ||= (e) => l()
-			}, "Add rider")]), U(Y).riders.length ? (R(), O("div", io, [k("table", ao, [v[30] ||= k("thead", null, [k("tr", null, [
-				k("th", null, "Name"),
-				k("th", null, "Phone"),
-				k("th", null, "Signs in as"),
-				k("th", null, "Status"),
-				k("th", { class: "dsp-num" }, "Balance"),
-				k("th")
-			])], -1), k("tbody", null, [(R(!0), O(s, null, V(U(Y).riders, (e) => (R(), O("tr", { key: e.id }, [
-				k("td", null, H(e.name), 1),
-				k("td", null, H(e.phone || ""), 1),
-				k("td", null, H(e.user_id ? _(e.user_id) : ""), 1),
-				k("td", null, [k("span", { class: I(["dsp-badge", e.is_active ? "dsp-badge-good" : ""]) }, H(e.is_active ? "Active" : "Not active"), 3)]),
-				k("td", oo, [k("button", {
+			}, "Add rider")]), U(Y).riders.length ? (R(), k("div", so, [A("table", co, [v[30] ||= A("thead", null, [A("tr", null, [
+				A("th", null, "Name"),
+				A("th", null, "Phone"),
+				A("th", null, "Signs in as"),
+				A("th", null, "Status"),
+				A("th", { class: "dsp-num" }, "Balance"),
+				A("th")
+			])], -1), A("tbody", null, [(R(!0), k(s, null, V(U(Y).riders, (e) => (R(), k("tr", { key: e.id }, [
+				A("td", null, H(e.name), 1),
+				A("td", null, H(e.phone || ""), 1),
+				A("td", null, H(e.user_id ? _(e.user_id) : ""), 1),
+				A("td", null, [A("span", { class: I(["dsp-badge", e.is_active ? "dsp-badge-good" : ""]) }, H(e.is_active ? "Active" : "Not active"), 3)]),
+				A("td", lo, [A("button", {
 					type: "button",
 					class: I(["dsp-link", { "dsp-neg": f(e) }]),
 					onClick: (t) => u(e)
-				}, H(f(e) ? `Owes ${U(Q)(e.balance)}` : p(e) ? `Owed ${U(Q)(Math.abs(Number(e.balance)))}` : "Nothing owed"), 11, so)]),
-				k("td", null, [k("button", {
+				}, H(f(e) ? `Owes ${U(Q)(e.balance)}` : p(e) ? `Owed ${U(Q)(Math.abs(Number(e.balance)))}` : "Nothing owed"), 11, uo)]),
+				A("td", null, [A("button", {
 					type: "button",
 					class: "dsp-link",
 					onClick: (t) => l(e)
-				}, "Edit", 8, co)])
-			]))), 128))])])])) : (R(), O("p", ro, "No riders yet."))]), k("div", lo, [k("div", uo, [v[31] ||= k("h2", null, "Vehicles", -1), k("button", {
+				}, "Edit", 8, fo)])
+			]))), 128))])])])) : (R(), k("p", oo, "No riders yet."))]), A("div", po, [A("div", mo, [v[31] ||= A("h2", null, "Vehicles", -1), A("button", {
 				type: "button",
 				class: "dsp-btn dsp-btn-small dsp-btn-primary",
 				onClick: v[13] ||= (e) => m()
-			}, "Add vehicle")]), U(Y).vehicles.length ? (R(), O("div", po, [k("table", mo, [v[32] ||= k("thead", null, [k("tr", null, [
-				k("th", null, "Name"),
-				k("th", null, "Number plate"),
-				k("th", null, "Status"),
-				k("th")
-			])], -1), k("tbody", null, [(R(!0), O(s, null, V(U(Y).vehicles, (e) => (R(), O("tr", { key: e.id }, [
-				k("td", null, H(e.name), 1),
-				k("td", null, H(e.plate || ""), 1),
-				k("td", null, [k("span", { class: I(["dsp-badge", e.is_active ? "dsp-badge-good" : ""]) }, H(e.is_active ? "Active" : "Not active"), 3)]),
-				k("td", null, [k("button", {
+			}, "Add vehicle")]), U(Y).vehicles.length ? (R(), k("div", go, [A("table", _o, [v[32] ||= A("thead", null, [A("tr", null, [
+				A("th", null, "Name"),
+				A("th", null, "Number plate"),
+				A("th", null, "Status"),
+				A("th")
+			])], -1), A("tbody", null, [(R(!0), k(s, null, V(U(Y).vehicles, (e) => (R(), k("tr", { key: e.id }, [
+				A("td", null, H(e.name), 1),
+				A("td", null, H(e.plate || ""), 1),
+				A("td", null, [A("span", { class: I(["dsp-badge", e.is_active ? "dsp-badge-good" : ""]) }, H(e.is_active ? "Active" : "Not active"), 3)]),
+				A("td", null, [A("button", {
 					type: "button",
 					class: "dsp-link",
 					onClick: (t) => m(e)
-				}, "Edit", 8, ho)])
-			]))), 128))])])])) : (R(), O("p", fo, "No vehicles yet. A run can go out without one."))])])
+				}, "Edit", 8, vo)])
+			]))), 128))])])])) : (R(), k("p", ho, "No vehicles yet. A run can go out without one."))])])
 		]));
 	}
-}, _o = { class: "dsp" }, vo = {
+}, bo = { class: "dsp" }, xo = {
 	key: 0,
 	class: "dsp-message dsp-message-bad"
-}, yo = {
+}, So = {
 	key: 0,
 	class: "dsp-nav dsp-noprint",
 	"aria-label": "Dispatch sections"
-}, bo = ["aria-current", "onClick"], xo = {
+}, Co = ["aria-current", "onClick"], wo = {
 	key: 2,
 	class: "dsp-muted"
-}, So = {
+}, To = {
 	__name: "Dispatch",
 	props: {
 		title: {
@@ -1700,41 +1718,41 @@ var Cn = {
 		return L(async () => {
 			let e = await vn();
 			e.ok || (l.value = e.error), u(), window.addEventListener("hashchange", u);
-		}), et(() => window.removeEventListener("hashchange", u)), (i, u) => (R(), O(s, null, [M(U(r), { title: e.title }, null, 8, ["title"]), M(U(t), null, {
-			default: dn(() => [k("div", _o, [
+		}), et(() => window.removeEventListener("hashchange", u)), (i, u) => (R(), k(s, null, [M(U(r), { title: e.title }, null, 8, ["title"]), M(U(t), null, {
+			default: dn(() => [A("div", bo, [
 				M(U(n), {
 					title: "Dispatch",
 					description: "Send orders out with your own riders, collect cash on delivery and settle it when they return."
 				}),
-				l.value ? (R(), O("p", vo, H(l.value), 1)) : D("", !0),
-				U(Y).ready ? (R(), O(s, { key: 1 }, [a.value.length > 1 ? (R(), O("nav", yo, [(R(!0), O(s, null, V(a.value, (e) => (R(), O("button", {
+				l.value ? (R(), k("p", xo, H(l.value), 1)) : O("", !0),
+				U(Y).ready ? (R(), k(s, { key: 1 }, [a.value.length > 1 ? (R(), k("nav", So, [(R(!0), k(s, null, V(a.value, (e) => (R(), k("button", {
 					key: e.name,
 					type: "button",
 					class: I(["dsp-tab", { "dsp-tab-on": o.value === e.name || e.name === "runs" && o.value === "new" }]),
 					"aria-current": o.value === e.name ? "page" : void 0,
 					onClick: (t) => d(e.name)
-				}, H(e.label), 11, bo))), 128))])) : D("", !0), c.value ? (R(), E(wa, {
+				}, H(e.label), 11, Co))), 128))])) : O("", !0), c.value ? (R(), D(Da, {
 					id: c.value,
 					key: c.value,
 					onBack: u[0] ||= (e) => d("runs")
-				}, null, 8, ["id"])) : o.value === "new" ? (R(), E(dr, {
+				}, null, 8, ["id"])) : o.value === "new" ? (R(), D(dr, {
 					key: 2,
 					onSaved: u[1] ||= (e) => d(`run/${e}`),
 					onCancel: u[2] ||= (e) => d("runs"),
 					onRiders: u[3] ||= (e) => d("riders")
-				})) : o.value === "riders" ? (R(), E(go, { key: 3 })) : (R(), E(Un, {
+				})) : o.value === "riders" ? (R(), D(yo, { key: 3 })) : (R(), D(Un, {
 					key: 4,
 					onOpen: u[4] ||= (e) => d(`run/${e}`),
 					onNew: u[5] ||= (e) => d("new"),
 					onRiders: u[6] ||= (e) => d("riders")
-				}))], 64)) : l.value ? D("", !0) : (R(), O("p", xo, "Loading..."))
+				}))], 64)) : l.value ? O("", !0) : (R(), k("p", wo, "Loading..."))
 			])]),
 			_: 1
 		})], 64));
 	}
 };
 // plugins/dispatch/ui/src/main.js
-function Co(e) {
-	e.i18n.addMessages("en", { title: "Dispatch" }), e.registerPage("Dispatch", So);
+function Eo(e) {
+	e.i18n.addMessages("en", { title: "Dispatch" }), e.registerPage("Dispatch", To);
 }
-export { Co as default };
+export { Eo as default };
