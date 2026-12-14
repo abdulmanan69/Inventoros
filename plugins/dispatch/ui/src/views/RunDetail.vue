@@ -521,8 +521,8 @@ onMounted(load);
                                     <span>Receiver's signature (optional)</span>
                                     <SignaturePad v-model="marking.signature" />
                                 </div>
-                                <label class="dsp-check" style="display: flex; gap: 8px; align-items: center; margin-top: 12px;">
-                                    <input v-model="marking.partial" type="checkbox">
+                                <label style="display: flex; gap: 8px; align-items: center; margin-top: 12px; min-height: 44px; cursor: pointer;">
+                                    <input v-model="marking.partial" type="checkbox" class="dsp-check">
                                     <span>The customer did not take everything</span>
                                 </label>
                                 <div v-if="marking.partial" style="margin-top: 8px;">

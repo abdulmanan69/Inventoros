@@ -533,15 +533,14 @@ var Cn = {
 }, Li = { class: "dsp-field" }, Ri = ["required"], zi = {
 	class: "dsp-field",
 	style: { "margin-top": "12px" }
-}, Bi = {
-	class: "dsp-check",
-	style: {
-		display: "flex",
-		gap: "8px",
-		"align-items": "center",
-		"margin-top": "12px"
-	}
-}, Vi = {
+}, Bi = { style: {
+	display: "flex",
+	gap: "8px",
+	"align-items": "center",
+	"margin-top": "12px",
+	"min-height": "44px",
+	cursor: "pointer"
+} }, Vi = {
 	key: 0,
 	style: { "margin-top": "8px" }
 }, Hi = {
@@ -1110,7 +1109,8 @@ var Cn = {
 							}, null, 8, ["modelValue"])]),
 							k("label", Bi, [q(k("input", {
 								"onUpdate:modelValue": t[17] ||= (e) => d.partial = e,
-								type: "checkbox"
+								type: "checkbox",
+								class: "dsp-check"
 							}, null, 512), [[W, d.partial]]), t[40] ||= k("span", null, "The customer did not take everything", -1)]),
 							d.partial ? (R(), O("div", Vi, [t[41] ||= k("p", { class: "dsp-muted dsp-small" }, "How many of each were NOT taken? Change the amount collected to what was really paid.", -1), k("div", Hi, [(R(!0), O(s, null, V(e.order?.items || [], (e) => (R(), O("label", {
 								key: e.id,
