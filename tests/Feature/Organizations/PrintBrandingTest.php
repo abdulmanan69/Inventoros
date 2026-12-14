@@ -61,6 +61,25 @@ final class PrintBrandingTest extends TestCase
         $this->assertTrue(PrintBranding::enabled($this->home->fresh()));
     }
 
+    public function test_the_uploaded_logo_is_embedded_and_a_missing_one_prints_nothing(): void
+    {
+        $this->assertSame('', (string) PrintBranding::organizationLogo($this->client));
+
+        $image = imagecreatetruecolor(400, 100);
+        ob_start();
+        imagepng($image);
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::disk('local')->put('organizations/logo.png', (string) ob_get_clean());
+        $this->client->forceFill(['logo_path' => 'organizations/logo.png', 'logo_disk' => 'local'])->save();
+
+        $tag = (string) PrintBranding::organizationLogo($this->client->fresh());
+        $this->assertStringContainsString('src="data:image/png;base64,', $tag);
+        $this->assertStringContainsString('width="200" height="50"', $tag);
+
+        $this->client->forceFill(['logo_path' => 'organizations/gone.png'])->save();
+        $this->assertSame('', (string) PrintBranding::organizationLogo($this->client->fresh()));
+    }
+
     public function test_a_customer_administrator_cannot_switch_it_off(): void
     {
         $customer = $this->homeUser($this->client, 'admin', 'Sam');

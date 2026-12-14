@@ -33,6 +33,7 @@
     </style>
 </head>
 <body>
+    @if(($companyLogo = \App\Support\PrintBranding::organizationLogo(auth()->user()?->organization_id, 44))->isNotEmpty())<div style="margin-bottom: 4px;">{{ $companyLogo }}</div>@endif
     <div class="brand">{{ $organizationName }}</div>
     <h1>{{ $isPickList ? __('Pick list') : __('Packing slip') }}</h1>
     <table class="details">

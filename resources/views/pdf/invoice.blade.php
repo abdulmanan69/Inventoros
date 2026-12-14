@@ -188,6 +188,7 @@
             <table class="header-table">
                 <tr>
                     <td style="width: 60%;">
+                        @if(($companyLogo = \App\Support\PrintBranding::organizationLogo($organization))->isNotEmpty())<div style="margin-bottom: 6px;">{{ $companyLogo }}</div>@endif
                         <div class="company-name">{{ $organization->name }}</div>
                         <div class="company-details">
                             @if($organization->address){{ $organization->address }}<br>@endif

@@ -139,6 +139,7 @@
 
     <div class="receipt">
         <div class="center">
+            @if(($shopLogo = \App\Support\PrintBranding::organizationLogo($organization, 48, 160))->isNotEmpty())<div>{{ $shopLogo }}</div>@endif
             <div class="shop">{{ $organization->name }}</div>
             <div class="muted">
                 @if($organization->address){{ $organization->address }}<br>@endif
@@ -207,6 +208,9 @@
         <hr>
 
         <div class="center">Thank you!</div>
+        @if(\App\Support\PrintBranding::enabled($organization))
+            <div class="center" style="margin-top: 8px;"><img src="{{ asset('images/brand/logo-512.png') }}" width="22" height="22" alt=""></div>
+        @endif
         @include('partials.print-branding', ['brandingOrg' => $organization])
     </div>
 

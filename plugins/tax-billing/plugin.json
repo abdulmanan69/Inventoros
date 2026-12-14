@@ -1,7 +1,7 @@
 {
     "name": "Tax Billing (Pakistan)",
     "description": "Sales tax invoices for Pakistan: NTN and STRN on the invoice, sales tax and further tax for unregistered buyers, HS codes and size-matrix lines. India GST and custom tax labels for other countries are also available.",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "author": "AdrewStock",
     "requires": "2.0.0",
     "requires_php": "8.4.1",

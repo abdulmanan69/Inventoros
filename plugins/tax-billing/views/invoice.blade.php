@@ -23,6 +23,7 @@
     </style>
 </head>
 <body>
+    @if(($companyLogo = \App\Support\PrintBranding::organizationLogo($organizationId ?? null))->isNotEmpty())<div style="margin-bottom: 8px;">{{ $companyLogo }}</div>@endif
     @php($pakistan = $invoice['profile']['mode'] === 'pakistan_sales_tax')
     <h1>{{ $pakistan ? 'SALES TAX INVOICE' : ($invoice['profile']['mode'] === 'india_gst' ? 'TAX INVOICE' : 'INVOICE') }}</h1>
     <p><strong>{{ $invoice['number'] }}</strong> · {{ $invoice['issued_date'] }}</p>
