@@ -5,6 +5,7 @@
  * at the customer's door.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
+import PrintBrand from './PrintBrand.vue';
 import { confirmBox, get, loadBoot, money, post, RUN_BADGE, RUN_STATUS, STOP_BADGE, STOP_STATUS, store } from '../store.js';
 import RunForm from './RunForm.vue';
 import SignaturePad from './SignaturePad.vue';
@@ -620,6 +621,7 @@ onMounted(load);
 
                 <!-- The load sheet: only this prints. -->
                 <div class="dsp-card dsp-print dsp-sheet" style="margin-top: 16px;">
+                    <PrintBrand />
                     <h2>Load sheet {{ run.number }}</h2>
                     <p>
                         {{ store.organization }} · {{ run.date }} · Rider: {{ run.rider }}<template v-if="run.vehicle"> · Vehicle: {{ run.vehicle }}</template>
@@ -665,6 +667,7 @@ onMounted(load);
                         <span>Rider</span>
                         <span>Cash received by</span>
                     </div>
+                    <PrintBrand part="bottom" />
                 </div>
             </template>
         </template>

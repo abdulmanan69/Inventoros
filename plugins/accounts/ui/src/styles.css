@@ -464,3 +464,11 @@
         color: inherit;
     }
 }
+
+/* Company logo and supplier line: on paper only, inside the printed region. */
+.acc-print-only { display: none; }
+@media print {
+    .acc-print .acc-print-only { display: block; }
+    .acc-print-logo { max-height: 56px; max-width: 200px; margin-bottom: 8px; }
+    .acc-print-line { margin-top: 12px; font-size: 10px; color: #6b7280; text-align: center; }
+}

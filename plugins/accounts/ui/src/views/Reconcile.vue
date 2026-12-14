@@ -4,6 +4,7 @@
  * What is left unticked explains the gap between the books and the bank.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
+import PrintBrand from './PrintBrand.vue';
 import { accountLabel, accountsOf, downloadTable, figure, get, money, post, store } from '../store.js';
 
 const accounts = computed(() => accountsOf((a) => ['bank', 'cash'].includes(a.kind)).sort((a, b) => (a.kind === 'bank' ? 0 : 1) - (b.kind === 'bank' ? 0 : 1)));
@@ -126,6 +127,7 @@ onMounted(() => {
             </div>
 
             <section class="acc-card acc-print" style="margin-top: 16px;">
+                <PrintBrand />
                 <div class="acc-head">
                     <div>
                         <h2>{{ params.all ? 'Entries' : 'Entries not yet on the statement' }}</h2>
@@ -176,6 +178,7 @@ onMounted(() => {
                         </tbody>
                     </table>
                 </div>
+                <PrintBrand part="bottom" />
             </section>
         </template>
     </div>

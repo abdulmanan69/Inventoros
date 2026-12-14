@@ -586,3 +586,11 @@
     border-radius: 8px;
     background: #ffffff;
 }
+
+/* Company logo and supplier line: on paper only, inside the printed region. */
+.dsp-print-only { display: none; }
+@media print {
+    .dsp-print .dsp-print-only { display: block; }
+    .dsp-print-logo { max-height: 56px; max-width: 200px; margin-bottom: 8px; }
+    .dsp-print-line { margin-top: 12px; font-size: 10px; color: #6b7280; text-align: center; }
+}

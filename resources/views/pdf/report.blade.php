@@ -23,6 +23,7 @@
 <body>
 <div class="container">
     <div class="header">
+        @if(($companyLogo = \App\Support\PrintBranding::organizationLogo(auth()->user()?->organization_id, 44))->isNotEmpty())<div style="margin-bottom: 6px;">{{ $companyLogo }}</div>@endif
         <div class="title">{{ $title }}</div>
         <div class="meta">Generated {{ $generatedDate }}</div>
     </div>

@@ -5,6 +5,7 @@
  * recovered and the net amount paid out.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
+import PrintBrand from './PrintBrand.vue';
 import { accountLabel, accountsOf, confirmBox, downloadTable, figure, get, money, post, store } from '../store.js';
 
 const STATUSES = [
@@ -271,6 +272,7 @@ onMounted(loadMonth);
             </form>
 
             <section v-if="mode === 'view' && slip" class="acc-card acc-print">
+                <PrintBrand />
                 <div class="acc-head">
                     <div>
                         <h2>Payslip {{ payroll.month }}</h2>
@@ -320,9 +322,11 @@ onMounted(loadMonth);
                     <span>Employer signature: ____________________</span>
                     <span>Employee signature: ____________________</span>
                 </div>
+                <PrintBrand part="bottom" />
             </section>
 
             <section class="acc-card" :class="{ 'acc-print': mode !== 'view' }">
+                <PrintBrand />
                 <div class="acc-head">
                     <div>
                         <h2>Payroll for {{ payroll.month }}</h2>
@@ -384,6 +388,7 @@ onMounted(loadMonth);
                         </tbody>
                     </table>
                 </div>
+                <PrintBrand part="bottom" />
             </section>
         </template>
     </div>

@@ -54,8 +54,27 @@ final class PrintBranding
         if (is_int($organization)) {
             $organization = Organization::query()->withoutGlobalScopes()->find($organization);
         }
-        if ($organization === null || ! $organization->logo_path || ! function_exists('imagecreatefromstring')) {
+        $logo = self::logoData($organization);
+        if ($logo === null) {
             return new HtmlString('');
+        }
+
+        $fit = min($maxWidth / $logo['width'], $maxHeight / $logo['height']);
+
+        return new HtmlString(sprintf('<img src="data:image/png;base64,%s" width="%d" height="%d" alt="">',
+            $logo['data'], max(1, (int) round($logo['width'] * $fit)), max(1, (int) round($logo['height'] * $fit))));
+    }
+
+    /**
+     * The organization's logo as a small PNG (base64) with its size, or null
+     * when it has none or the file cannot be read.
+     *
+     * @return array{data: string, width: int, height: int}|null
+     */
+    public static function logoData(?Organization $organization): ?array
+    {
+        if ($organization === null || ! $organization->logo_path || ! function_exists('imagecreatefromstring')) {
+            return null;
         }
 
         $logo = Cache::remember('print-logo:'.sha1($organization->id.'|'.$organization->logo_path), now()->addDay(), function () use ($organization) {
@@ -83,14 +102,8 @@ final class PrintBranding
                 return null;
             }
         });
-        if (! is_array($logo)) {
-            return new HtmlString('');
-        }
 
-        $fit = min($maxWidth / $logo['width'], $maxHeight / $logo['height']);
-
-        return new HtmlString(sprintf('<img src="data:image/png;base64,%s" width="%d" height="%d" alt="">',
-            $logo['data'], max(1, (int) round($logo['width'] * $fit)), max(1, (int) round($logo['height'] * $fit))));
+        return is_array($logo) ? $logo : null;
     }
 
     /**

@@ -1,6 +1,7 @@
 <script setup>
 /** One voucher with its lines; void and print from here. */
 import { computed, onMounted, ref, watch } from 'vue';
+import PrintBrand from './PrintBrand.vue';
 import { figure, get, money, post, store, typeLabel } from '../store.js';
 
 const voucher = ref(null);
@@ -50,6 +51,7 @@ watch(() => store.openVoucher, (id) => id && load());
 <template>
     <div class="acc-overlay" role="dialog" aria-modal="true" @click.self="close">
         <div class="acc-dialog acc-print">
+            <PrintBrand />
             <p v-if="error" class="acc-message acc-message-bad">{{ error }}</p>
             <p v-if="!voucher && !error" class="acc-muted">Loading...</p>
 
@@ -131,6 +133,7 @@ watch(() => store.openVoucher, (id) => id && load());
                     </div>
                 </div>
             </template>
+            <PrintBrand part="bottom" />
         </div>
     </div>
 </template>

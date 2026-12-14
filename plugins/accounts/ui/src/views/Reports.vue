@@ -1,6 +1,7 @@
 <script setup>
 /** Every report, one picker. Results can be printed or exported as CSV. */
 import { computed, onMounted, reactive, ref, watch } from 'vue';
+import PrintBrand from './PrintBrand.vue';
 import { accountLabel, downloadTable, figure, get, money, monthStart, store, typeLabel } from '../store.js';
 import PartyPicker from './PartyPicker.vue';
 
@@ -159,6 +160,7 @@ watch(() => store.openReport, (request) => {
         </form>
 
         <section v-if="data" ref="results" class="acc-card acc-print">
+            <PrintBrand />
             <div class="acc-head">
                 <div>
                     <h2>{{ title }}</h2>
@@ -567,6 +569,7 @@ watch(() => store.openReport, (request) => {
                     <tfoot><tr><td colspan="5">Total</td><td class="acc-num">{{ figure(data.total) }}</td><td class="acc-num">{{ figure(data.total) }}</td></tr></tfoot>
                 </table>
             </div>
+            <PrintBrand part="bottom" />
         </section>
     </div>
 </template>

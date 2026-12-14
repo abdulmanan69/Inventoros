@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mail\Concerns;
 
 use App\Domains\Organizations\Models\Organization;
+use App\Support\PrintBranding;
 
 /**
  * Resolves the sending organization's name (and contact email) for the email
@@ -15,7 +16,7 @@ use App\Domains\Organizations\Models\Organization;
 trait UsesOrganizationBranding
 {
     /**
-     * @return array{brandName: string, brandEmail: string|null}
+     * @return array{brandName: string, brandEmail: string|null, brandLogo: array{data: string, width: int, height: int}|null, brandingLine: string|null}
      */
     protected function organizationBranding(): array
     {
@@ -28,6 +29,9 @@ trait UsesOrganizationBranding
         return [
             'brandName' => $organization?->name ?: (string) config('app.name', 'Inventoros'),
             'brandEmail' => $organization?->email ?: null,
+            // The organization's own logo for the header, and the supplier's footer line unless switched off.
+            'brandLogo' => PrintBranding::logoData($organization),
+            'brandingLine' => PrintBranding::for($organization),
         ];
     }
 }

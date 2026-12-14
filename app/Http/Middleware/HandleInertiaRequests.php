@@ -96,6 +96,12 @@ class HandleInertiaRequests extends Middleware
             // Name shown where no organization is known (sign-in pages, footer
             // fallback). Set with APP_NAME.
             'brand' => ['name' => config('app.name')],
+            // For pages that print from the browser (plugin sheets and reports):
+            // the organization's logo and the supplier's footer line, if on.
+            'printBranding' => fn () => [
+                'line' => $user?->organization ? \App\Support\PrintBranding::for($user->organization) : null,
+                'logo' => $user?->organization?->logo_url,
+            ],
             // The organization's regional settings, so the frontend formats
             // money in its currency and date-only values in its date format.
             'regional' => fn () => self::regional($user?->organization),

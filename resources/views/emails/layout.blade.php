@@ -14,6 +14,11 @@
                     <!-- Header -->
                     <tr>
                         <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center;">
+                            {{-- Attached to the message itself: mail apps do not show images embedded as data. --}}
+                            @if(! empty($brandLogo) && isset($message))
+                                @php($logoFit = min(180 / $brandLogo['width'], 64 / $brandLogo['height']))
+                                <div style="margin: 0 0 14px;"><img src="{{ $message->embedData(base64_decode($brandLogo['data']), 'logo.png', 'image/png') }}" width="{{ max(1, (int) round($brandLogo['width'] * $logoFit)) }}" height="{{ max(1, (int) round($brandLogo['height'] * $logoFit)) }}" alt="" style="background-color: #ffffff; border-radius: 6px; padding: 6px;"></div>
+                            @endif
                             <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600; letter-spacing: -0.5px;">
                                 {{ $brandName ?? config('app.name', 'Inventoros') }}
                             </h1>
@@ -68,6 +73,7 @@
                     <tr>
                         <td style="text-align: center; color: #9ca3af; font-size: 12px;">
                             © {{ date('Y') }} {{ $brandName ?? config('app.name', 'Inventoros') }}. {{ __('All rights reserved.') }}
+                            @if(! empty($brandingLine))<br>{{ $brandingLine }}@endif
                         </td>
                     </tr>
                 </table>
