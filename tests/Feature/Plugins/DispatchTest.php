@@ -11,7 +11,9 @@ use App\Models\Order\Order;
 use App\Models\User;
 use App\Services\PluginService;
 use App\Support\PluginPageRoutes;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,26 @@ final class DispatchTest extends TestCase
     use BuildsPortalFixtures, RefreshDatabase;
 
     private User $admin;
+
+    /**
+     * MySQL commits on CREATE TABLE, which would end the test transaction
+     * and leak rows into later tests. There the plugin's tables are created
+     * before the transaction starts; elsewhere activation creates them
+     * inside it and they roll back with the test.
+     */
+    protected function beforeRefreshingDatabase(): void
+    {
+        if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            return;
+        }
+        if (! RefreshDatabaseState::$migrated) {
+            $this->migrateDatabases();
+            $this->app[Kernel::class]->setArtisan(null);
+            RefreshDatabaseState::$migrated = true;
+        }
+        require_once base_path('plugins/dispatch/src/Tables.php');
+        \Plugins\Dispatch\Tables::create();
+    }
 
     protected function setUp(): void
     {
