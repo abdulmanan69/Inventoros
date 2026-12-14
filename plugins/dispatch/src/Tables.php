@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 final class Tables
 {
     /** Bumped with every change to the tables or the default roles. */
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public static function create(): void
     {
@@ -76,6 +76,26 @@ final class Tables
                 $table->unique(['organization_id', 'seq'], 'dsp_runs_seq_unique');
                 $table->index(['organization_id', 'status'], 'dsp_runs_status_index');
                 $table->index('rider_id', 'dsp_runs_rider_index');
+            });
+        }
+
+        if (! Schema::hasTable('dsp_rider_entries')) {
+            // What a rider owes the company (positive) or is owed (negative):
+            // cash short or over at settlement, and what was paid back since.
+            Schema::create('dsp_rider_entries', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('organization_id');
+                $table->unsignedBigInteger('rider_id');
+                $table->unsignedBigInteger('run_id')->nullable();
+                // shortage, excess, repayment (rider pays in), payout (rider is paid)
+                $table->string('kind', 12);
+                $table->decimal('amount', 18, 2);
+                $table->string('note', 500)->nullable();
+                // The Accounts voucher, when that plugin is active.
+                $table->unsignedBigInteger('voucher_id')->nullable();
+                $table->unsignedBigInteger('created_by')->nullable();
+                $table->timestamps();
+                $table->index(['organization_id', 'rider_id'], 'dsp_rider_entries_rider_index');
             });
         }
 

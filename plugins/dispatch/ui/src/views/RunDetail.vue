@@ -5,7 +5,7 @@
  * at the customer's door.
  */
 import { computed, onMounted, reactive, ref } from 'vue';
-import { confirmBox, get, money, post, RUN_BADGE, RUN_STATUS, STOP_BADGE, STOP_STATUS, store } from '../store.js';
+import { confirmBox, get, loadBoot, money, post, RUN_BADGE, RUN_STATUS, STOP_BADGE, STOP_STATUS, store } from '../store.js';
 import RunForm from './RunForm.vue';
 
 const props = defineProps({ id: { type: Number, required: true } });
@@ -21,6 +21,8 @@ const busy = ref(false);
 // The stop being marked, and what the rider enters for it.
 const marking = reactive({ id: null, status: 'delivered', collected: '', note: '' });
 const settle = reactive({ open: false, cash_handed: '', note: '' });
+// A delivered stop whose cash was typed wrong.
+const fixing = reactive({ id: null, collected: '', note: '' });
 
 const manage = computed(() => store.can.manage);
 const canMark = computed(() => run.value?.status === 'out' && (store.can.manage || store.can.deliver));
@@ -109,6 +111,22 @@ async function saveSettle() {
     const ok = await act(`runs/${props.id}/settle`, { cash_handed: settle.cash_handed, note: settle.note || null }, 'Run settled.');
     if (ok) {
         settle.open = false;
+        // A difference went on the rider's balance.
+        loadBoot();
+    }
+}
+
+function startFix(stop) {
+    error.value = '';
+    notice.value = '';
+    marking.id = null;
+    Object.assign(fixing, { id: stop.id, collected: String(Number(stop.collected || 0)), note: '' });
+}
+
+async function saveFix() {
+    const ok = await act(`stops/${fixing.id}/correct`, { collected: fixing.collected === '' ? 0 : fixing.collected, note: fixing.note }, 'Cash corrected. The order payment was replaced.');
+    if (ok) {
+        fixing.id = null;
     }
 }
 
@@ -197,7 +215,9 @@ onMounted(load);
                         </label>
                     </div>
                     <p v-if="Math.abs(difference) >= 0.005" class="dsp-neg" style="margin-top: 8px;">
-                        {{ difference < 0 ? 'Short by' : 'Over by' }} {{ money(Math.abs(difference)) }}. The difference is kept on this run; it is not posted to the books.
+                        {{ difference < 0 ? 'Short by' : 'Over by' }} {{ money(Math.abs(difference)) }}.
+                        {{ difference < 0 ? `${run.rider} will owe this amount.` : `This amount will be owed to ${run.rider}.` }}
+                        It goes on the rider's balance{{ store.accounts ? ' and is posted to Accounts (Employee advances)' : '' }}.
                     </p>
                     <button type="submit" class="dsp-btn dsp-btn-primary" style="margin-top: 12px;" :disabled="busy">Settle run</button>
                 </form>
@@ -241,6 +261,26 @@ onMounted(load);
                             </div>
                         </form>
 
+                        <form v-else-if="fixing.id === stop.id" style="margin-top: 12px;" @submit.prevent="saveFix">
+                            <div class="dsp-grid">
+                                <label class="dsp-field">
+                                    <span>Cash really collected</span>
+                                    <input v-model="fixing.collected" type="number" min="0" step="0.01" inputmode="decimal" class="dsp-input dsp-num" required>
+                                </label>
+                                <label class="dsp-field">
+                                    <span>Why is it being corrected?</span>
+                                    <input v-model="fixing.note" type="text" class="dsp-input" maxlength="500" required>
+                                </label>
+                            </div>
+                            <p class="dsp-muted dsp-small" style="margin-top: 8px;">
+                                The payment recorded on the order is voided and the right amount is recorded in its place.
+                            </p>
+                            <div class="dsp-stop-actions">
+                                <button type="submit" class="dsp-btn dsp-btn-primary" :disabled="busy">Save correction</button>
+                                <button type="button" class="dsp-btn" @click="fixing.id = null">Back</button>
+                            </div>
+                        </form>
+
                         <div v-else-if="stop.status === 'pending' && canMark" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-primary" @click="startMark(stop, 'delivered')">Delivered</button>
                             <button type="button" class="dsp-btn" @click="startMark(stop, 'failed')">Not delivered</button>
@@ -248,6 +288,9 @@ onMounted(load);
                         </div>
                         <div v-else-if="manage && run.status === 'open'" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="removeStop(stop)">Take off the run</button>
+                        </div>
+                        <div v-else-if="manage && run.status === 'out' && stop.status === 'delivered'" class="dsp-stop-actions">
+                            <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="startFix(stop)">Wrong cash: correct it</button>
                         </div>
                         <div v-else-if="manage && run.status === 'out' && ['failed', 'returned'].includes(stop.status)" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="reopen(stop)">Marked by mistake: put back</button>

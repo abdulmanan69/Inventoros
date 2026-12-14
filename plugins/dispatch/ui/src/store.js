@@ -10,6 +10,8 @@ export const store = reactive({
     vehicles: [],
     users: [],
     can: { manage: false, deliver: false },
+    // Whether the Accounts plugin posts rider balances to the books.
+    accounts: false,
     today: new Date().toISOString().slice(0, 10),
     ready: false,
 });
@@ -67,6 +69,7 @@ export async function loadBoot() {
         store.vehicles = result.data.vehicles;
         store.users = result.data.users || [];
         store.can = result.data.can;
+        store.accounts = !!result.data.accounts;
         store.today = result.data.today;
         store.ready = true;
     }

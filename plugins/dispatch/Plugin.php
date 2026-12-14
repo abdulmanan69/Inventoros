@@ -44,6 +44,7 @@ return function (): void {
         Route::get('/boot', [Controller::class, 'boot'])->name('boot');
         Route::get('/runs', [Controller::class, 'runs'])->name('runs');
         Route::get('/runs/{id}', [Controller::class, 'run'])->whereNumber('id')->name('run');
+        Route::get('/riders/{id}/entries', [Controller::class, 'riderEntries'])->whereNumber('id')->middleware('permission:dispatch.manage')->name('riders.entries');
         Route::get('/orders', [Controller::class, 'available'])->middleware('permission:dispatch.manage')->name('orders');
     });
 
@@ -62,6 +63,8 @@ return function (): void {
             Route::post('/runs/{id}/cancel', [Controller::class, 'cancelRun'])->whereNumber('id')->name('runs.cancel');
             Route::post('/runs/{id}/settle', [Controller::class, 'settle'])->whereNumber('id')->name('runs.settle');
             Route::post('/stops/{id}/remove', [Controller::class, 'removeStop'])->whereNumber('id')->name('stops.remove');
+            Route::post('/riders/{id}/payment', [Controller::class, 'riderPayment'])->whereNumber('id')->name('riders.payment');
+            Route::post('/stops/{id}/correct', [Controller::class, 'correctStop'])->whereNumber('id')->name('stops.correct');
             Route::post('/stops/{id}/reopen', [Controller::class, 'reopenStop'])->whereNumber('id')->name('stops.reopen');
         });
     });

@@ -7,6 +7,7 @@ namespace Plugins\Dispatch;
 use App\Domains\Platform\Exceptions\BusinessRuleException;
 use App\Domains\Sales\Enums\OrderStatus;
 use App\Domains\Sales\Models\Order;
+use App\Domains\Sales\Models\OrderPayment;
 use App\Domains\Sales\Services\OrderPaymentService;
 use App\Domains\Sales\Services\OrderService;
 use App\Services\WarehouseAccessService;
@@ -15,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -52,7 +54,9 @@ final class Controller
 
         return response()->json([
             'can' => ['manage' => $manage, 'deliver' => $manage || $user->hasPermission('dispatch.deliver')],
-            'riders' => $this->riders($organizationId),
+            // A rider sees their own record and balance, not the others'.
+            'riders' => $this->riders($organizationId, $manage ? null : $this->ownRiderIds($user)),
+            'accounts' => $this->booksOn(),
             'vehicles' => $this->vehicles($organizationId),
             'users' => $manage
                 // Members, not only the accounts whose home is this organization.
@@ -451,13 +455,208 @@ final class Controller
                     'settled_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                // Cash short stays owed by the rider; cash over is owed to them.
+                $difference = round($expected - $handed, 2);
+                $this->addEntry($organizationId, (int) $run->rider_id, $id, $difference > 0 ? 'shortage' : 'excess',
+                    $difference, $note !== '' ? $note : null, $user, "Dispatch {$run->number}");
             });
 
             return $this->detail($request, $id);
         });
     }
 
+    /**
+     * The cash on a delivered stop was typed wrong. Until the run is settled
+     * the planner can correct it: the old order payment is voided and the
+     * right amount recorded in its place.
+     */
+    public function correctStop(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+        $data = $request->validate([
+            'collected' => 'required|numeric|decimal:0,2|min:0|max:99999999',
+            'note' => 'required|string|max:500',
+        ]);
+
+        return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
+            $runId = DB::transaction(function () use ($user, $organizationId, $data, $id) {
+                $stop = $this->own('dsp_stops', $organizationId, $id);
+                $run = $this->lockRun($organizationId, (int) $stop->run_id);
+                $this->must($run->status === 'out', 'The cash can be corrected only until the run is settled.');
+
+                $stop = DB::table('dsp_stops')->where('id', $id)->lockForUpdate()->first();
+                $this->must($stop->status === 'delivered', 'Only a delivered stop has cash to correct.');
+
+                $collected = number_format((float) $data['collected'], 2, '.', '');
+                $this->must(abs((float) $collected - (float) $stop->collected) >= 0.005, 'That is the amount already recorded.');
+
+                $order = Order::withoutGlobalScopes()->where('organization_id', $organizationId)->findOrFail($stop->order_id);
+                $reason = "Cash corrected on {$run->number}: ".trim($data['note']);
+
+                if ($stop->payment_id !== null) {
+                    $payment = OrderPayment::withoutGlobalScopes()->whereKey($stop->payment_id)->first();
+                    if ($payment !== null && ! $payment->isVoided()) {
+                        $this->payments->void($payment, $user, $reason);
+                    }
+                }
+
+                $paymentId = null;
+                if ((float) $collected > 0) {
+                    $rider = DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
+                    $paymentId = $this->payments->record($order->fresh(), $user, [
+                        'amount' => $collected,
+                        'method' => 'cash',
+                        'reference' => $run->number,
+                        'notes' => "Cash on delivery, rider {$rider} (corrected)",
+                    ])->id;
+                }
+
+                $was = number_format((float) $stop->collected, 2, '.', '');
+                DB::table('dsp_stops')->where('id', $id)->update([
+                    'collected' => $collected,
+                    'payment_id' => $paymentId,
+                    'note' => mb_substr(trim(($stop->note ? $stop->note.' | ' : '')."Cash corrected from {$was}: ".trim($data['note'])), 0, 500),
+                    'updated_at' => now(),
+                ]);
+
+                return (int) $run->id;
+            });
+
+            return $this->detail($request, $runId);
+        });
+    }
+
+    /** A rider pays back what they owe, or is paid what they are owed. */
+    public function riderPayment(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+        $data = $request->validate([
+            'amount' => 'required|numeric|decimal:0,2|min:0.01|max:99999999',
+            'note' => 'nullable|string|max:500',
+        ]);
+
+        return $this->guard(function () use ($user, $organizationId, $data, $id) {
+            DB::transaction(function () use ($user, $organizationId, $data, $id) {
+                $rider = DB::table('dsp_riders')->where('organization_id', $organizationId)->where('id', $id)->lockForUpdate()->first();
+                abort_if($rider === null, 404);
+
+                $balance = $this->balanceOf($organizationId, $id);
+                $amount = round((float) $data['amount'], 2);
+                $this->must(abs($balance) >= 0.005, 'This rider owes nothing and is owed nothing.');
+                $this->must($amount <= abs($balance) + 0.004, 'That is more than the balance of '.number_format(abs($balance), 2, '.', '').'.');
+
+                // A rider who owes pays in; a rider who is owed is paid out.
+                $owes = $balance > 0;
+                $this->addEntry($organizationId, $id, null, $owes ? 'repayment' : 'payout', $owes ? -$amount : $amount,
+                    trim((string) ($data['note'] ?? '')) ?: null, $user, 'Dispatch rider '.$rider->name);
+            });
+
+            return ['riders' => $this->riders($organizationId), 'entries' => $this->entries($organizationId, $id)];
+        });
+    }
+
+    public function riderEntries(Request $request, int $id): JsonResponse
+    {
+        $organizationId = (int) $request->user()->organization_id;
+
+        return $this->guard(function () use ($organizationId, $id) {
+            $this->own('dsp_riders', $organizationId, $id);
+
+            return ['entries' => $this->entries($organizationId, $id)];
+        });
+    }
+
     // -------------------------------------------------------------- helpers
+
+    private function booksOn(): bool
+    {
+        return class_exists(\Plugins\Accounts\Books::class, false)
+            && Schema::hasTable('acc_vouchers')
+            && DB::table('plugins')->where('slug', 'accounts')->where('is_active', true)->exists();
+    }
+
+    private function balanceOf(int $organizationId, int $riderId): float
+    {
+        return round((float) DB::table('dsp_rider_entries')->where('organization_id', $organizationId)
+            ->where('rider_id', $riderId)->sum('amount'), 2);
+    }
+
+    /**
+     * Put an amount on a rider's balance (positive: the rider owes it) and,
+     * when the Accounts plugin is active, post it: owed cash moves between
+     * Cash in hand and Employee advances.
+     */
+    private function addEntry(int $organizationId, int $riderId, ?int $runId, string $kind, float $amount, ?string $note, mixed $user, string $label): void
+    {
+        if (abs($amount) < 0.005) {
+            return;
+        }
+
+        $entryId = (int) DB::table('dsp_rider_entries')->insertGetId([
+            'organization_id' => $organizationId,
+            'rider_id' => $riderId,
+            'run_id' => $runId,
+            'kind' => $kind,
+            'amount' => number_format($amount, 2, '.', ''),
+            'note' => $note,
+            'created_by' => $user->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        if (! $this->booksOn()) {
+            return;
+        }
+
+        try {
+            $books = new \Plugins\Accounts\Books($organizationId);
+            $due = $books->accountId('advances');
+            $cash = $books->moneyAccount('cash');
+            $value = abs($amount);
+            $rider = (string) DB::table('dsp_riders')->where('id', $riderId)->value('name');
+            $memo = match ($kind) {
+                'shortage' => "Cash short, rider {$rider}",
+                'excess' => "Cash over, rider {$rider}",
+                'repayment' => "Paid back by rider {$rider}",
+                default => "Paid to rider {$rider}",
+            };
+            $voucherId = $books->post([
+                'type' => 'journal',
+                'narration' => $memo.($note ? ": {$note}" : ''),
+                'reference' => $label,
+                'source_type' => 'dispatch_rider',
+                'source_id' => $entryId,
+                'lines' => $amount > 0
+                    ? [$books::line($due, $value, 0, null, null, $memo), $books::line($cash, 0, $value, null, null, $memo)]
+                    : [$books::line($cash, $value, 0, null, null, $memo), $books::line($due, 0, $value, null, null, $memo)],
+            ], (int) $user->id);
+            DB::table('dsp_rider_entries')->where('id', $entryId)->update(['voucher_id' => $voucherId]);
+        } catch (\Throwable $e) {
+            // The balance is kept either way; the books can be entered by hand.
+            report($e);
+        }
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function entries(int $organizationId, int $riderId): array
+    {
+        $runs = DB::table('dsp_runs')->where('organization_id', $organizationId)->pluck('number', 'id');
+
+        return DB::table('dsp_rider_entries')->where('organization_id', $organizationId)->where('rider_id', $riderId)
+            ->orderByDesc('id')->limit(200)->get()
+            ->map(fn ($row) => [
+                'id' => (int) $row->id,
+                'date' => substr((string) $row->created_at, 0, 10),
+                'kind' => $row->kind,
+                'amount' => number_format((float) $row->amount, 2, '.', ''),
+                'run' => $row->run_id ? $runs->get($row->run_id) : null,
+                'note' => $row->note,
+                'posted' => $row->voucher_id !== null,
+            ])->all();
+    }
 
     private function guard(callable $work): JsonResponse
     {
@@ -605,12 +804,19 @@ final class Controller
         }
     }
 
-    private function riders(int $organizationId): Collection
+    /** @param  array<int, int>|null  $only  Rider ids to keep; null keeps all. */
+    private function riders(int $organizationId, ?array $only = null): Collection
     {
+        // Positive: the rider owes the company. Negative: the rider is owed.
+        $balances = DB::table('dsp_rider_entries')->where('organization_id', $organizationId)
+            ->groupBy('rider_id')->selectRaw('rider_id, SUM(amount) as balance')->pluck('balance', 'rider_id');
+
         return DB::table('dsp_riders')->where('organization_id', $organizationId)->orderBy('name')
+            ->when($only !== null, fn ($q) => $q->whereIn('id', $only))
             ->get(['id', 'name', 'phone', 'user_id', 'is_active'])
             ->map(fn ($row) => ['id' => (int) $row->id, 'name' => $row->name, 'phone' => $row->phone,
-                'user_id' => $row->user_id !== null ? (int) $row->user_id : null, 'is_active' => (bool) $row->is_active]);
+                'user_id' => $row->user_id !== null ? (int) $row->user_id : null, 'is_active' => (bool) $row->is_active,
+                'balance' => number_format((float) ($balances[$row->id] ?? 0), 2, '.', '')]);
     }
 
     private function vehicles(int $organizationId): Collection

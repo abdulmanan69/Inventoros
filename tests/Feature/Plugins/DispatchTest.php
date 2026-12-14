@@ -47,6 +47,9 @@ final class DispatchTest extends TestCase
         }
         require_once base_path('plugins/dispatch/src/Tables.php');
         \Plugins\Dispatch\Tables::create();
+        // One test posts to the books, so the Accounts tables are needed too.
+        require_once base_path('plugins/accounts/src/Tables.php');
+        \Plugins\Accounts\Tables::create();
     }
 
     protected function setUp(): void
@@ -63,6 +66,7 @@ final class DispatchTest extends TestCase
 
     protected function tearDown(): void
     {
+        app(PluginService::class)->deactivatePlugin('accounts');
         app(PluginService::class)->deactivatePlugin('dispatch');
         parent::tearDown();
     }
@@ -337,6 +341,114 @@ final class DispatchTest extends TestCase
         $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 30])->assertStatus(422);
         $this->assertSame([], $this->getJson('/p/dispatch/data/runs')->json('runs'));
         $this->assertCount(1, $this->getJson('/p/dispatch/data/runs?status=settled')->json('runs'));
+    }
+
+    public function test_wrong_cash_on_a_delivered_stop_can_be_corrected_until_the_run_is_settled(): void
+    {
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'), $this->order('SO-2'));
+        [$stop, $other] = $run['stops'];
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+
+        // Only a delivered stop, a real change and a reason.
+        $this->postJson("/p/dispatch/actions/stops/{$other}/correct", ['collected' => 10, 'note' => 'x'])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 20])->assertStatus(422)->assertJsonValidationErrors('note');
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 30, 'note' => 'Same'])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 50, 'note' => 'Too much'])->assertStatus(422);
+        $this->assertSame(1, $order->payments()->count());
+
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 20, 'note' => 'Typed 30 by mistake'])
+            ->assertOk()->assertJsonPath('stops.0.collected', '20.00')->assertJsonPath('run.collected', '20.00');
+
+        // The old payment is voided, the right one stands, the order stays delivered.
+        $payments = $order->payments()->orderBy('id')->get();
+        $this->assertCount(2, $payments);
+        $this->assertTrue($payments[0]->isVoided());
+        $this->assertFalse($payments[1]->isVoided());
+        $this->assertEquals(20.0, (float) $payments[1]->amount);
+        $this->assertSame((int) $payments[1]->id, (int) DB::table('dsp_stops')->where('id', $stop)->value('payment_id'));
+        $this->assertEquals(20.0, (float) $order->fresh()->amount_paid);
+        $this->assertSame(OrderStatus::DELIVERED, $order->fresh()->status);
+
+        // Down to nothing: delivered on credit after all.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 0, 'note' => 'No cash taken'])
+            ->assertOk()->assertJsonPath('stops.0.collected', '0.00');
+        $this->assertEquals(0.0, (float) $order->fresh()->amount_paid);
+        $this->assertNull(DB::table('dsp_stops')->where('id', $stop)->value('payment_id'));
+
+        // After settlement the cash is final.
+        $this->postJson("/p/dispatch/actions/stops/{$other}/result", ['status' => 'failed', 'note' => 'Closed'])->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 0])->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/correct", ['collected' => 5, 'note' => 'Late'])->assertStatus(422);
+    }
+
+    public function test_cash_short_goes_on_the_riders_balance_and_is_paid_back(): void
+    {
+        $riderId = $this->rider();
+        $run = $this->makeRun($riderId, $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+
+        // Nothing owed yet, so nothing to pay.
+        $this->getJson('/p/dispatch/data/boot')->assertJsonPath('riders.0.balance', '0.00')->assertJsonPath('accounts', false);
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 1])->assertStatus(422);
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 25, 'note' => 'Lost a note'])->assertOk();
+        $this->getJson('/p/dispatch/data/boot')->assertJsonPath('riders.0.balance', '5.00');
+        $this->getJson("/p/dispatch/data/riders/{$riderId}/entries")->assertOk()
+            ->assertJsonPath('entries.0.kind', 'shortage')->assertJsonPath('entries.0.amount', '5.00')
+            ->assertJsonPath('entries.0.run', 'DR-00001')->assertJsonPath('entries.0.posted', false);
+
+        // More than is owed is refused; part and then the rest clear it.
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 6])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 2, 'note' => 'From wages'])
+            ->assertOk()->assertJsonPath('riders.0.balance', '3.00')
+            ->assertJsonPath('entries.0.kind', 'repayment')->assertJsonPath('entries.0.amount', '-2.00');
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 3])->assertOk()->assertJsonPath('riders.0.balance', '0.00');
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 1])->assertStatus(422);
+
+        // Cash over is owed to the rider and is paid out.
+        $second = $this->makeRun($riderId, $this->order('SO-2'));
+        $this->postJson("/p/dispatch/actions/runs/{$second['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$second['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$second['id']}/settle", ['cash_handed' => 34, 'note' => 'Own money mixed in'])->assertOk();
+        $this->getJson('/p/dispatch/data/boot')->assertJsonPath('riders.0.balance', '-4.00');
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 4])
+            ->assertOk()->assertJsonPath('riders.0.balance', '0.00')->assertJsonPath('entries.0.kind', 'payout');
+
+        // A run that matches leaves no entry.
+        $this->assertSame(4, DB::table('dsp_rider_entries')->count());
+    }
+
+    public function test_with_accounts_active_the_riders_balance_is_posted_to_the_books(): void
+    {
+        app(PluginService::class)->activatePlugin('accounts');
+        $organizationId = $this->admin->organization_id;
+        $riderId = $this->rider();
+        $run = $this->makeRun($riderId, $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->getJson('/p/dispatch/data/boot')->assertJsonPath('accounts', true);
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 25, 'note' => 'Lost a note'])->assertOk();
+
+        $account = fn (string $key) => (int) DB::table('acc_accounts')->where('organization_id', $organizationId)->where('system_key', $key)->value('id');
+        $entry = DB::table('dsp_rider_entries')->first();
+        $this->assertNotNull($entry->voucher_id);
+        $voucher = DB::table('acc_vouchers')->where('id', $entry->voucher_id)->first();
+        $this->assertSame('dispatch_rider', $voucher->source_type);
+        $this->assertSame('posted', $voucher->status);
+        $this->assertEquals(5.0, (float) $voucher->amount);
+        $lines = DB::table('acc_lines')->where('voucher_id', $voucher->id)->get()->keyBy('account_id');
+        $this->assertEquals(5.0, (float) $lines[$account('advances')]->debit);
+        $this->assertEquals(5.0, (float) $lines[$account('cash')]->credit);
+
+        // Paying it back moves the cash the other way.
+        $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 5])->assertOk()->assertJsonPath('entries.0.posted', true);
+        $repaid = DB::table('dsp_rider_entries')->orderByDesc('id')->first();
+        $lines = DB::table('acc_lines')->where('voucher_id', $repaid->voucher_id)->get()->keyBy('account_id');
+        $this->assertEquals(5.0, (float) $lines[$account('cash')]->debit);
+        $this->assertEquals(5.0, (float) $lines[$account('advances')]->credit);
     }
 
     public function test_a_rider_with_a_run_in_progress_cannot_be_made_inactive(): void
