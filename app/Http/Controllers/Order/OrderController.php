@@ -101,6 +101,7 @@ class OrderController extends Controller
         // the REST list expose an identical item shape (P2-15). through()
         // transforms each item while preserving the pagination envelope the
         // frontend pager depends on.
+        Order::primeReleaseDates($orders->getCollection(), $request->user()->organization);
         $orders->through(fn (Order $order) => (new OrderResource($order))->resolve($request));
 
         // Orders from before payment tracking, offered a bulk "mark paid":

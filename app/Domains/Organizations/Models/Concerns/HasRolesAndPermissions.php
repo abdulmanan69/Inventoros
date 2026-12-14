@@ -100,7 +100,16 @@ trait HasRolesAndPermissions
      */
     public function holdsSystemRole(array $roleSlugs): bool
     {
-        return $this->roles()->whereIn('slug', $roleSlugs)->systemRole()->exists();
+        if (! $this->exists) {
+            return $this->roles()->whereIn('slug', $roleSlugs)->systemRole()->exists();
+        }
+
+        // Answered from the roles already read for permission checks: this is
+        // asked many times in one request (isAdmin, isManager), and a query
+        // each time was the largest group of queries on every page.
+        return $this->rolesInActiveOrganization()->contains(
+            fn (Role $role) => $role->is_system && $role->organization_id === null && in_array($role->slug, $roleSlugs, true)
+        );
     }
 
     /**

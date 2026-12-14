@@ -641,6 +641,41 @@ class Order extends Model
             || in_array($this->status, [OrderStatus::SHIPPED, OrderStatus::DELIVERED], true);
     }
 
+    /** Set by primeReleaseDates(): the answer of awaitingReleaseUntil() is already known. */
+    private bool $releaseDatePrimed = false;
+
+    private ?string $primedReleaseDate = null;
+
+    /**
+     * Work out awaitingReleaseUntil() for a page of orders of one
+     * organization with one query, in place of two queries for each order.
+     * For lists only: the orders must not be saved afterwards.
+     *
+     * @param  iterable<int, self>  $orders
+     */
+    public static function primeReleaseDates(iterable $orders, ?Organization $organization): void
+    {
+        $orders = collect($orders);
+        if ($orders->isEmpty()) {
+            return;
+        }
+
+        // Deleted products are skipped, as in awaitingReleaseUntil().
+        $dates = DB::table('order_items')
+            ->join('products', 'products.id', '=', 'order_items.product_id')
+            ->whereIn('order_items.order_id', $orders->map->getKey()->all())
+            ->whereNull('products.deleted_at')
+            ->whereDate('products.release_date', '>', OrganizationCalendar::today($organization)->toDateString())
+            ->groupBy('order_items.order_id')
+            ->selectRaw('order_items.order_id, MAX(products.release_date) as release_date')
+            ->pluck('release_date', 'order_id');
+
+        foreach ($orders as $order) {
+            $order->releaseDatePrimed = true;
+            $order->primedReleaseDate = isset($dates[$order->getKey()]) ? (string) $dates[$order->getKey()] : null;
+        }
+    }
+
     /**
      * The latest release date among this order's preorder products (those
      * whose release date is still in the future), or null when nothing in the
@@ -649,6 +684,10 @@ class Order extends Model
      */
     public function awaitingReleaseUntil(): ?Carbon
     {
+        if ($this->releaseDatePrimed) {
+            return $this->primedReleaseDate !== null ? Carbon::parse($this->primedReleaseDate)->startOfDay() : null;
+        }
+
         if ($this->relationLoaded('items')
             && $this->items->every(fn (OrderItem $item) => $item->relationLoaded('product'))) {
             $date = $this->items
