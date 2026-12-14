@@ -410,7 +410,7 @@ var En = {
 	key: 7,
 	class: "dsp-stop-actions"
 }, ni = ["disabled", "onClick"], ri = {
-	class: "dsp-card dsp-print",
+	class: "dsp-card dsp-print dsp-sheet",
 	style: { "margin-top": "16px" }
 }, ii = { key: 0 }, ai = {
 	class: "dsp-table-wrap",

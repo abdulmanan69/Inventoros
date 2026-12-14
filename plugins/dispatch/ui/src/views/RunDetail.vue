@@ -256,7 +256,7 @@ onMounted(load);
                 </div>
 
                 <!-- The load sheet: only this prints. -->
-                <div class="dsp-card dsp-print" style="margin-top: 16px;">
+                <div class="dsp-card dsp-print dsp-sheet" style="margin-top: 16px;">
                     <h2>Load sheet {{ run.number }}</h2>
                     <p>
                         {{ store.organization }} · {{ run.date }} · Rider: {{ run.rider }}<template v-if="run.vehicle"> · Vehicle: {{ run.vehicle }}</template>

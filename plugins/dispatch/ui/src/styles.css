@@ -419,6 +419,13 @@
     margin-top: 0;
 }
 
+/* The load sheet is for paper: the stop cards already show it on screen. */
+@media screen {
+    .dsp-sheet {
+        display: none;
+    }
+}
+
 /* Printing shows only the open voucher, or else the report on screen. */
 @media print {
     body * {

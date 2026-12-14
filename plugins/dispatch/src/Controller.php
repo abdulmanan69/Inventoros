@@ -55,7 +55,10 @@ final class Controller
             'riders' => $this->riders($organizationId),
             'vehicles' => $this->vehicles($organizationId),
             'users' => $manage
-                ? DB::table('users')->where('organization_id', $organizationId)->orderBy('name')->get(['id', 'name'])
+                // Members, not only the accounts whose home is this organization.
+                ? DB::table('users')->join('organization_user', 'organization_user.user_id', '=', 'users.id')
+                    ->where('organization_user.organization_id', $organizationId)
+                    ->orderBy('users.name')->get(['users.id', 'users.name'])
                 : [],
             'today' => now()->toDateString(),
         ]);
@@ -124,7 +127,7 @@ final class Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'phone' => 'nullable|string|max:40',
-            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('organization_id', $organizationId)],
+            'user_id' => ['nullable', 'integer', Rule::exists('organization_user', 'user_id')->where('organization_id', $organizationId)],
             'is_active' => 'sometimes|boolean',
         ]);
 
