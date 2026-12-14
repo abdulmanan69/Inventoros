@@ -654,4 +654,48 @@ final class DispatchTest extends TestCase
         // A finished run keeps its order.
         $this->postJson("/p/dispatch/actions/stops/{$a}/move", ['direction' => 'up'])->assertStatus(422);
     }
+
+    public function test_a_signature_a_customer_note_and_the_days_summary(): void
+    {
+        $organization = $this->admin->organization;
+        $user = $this->makeStaffWithPermissions($organization, 'rider@example.test', ['dispatch.view', 'dispatch.deliver']);
+        $run = $this->makeRun($this->rider('Aslam', $user), $order = $this->order('SO-1'), $this->order('SO-2'));
+        $other = $this->makeCustomer($organization, 'Far Pharmacy');
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        $this->actingAs($user);
+
+        // The rider writes what to know about a customer on their own run.
+        $this->postJson("/p/dispatch/actions/customers/{$order->customer_id}/note", ['note' => 'Back gate, after 2 pm'])
+            ->assertOk()->assertJsonPath('note', 'Back gate, after 2 pm');
+        $this->getJson("/p/dispatch/data/runs/{$run['id']}")->assertOk()
+            ->assertJsonPath('stops.0.order.delivery_note', 'Back gate, after 2 pm');
+        // Not about a customer they are not delivering to.
+        $this->postJson("/p/dispatch/actions/customers/{$other->id}/note", ['note' => 'x'])->assertForbidden();
+
+        // A signature must be a PNG drawn on the phone.
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", [
+            'status' => 'delivered', 'collected' => 30, 'signature' => 'javascript:alert(1)',
+        ])->assertStatus(422);
+        $png = 'data:image/png;base64,'.base64_encode('not really a picture');
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", [
+            'status' => 'delivered', 'collected' => 30, 'signature' => $png,
+        ])->assertOk()->assertJsonPath('stops.0.signed', true)->assertJsonPath('stops.1.signed', false);
+        $this->getJson("/p/dispatch/data/stops/{$run['stops'][0]}/signature")->assertOk()->assertJsonPath('signature', $png);
+
+        // The rider's day: one run out, one stop left, 30 in hand.
+        $this->getJson('/p/dispatch/data/runs')->assertOk()
+            ->assertJsonPath('summary.runs_out', 1)
+            ->assertJsonPath('summary.stops_left', 1)
+            ->assertJsonPath('summary.stops_done', 1)
+            ->assertJsonPath('summary.cash_in_hand', '30.00')
+            ->assertJsonPath('summary.balance', '0.00');
+
+        // An empty note clears it; the office may write about any customer.
+        $this->actingAs($this->admin);
+        $this->postJson("/p/dispatch/actions/customers/{$order->customer_id}/note", ['note' => ''])->assertOk()->assertJsonPath('note', null);
+        $this->assertSame(0, DB::table('dsp_customer_notes')->count());
+        $this->postJson("/p/dispatch/actions/customers/{$other->id}/note", ['note' => 'Ring twice'])->assertOk();
+        $this->postJson('/p/dispatch/actions/customers/999999/note', ['note' => 'x'])->assertNotFound();
+    }
 }

@@ -7,6 +7,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { confirmBox, get, loadBoot, money, post, RUN_BADGE, RUN_STATUS, STOP_BADGE, STOP_STATUS, store } from '../store.js';
 import RunForm from './RunForm.vue';
+import SignaturePad from './SignaturePad.vue';
 
 const props = defineProps({ id: { type: Number, required: true } });
 const emit = defineEmits(['back']);
@@ -19,7 +20,10 @@ const adding = ref(false);
 const busy = ref(false);
 
 // The stop being marked, and what the rider enters for it.
-const marking = reactive({ id: null, status: 'delivered', collected: '', method: 'cash', reference: '', note: '', received_by: '', partial: false, refused: {} });
+const marking = reactive({ id: null, status: 'delivered', collected: '', method: 'cash', reference: '', note: '', received_by: '', signature: '', partial: false, refused: {} });
+// The delivery note of a customer being written, and signatures already fetched.
+const noting = reactive({ stop: null, text: '' });
+const signatures = reactive({});
 const settle = reactive({ open: false, cash_handed: '', note: '' });
 // A delivered stop whose cash was typed wrong.
 const fixing = reactive({ id: null, collected: '', method: 'cash', reference: '', note: '' });
@@ -117,9 +121,42 @@ function startMark(stop, status) {
         reference: '',
         note: '',
         received_by: '',
+        signature: '',
         partial: false,
         refused: {},
     });
+}
+
+function startNote(stop) {
+    error.value = '';
+    notice.value = '';
+    Object.assign(noting, { stop: stop.id, text: stop.order?.delivery_note || '' });
+}
+
+async function saveNote(stop) {
+    busy.value = true;
+    const result = await post(`customers/${stop.order.customer_id}/note`, { note: noting.text || null });
+    busy.value = false;
+    if (!result.ok) {
+        error.value = result.error;
+        return;
+    }
+    noting.stop = null;
+    notice.value = 'Delivery note saved. It will show on every delivery to this customer.';
+    load();
+}
+
+async function showSignature(stop) {
+    if (signatures[stop.id]) {
+        delete signatures[stop.id];
+        return;
+    }
+    const result = await get(`stops/${stop.id}/signature`);
+    if (result.ok && result.data.signature) {
+        signatures[stop.id] = result.data.signature;
+    } else {
+        error.value = result.error || 'The signature could not be loaded.';
+    }
 }
 
 // Where the phone is right now, as proof of where the stop was marked.
@@ -196,6 +233,7 @@ async function saveMark() {
     const ok = await act(`stops/${marking.id}/result`, {
         status: marking.status,
         received_by: marking.status === 'delivered' ? (marking.received_by || null) : null,
+        signature: marking.status === 'delivered' ? (marking.signature || null) : null,
         lat: place?.lat ?? null,
         lng: place?.lng ?? null,
         collected: marking.status === 'delivered' ? (marking.collected === '' ? 0 : marking.collected) : null,
@@ -393,22 +431,43 @@ onMounted(load);
                         </div>
                         <p>{{ stop.order?.number }}<template v-if="stop.order?.phone"> · <a :href="`tel:${stop.order.phone}`" class="dsp-link">{{ stop.order.phone }}</a></template></p>
                         <p v-if="stop.order?.address" class="dsp-muted">{{ stop.order.address }}</p>
-                        <p v-if="stop.order?.address || waNumber(stop.order?.phone)" class="dsp-row" style="gap: 14px; margin-top: 4px;">
-                            <a v-if="stop.order?.address" :href="mapUrl(stop.order.address)" target="_blank" rel="noopener" class="dsp-link">Open in Maps</a>
+                        <p v-if="stop.order?.delivery_note && noting.stop !== stop.id" class="dsp-due">
+                            Delivery note: {{ stop.order.delivery_note }}
+                        </p>
+                        <div v-if="stop.order?.address || stop.order?.phone" class="dsp-contact">
+                            <a v-if="stop.order?.phone" :href="`tel:${stop.order.phone}`" class="dsp-btn">Call</a>
                             <a
                                 v-if="stop.status === 'pending' && run.status === 'out' && waNumber(stop.order?.phone)"
                                 :href="waUrl(stop.order.phone, onTheWayText(stop))"
                                 target="_blank"
                                 rel="noopener"
-                                class="dsp-link"
-                            >WhatsApp: on the way</a>
+                                class="dsp-btn"
+                                title="Opens WhatsApp with a ready message: your order is on the way"
+                            >WhatsApp</a>
                             <a
                                 v-if="stop.status === 'delivered' && waNumber(stop.order?.phone)"
                                 :href="waUrl(stop.order.phone, receiptText(stop))"
                                 target="_blank"
                                 rel="noopener"
-                                class="dsp-link"
-                            >WhatsApp: send receipt</a>
+                                class="dsp-btn"
+                                title="Opens WhatsApp with the delivery receipt ready to send"
+                            >Send receipt</a>
+                            <a v-if="stop.order?.address" :href="mapUrl(stop.order.address)" target="_blank" rel="noopener" class="dsp-btn">Map</a>
+                        </div>
+                        <form v-if="noting.stop === stop.id" style="margin-top: 10px;" @submit.prevent="saveNote(stop)">
+                            <label class="dsp-field">
+                                <span>Delivery note for {{ stop.order?.customer }} (shown on every delivery)</span>
+                                <input v-model="noting.text" type="text" class="dsp-input" maxlength="500" placeholder="Back gate, after 2 pm, ask for Imran">
+                            </label>
+                            <div class="dsp-row" style="margin-top: 8px;">
+                                <button type="submit" class="dsp-btn dsp-btn-small dsp-btn-primary" :disabled="busy">Save note</button>
+                                <button type="button" class="dsp-btn dsp-btn-small" @click="noting.stop = null">Cancel</button>
+                            </div>
+                        </form>
+                        <p v-else-if="stop.order?.customer_id && (manage || canMark)" class="dsp-small">
+                            <button type="button" class="dsp-link" @click="startNote(stop)">
+                                {{ stop.order.delivery_note ? 'Change delivery note' : 'Add a delivery note for this customer' }}
+                            </button>
                         </p>
                         <p class="dsp-muted dsp-small">
                             <template v-for="(item, i) in stop.order?.items || []" :key="i">{{ i ? ', ' : '' }}{{ item.quantity }} x {{ item.name }}</template>
@@ -419,6 +478,10 @@ onMounted(load);
                         </p>
                         <p v-if="stop.refused" class="dsp-neg">Not taken: {{ stop.refused }}. A return is waiting under Returns.</p>
                         <p v-if="stop.received_by" class="dsp-muted">Received by: {{ stop.received_by }}</p>
+                        <p v-if="stop.signed" class="dsp-small">
+                            <button type="button" class="dsp-link" @click="showSignature(stop)">{{ signatures[stop.id] ? 'Hide signature' : 'Show signature' }}</button>
+                        </p>
+                        <img v-if="signatures[stop.id]" :src="signatures[stop.id]" :alt="`Signature of ${stop.received_by || 'the receiver'}`" class="dsp-sign-image">
                         <p v-if="stop.note" class="dsp-muted">Note: {{ stop.note }}</p>
                         <p v-if="stop.lat !== null && stop.lat !== undefined" class="dsp-small">
                             <a :href="pinUrl(stop)" target="_blank" rel="noopener" class="dsp-link">Where it was marked</a>
@@ -429,6 +492,10 @@ onMounted(load);
                                 <label v-if="marking.status === 'delivered'" class="dsp-field">
                                     <span>Amount collected</span>
                                     <input v-model="marking.collected" type="number" min="0" step="0.01" inputmode="decimal" class="dsp-input dsp-num">
+                                    <span class="dsp-row" style="gap: 6px; margin-top: 6px;">
+                                        <button type="button" class="dsp-btn dsp-btn-small" @click="marking.collected = String(Number(stop.order?.due || 0))">Full amount</button>
+                                        <button type="button" class="dsp-btn dsp-btn-small" @click="marking.collected = '0'">Nothing now</button>
+                                    </span>
                                 </label>
                                 <label v-if="marking.status === 'delivered'" class="dsp-field">
                                     <span>Paid by</span>
@@ -450,6 +517,10 @@ onMounted(load);
                                 </label>
                             </div>
                             <template v-if="marking.status === 'delivered'">
+                                <div class="dsp-field" style="margin-top: 12px;">
+                                    <span>Receiver's signature (optional)</span>
+                                    <SignaturePad v-model="marking.signature" />
+                                </div>
                                 <label class="dsp-check" style="display: flex; gap: 8px; align-items: center; margin-top: 12px;">
                                     <input v-model="marking.partial" type="checkbox">
                                     <span>The customer did not take everything</span>

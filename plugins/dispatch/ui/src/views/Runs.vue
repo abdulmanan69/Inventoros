@@ -10,6 +10,7 @@ const emit = defineEmits(['open', 'new', 'riders']);
 
 const filter = ref('active');
 const runs = ref([]);
+const summary = ref(null);
 const error = ref('');
 const loading = ref(true);
 
@@ -20,6 +21,7 @@ async function load() {
     loading.value = false;
     if (result.ok) {
         runs.value = result.data.runs;
+        summary.value = result.data.summary || null;
     } else {
         error.value = result.error;
     }
@@ -48,6 +50,19 @@ onMounted(load);
         </div>
 
         <p v-if="error" class="dsp-message dsp-message-bad">{{ error }}</p>
+
+        <!-- What is on the road right now: a rider's own, or everyone's for a planner. -->
+        <div v-if="summary && (summary.runs_out || Number(summary.balance) !== 0)" class="dsp-tiles dsp-noprint" style="margin-bottom: 16px;">
+            <div class="dsp-tile"><span>Out now</span><strong>{{ summary.runs_out }}</strong><small>run(s) on the road</small></div>
+            <div class="dsp-tile"><span>Stops left</span><strong>{{ summary.stops_left }}</strong><small>{{ summary.stops_done }} done</small></div>
+            <div class="dsp-tile"><span>Cash in hand</span><strong>{{ money(summary.cash_in_hand) }}</strong><small>collected, not handed in yet</small></div>
+            <div v-if="Number(summary.balance) !== 0" class="dsp-tile">
+                <span>{{ store.can.manage ? 'Rider balances' : 'Your balance' }}</span>
+                <strong :class="Number(summary.balance) > 0 ? 'dsp-neg' : ''">{{ money(Math.abs(Number(summary.balance))) }}</strong>
+                <small v-if="store.can.manage">{{ Number(summary.balance) > 0 ? 'owed to the company' : 'owed to riders' }}</small>
+                <small v-else>{{ Number(summary.balance) > 0 ? 'you owe the company' : 'the company owes you' }}</small>
+            </div>
+        </div>
 
         <div v-if="store.can.manage && !activeRiders()" class="dsp-card">
             <h2>Add a rider first</h2>

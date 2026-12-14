@@ -44,6 +44,7 @@ return function (): void {
         Route::get('/boot', [Controller::class, 'boot'])->name('boot');
         Route::get('/runs', [Controller::class, 'runs'])->name('runs');
         Route::get('/runs/{id}', [Controller::class, 'run'])->whereNumber('id')->name('run');
+        Route::get('/stops/{id}/signature', [Controller::class, 'signature'])->whereNumber('id')->name('stops.signature');
         Route::get('/riders/{id}/entries', [Controller::class, 'riderEntries'])->whereNumber('id')->middleware('permission:dispatch.manage')->name('riders.entries');
         Route::get('/orders', [Controller::class, 'available'])->middleware('permission:dispatch.manage')->name('orders');
     });
@@ -51,6 +52,8 @@ return function (): void {
     Route::middleware($base)->prefix('/p/dispatch/actions')->name('plg.dispatch.')->group(function () {
         // A rider marks their own stops; the controller checks the run is theirs.
         Route::post('/stops/{id}/result', [Controller::class, 'result'])->whereNumber('id')->name('stops.result');
+        // What to know about delivering to a customer, kept for next time.
+        Route::post('/customers/{id}/note', [Controller::class, 'customerNote'])->whereNumber('id')->name('customers.note');
         // The rider puts the stops in the order they will drive them.
         Route::post('/stops/{id}/move', [Controller::class, 'moveStop'])->whereNumber('id')->name('stops.move');
 

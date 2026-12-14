@@ -90,7 +90,88 @@ final class Controller
 
         $runs = $query->orderByDesc('date')->orderByDesc('id')->limit(200)->get();
 
-        return response()->json(['runs' => $this->summaries($organizationId, $runs)]);
+        return response()->json([
+            'runs' => $this->summaries($organizationId, $runs),
+            'summary' => $this->today($user, $organizationId),
+        ]);
+    }
+
+    /**
+     * What is on the road right now: for a rider their own runs, for a
+     * planner everyone's.
+     *
+     * @return array<string, mixed>
+     */
+    private function today(mixed $user, int $organizationId): array
+    {
+        $manage = $user->hasPermission('dispatch.manage');
+        $own = $manage ? null : $this->ownRiderIds($user);
+
+        $out = DB::table('dsp_runs')->where('organization_id', $organizationId)->where('status', 'out')
+            ->when($own !== null, fn ($q) => $q->whereIn('rider_id', $own))->pluck('id');
+        $stops = DB::table('dsp_stops')->whereIn('run_id', $out)->get(['status', 'collected', 'method']);
+        $balance = (float) DB::table('dsp_rider_entries')->where('organization_id', $organizationId)
+            ->when($own !== null, fn ($q) => $q->whereIn('rider_id', $own))->sum('amount');
+
+        return [
+            'runs_out' => $out->count(),
+            'stops_left' => $stops->where('status', 'pending')->count(),
+            'stops_done' => $stops->where('status', '!=', 'pending')->count(),
+            // Cash collected on runs that are not settled yet.
+            'cash_in_hand' => number_format((float) $stops->where('method', 'cash')->sum(fn ($stop) => (float) $stop->collected), 2, '.', ''),
+            // Positive: owed to the company by the rider(s).
+            'balance' => number_format($balance, 2, '.', ''),
+        ];
+    }
+
+    /** The signature drawn at one stop. Kept out of the run so the list stays light. */
+    public function signature(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+
+        return $this->guard(function () use ($user, $organizationId, $id) {
+            $stop = $this->own('dsp_stops', $organizationId, $id);
+            $this->authorizeRun($user, $this->own('dsp_runs', $organizationId, (int) $stop->run_id));
+
+            return ['signature' => $stop->signature];
+        });
+    }
+
+    /** Save, change or clear the delivery note of a customer. */
+    public function customerNote(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+        $data = $request->validate(['note' => 'nullable|string|max:500']);
+
+        return $this->guard(function () use ($user, $organizationId, $data, $id) {
+            abort_unless(DB::table('customers')->where('organization_id', $organizationId)->where('id', $id)->exists(), 404);
+
+            // A rider may write about the customers on their own runs only.
+            if (! $user->hasPermission('dispatch.manage')) {
+                abort_unless($user->hasPermission('dispatch.deliver') && DB::table('dsp_stops')
+                    ->join('dsp_runs', 'dsp_runs.id', '=', 'dsp_stops.run_id')
+                    ->join('orders', 'orders.id', '=', 'dsp_stops.order_id')
+                    ->where('dsp_stops.organization_id', $organizationId)
+                    ->whereIn('dsp_runs.rider_id', $this->ownRiderIds($user))
+                    ->whereIn('dsp_runs.status', ['open', 'out'])
+                    ->where('orders.customer_id', $id)
+                    ->exists(), 403);
+            }
+
+            $note = trim((string) ($data['note'] ?? ''));
+            $where = ['organization_id' => $organizationId, 'customer_id' => $id];
+            if ($note === '') {
+                DB::table('dsp_customer_notes')->where($where)->delete();
+            } elseif (DB::table('dsp_customer_notes')->where($where)->exists()) {
+                DB::table('dsp_customer_notes')->where($where)->update(['note' => $note, 'updated_by' => $user->id, 'updated_at' => now()]);
+            } else {
+                DB::table('dsp_customer_notes')->insert($where + ['note' => $note, 'updated_by' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
+            }
+
+            return ['note' => $note !== '' ? $note : null];
+        });
     }
 
     public function run(Request $request, int $id): JsonResponse
@@ -445,6 +526,8 @@ final class Controller
             'received_by' => 'nullable|string|max:120',
             'lat' => 'nullable|numeric|between:-90,90',
             'lng' => 'nullable|numeric|between:-180,180',
+            // Drawn on the phone: a PNG data URL, kept small.
+            'signature' => ['nullable', 'string', 'max:150000', 'starts_with:data:image/png;base64,'],
         ]);
 
         return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
@@ -494,6 +577,7 @@ final class Controller
                     'refused' => $refused,
                     'return_id' => $returnId,
                     'received_by' => $data['status'] === 'delivered' ? (trim((string) ($data['received_by'] ?? '')) ?: null) : null,
+                    'signature' => $data['status'] === 'delivered' ? ($data['signature'] ?? null) : null,
                     'lat' => isset($data['lat'], $data['lng']) ? round((float) $data['lat'], 7) : null,
                     'lng' => isset($data['lat'], $data['lng']) ? round((float) $data['lng'], 7) : null,
                     'note' => $note !== '' ? $note : null,
@@ -1117,12 +1201,18 @@ final class Controller
         $run = $this->own('dsp_runs', $organizationId, $id);
         $this->authorizeRun($user, $run);
 
-        $stops = DB::table('dsp_stops')->where('run_id', $id)->orderBy('position')->orderBy('id')->get();
+        // Without the signature images: they are read one at a time.
+        $stops = DB::table('dsp_stops')->where('run_id', $id)->orderBy('position')->orderBy('id')->get([
+            'id', 'order_id', 'status', 'collected', 'method', 'refused', 'received_by', 'lat', 'lng', 'note', 'done_at',
+            DB::raw('CASE WHEN signature IS NULL THEN 0 ELSE 1 END AS signed'),
+        ]);
         $orders = Order::withoutGlobalScopes()->where('organization_id', $organizationId)
             ->whereIn('id', $stops->pluck('order_id'))->with(['customer', 'items'])->get()->keyBy('id');
+        $notes = DB::table('dsp_customer_notes')->where('organization_id', $organizationId)
+            ->whereIn('customer_id', $orders->pluck('customer_id')->filter()->unique()->values())->pluck('note', 'customer_id');
 
         $manage = $user->hasPermission('dispatch.manage');
-        $rows = $stops->map(function ($stop) use ($orders, $manage) {
+        $rows = $stops->map(function ($stop) use ($orders, $manage, $notes) {
             $order = $orders->get($stop->order_id);
 
             return [
@@ -1132,12 +1222,15 @@ final class Controller
                 'method' => $stop->method ?? 'cash',
                 'refused' => $stop->refused ?? null,
                 'received_by' => $stop->received_by ?? null,
+                'signed' => (bool) $stop->signed,
                 // Where the stop was marked: for the office, not other riders.
                 'lat' => $manage && ($stop->lat ?? null) !== null ? (float) $stop->lat : null,
                 'lng' => $manage && ($stop->lng ?? null) !== null ? (float) $stop->lng : null,
                 'note' => $stop->note,
                 'done_at' => $stop->done_at,
                 'order' => $order ? $this->orderRow($order) + [
+                    'customer_id' => $order->customer_id !== null ? (int) $order->customer_id : null,
+                    'delivery_note' => $order->customer_id !== null ? $notes->get($order->customer_id) : null,
                     'items' => $order->items->map(fn ($item) => [
                         'id' => (int) $item->id, 'name' => $item->product_name, 'sku' => $item->sku, 'quantity' => (int) $item->quantity,
                     ])->values(),

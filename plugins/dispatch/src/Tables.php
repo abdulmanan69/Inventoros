@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 final class Tables
 {
     /** Bumped with every change to the tables or the default roles. */
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.4.0';
 
     public static function create(): void
     {
@@ -134,6 +134,28 @@ final class Tables
                 $table->unsignedBigInteger('return_id')->nullable();
             });
         }
+        // Added in 1.4.0.
+        if (! Schema::hasColumn('dsp_stops', 'signature')) {
+            Schema::table('dsp_stops', function (Blueprint $table) {
+                // The receiver's signature drawn on the rider's phone, as a
+                // small PNG data URL.
+                $table->mediumText('signature')->nullable();
+            });
+        }
+        if (! Schema::hasTable('dsp_customer_notes')) {
+            // What a rider should know about delivering to a customer
+            // ("back gate", "after 2 pm"). Shown on every later stop.
+            Schema::create('dsp_customer_notes', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('organization_id');
+                $table->unsignedBigInteger('customer_id');
+                $table->string('note', 500);
+                $table->unsignedBigInteger('updated_by')->nullable();
+                $table->timestamps();
+                $table->unique(['organization_id', 'customer_id'], 'dsp_customer_notes_unique');
+            });
+        }
+
         // Added in 1.3.0: proof of delivery.
         if (! Schema::hasColumn('dsp_stops', 'received_by')) {
             Schema::table('dsp_stops', function (Blueprint $table) {
