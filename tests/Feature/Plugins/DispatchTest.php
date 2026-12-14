@@ -416,8 +416,8 @@ final class DispatchTest extends TestCase
         $this->postJson("/p/dispatch/actions/riders/{$riderId}/payment", ['amount' => 4])
             ->assertOk()->assertJsonPath('riders.0.balance', '0.00')->assertJsonPath('entries.0.kind', 'payout');
 
-        // A run that matches leaves no entry.
-        $this->assertSame(4, DB::table('dsp_rider_entries')->count());
+        // Short, two repayments, over, payout.
+        $this->assertSame(5, DB::table('dsp_rider_entries')->count());
     }
 
     public function test_with_accounts_active_the_riders_balance_is_posted_to_the_books(): void
