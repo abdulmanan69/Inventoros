@@ -126,6 +126,31 @@ final class TaxBillingTest extends TestCase
         $this->assertSame('18.00', $snapshot['components'][0]['amount']);
     }
 
+    public function test_pakistan_adds_further_tax_only_for_an_unregistered_buyer(): void
+    {
+        $pakistan = ['mode' => 'pakistan_sales_tax', 'country' => 'PK', 'issuer_tax_id' => '32-77-8761-234-56',
+            'issuer_ntn' => '1234567-8', 'gst_rate' => '18', 'further_tax_rate' => '4'];
+        $this->postJson(route('plg.tax-billing.save'), $this->profile($pakistan))->assertRedirect()->assertSessionHasNoErrors();
+        $saved = Profile::get((int) $this->admin->organization_id);
+        $this->assertSame('3277876123456', $saved['issuer_tax_id']);
+        $this->assertSame('STRN', $saved['tax_id_label']);
+
+        $snapshot = $this->issue($this->order('22.00', overrides: ['currency' => 'PKR']), ['region_code' => 'Punjab']);
+        $this->assertSame(['Sales Tax', 'Further Tax'], array_column($snapshot['components'], 'label'));
+        $this->assertSame(['18.00', '4.00'], array_column($snapshot['components'], 'amount'));
+
+        $customer = Customer::create(['organization_id' => $this->admin->organization_id, 'name' => 'Registered Buyer',
+            'tax_id' => '7654321-0', 'billing_address' => '5 Mall Road', 'billing_city' => 'Lahore']);
+        $snapshot = $this->issue($this->order('18.00', overrides: ['currency' => 'PKR', 'customer_id' => $customer->id]), ['region_code' => 'Punjab']);
+        $this->assertSame(['Sales Tax'], array_column($snapshot['components'], 'label'));
+        $this->assertSame('18.00', $snapshot['components'][0]['amount']);
+
+        $this->postJson(route('plg.tax-billing.save'), $this->profile(['issuer_tax_id' => '123'] + $pakistan))->assertJsonValidationErrors('issuer_tax_id');
+        $this->profile($pakistan + ['tax_id_label' => 'STRN']);
+        $this->postJson(route('plg.tax-billing.issue', ['orderId' => ($order = $this->order('22.00'))->id]), $this->payload($order, ['supply_country' => 'AE']))
+            ->assertJsonValidationErrors('supply_country');
+    }
+
     public function test_rounding_allocates_cents_without_negative_components(): void
     {
         $this->profile(['components' => array_map(fn ($label) => ['label' => $label, 'rate' => '1'], ['A', 'B', 'C', 'D'])]);

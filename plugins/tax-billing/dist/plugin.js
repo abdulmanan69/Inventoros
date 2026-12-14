@@ -49,6 +49,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "رمز منطقة/ولاية مكان التوريد الافتراضي",
 		defaultSupplyRegion: "منطقة/ولاية مكان التوريد الافتراضية",
 		taxInvoice: "فاتورة ضريبية",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "إصدار الفواتير الضريبية",
@@ -110,6 +119,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Standard-Regions-/Bundesstaatencode des Lieferorts",
 		defaultSupplyRegion: "Standardregion/-bundesstaat des Lieferorts",
 		taxInvoice: "Steuerrechnung",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Steuerrechnungen ausstellen",
@@ -171,6 +189,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Default place-of-supply region/state code",
 		defaultSupplyRegion: "Default place-of-supply region/state",
 		taxInvoice: "Tax invoice",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Issue tax invoices",
@@ -232,6 +259,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Código predeterminado de región/estado del suministro",
 		defaultSupplyRegion: "Región/estado predeterminado del suministro",
 		taxInvoice: "Factura fiscal",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Emitir facturas fiscales",
@@ -293,6 +329,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Code de région/État de fourniture par défaut",
 		defaultSupplyRegion: "Région/État de fourniture par défaut",
 		taxInvoice: "Facture fiscale",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Émettre des factures fiscales",
@@ -354,6 +399,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Codice predefinito regione/stato di fornitura",
 		defaultSupplyRegion: "Regione/stato di fornitura predefinito",
 		taxInvoice: "Fattura fiscale",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Emettere fatture fiscali",
@@ -415,6 +469,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "既定の供給地地域・州コード",
 		defaultSupplyRegion: "既定の供給地地域・州",
 		taxInvoice: "税務請求書",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "税務請求書の発行",
@@ -476,6 +539,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "기본 공급지 지역/주 코드",
 		defaultSupplyRegion: "기본 공급지 지역/주",
 		taxInvoice: "세금 청구서",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "세금 청구서 발행",
@@ -537,6 +609,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Standaard regio-/staatcode plaats van levering",
 		defaultSupplyRegion: "Standaardregio/-staat plaats van levering",
 		taxInvoice: "Belastingfactuur",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Belastingfacturen uitgeven",
@@ -598,6 +679,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Domyślny kod regionu/stanu miejsca dostawy",
 		defaultSupplyRegion: "Domyślny region/stan miejsca dostawy",
 		taxInvoice: "Faktura podatkowa",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Wystawianie faktur podatkowych",
@@ -659,6 +749,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Código padrão da região/estado de fornecimento",
 		defaultSupplyRegion: "Região/estado padrão de fornecimento",
 		taxInvoice: "Fatura fiscal",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Emitir faturas fiscais",
@@ -720,6 +819,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Код региона/штата поставки по умолчанию",
 		defaultSupplyRegion: "Регион/штат поставки по умолчанию",
 		taxInvoice: "Налоговый счёт",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Выпуск налоговых счетов",
@@ -781,6 +889,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "Varsayılan teslimat yeri bölge/eyalet kodu",
 		defaultSupplyRegion: "Varsayılan teslimat yeri bölgesi/eyaleti",
 		taxInvoice: "Vergi faturası",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "Vergi faturaları düzenleme",
@@ -842,6 +959,15 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		defaultSupplyRegionCode: "默认供应地点地区/邦代码",
 		defaultSupplyRegion: "默认供应地点地区/邦",
 		taxInvoice: "税务发票",
+		pakistanProfile: "Pakistan sales tax",
+		pakistanSalesTax: "Pakistan sales tax",
+		pakistanHelp: "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+		supplierNtn: "Supplier NTN",
+		salesTaxRate: "Sales tax rate (%)",
+		furtherTaxRate: "Further tax for unregistered buyers (%)",
+		pakistanDomesticHelp: "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+		hsCodeOptional: "HS code (optional)",
+		customerPakistanHelp: "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
 		permissions: {
 			issue: {
 				label: "开具税务发票",
@@ -864,11 +990,11 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 }).format(e), M = (e) => new Intl.DateTimeFormat(O.locale.value, {
 	dateStyle: "medium",
 	timeZone: "UTC"
-}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), N = { class: "tb-help" }, P = { class: "tb-grid" }, F = { class: "tb-field" }, I = { value: "generic" }, L = { value: "india_gst" }, R = { class: "tb-field" }, z = { class: "tb-field" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = ["placeholder"], W = { class: "tb-field tb-wide" }, G = { class: "tb-field" }, K = { class: "tb-check" }, q = { class: "tb-title" }, J = { class: "tb-help" }, Y = { class: "tb-grid" }, X = { class: "tb-field" }, Z = { class: "tb-field" }, Q = { class: "tb-title" }, zn = { class: "tb-help" }, Bn = { class: "tb-field" }, Vn = ["onUpdate:modelValue"], Hn = { class: "tb-field" }, Un = ["onUpdate:modelValue"], Wn = {
-	key: 2,
+}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), N = { class: "tb-help" }, P = { class: "tb-grid" }, F = { class: "tb-field" }, I = { value: "pakistan_sales_tax" }, L = { value: "generic" }, R = { value: "india_gst" }, z = { class: "tb-field" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = { class: "tb-field" }, W = ["placeholder"], G = { class: "tb-field tb-wide" }, K = { class: "tb-field" }, q = { class: "tb-check" }, J = { class: "tb-title" }, Y = { class: "tb-help" }, X = { class: "tb-grid" }, Z = { class: "tb-field" }, Q = { class: "tb-field" }, zn = { class: "tb-title" }, Bn = { class: "tb-help" }, Vn = { class: "tb-grid" }, Hn = { class: "tb-field" }, Un = { class: "tb-field" }, Wn = { class: "tb-field" }, Gn = { class: "tb-title" }, Kn = { class: "tb-help" }, qn = { class: "tb-field" }, Jn = ["onUpdate:modelValue"], Yn = { class: "tb-field" }, Xn = ["onUpdate:modelValue"], Zn = {
+	key: 3,
 	role: "alert",
 	class: "tb-errors"
-}, Gn = {
+}, Qn = {
 	__name: "Settings",
 	props: {
 		profile: Object,
@@ -877,7 +1003,7 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 	setup(e) {
 		let { layouts: { AppLayout: t }, ui: { PageHeader: n, Card: r, Button: i }, Inertia: { Head: a, useForm: o } } = window.Inventoros, c = o(JSON.parse(JSON.stringify(e.profile)));
 		function l() {
-			c.mode === "india_gst" && (c.country = "IN", c.tax_id_label = "GSTIN");
+			c.mode === "india_gst" && (c.country = "IN", c.tax_id_label = "GSTIN"), c.mode === "pakistan_sales_tax" && (c.country = "PK", c.tax_id_label = "STRN", Number(c.gst_rate) || (c.gst_rate = "18"));
 		}
 		return (o, u) => (v(), m(s, null, [_(x(a), { title: x(k)("title") }, null, 8, ["title"]), _(x(t), null, {
 			default: T(() => [_(x(n), {
@@ -885,7 +1011,7 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 				description: x(k)("settingsDescription")
 			}, null, 8, ["title", "description"]), h("form", {
 				class: "tb-stack",
-				onSubmit: u[13] ||= D((t) => x(c).post(e.saveUrl, { preserveScroll: !0 }), ["prevent"])
+				onSubmit: u[16] ||= D((t) => x(c).post(e.saveUrl, { preserveScroll: !0 }), ["prevent"])
 			}, [
 				_(x(r), null, {
 					default: T(() => [
@@ -895,44 +1021,48 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 								"onUpdate:modelValue": u[0] ||= (e) => x(c).mode = e,
 								class: "tb-control",
 								onChange: l
-							}, [h("option", I, b(x(k)("customCountryProfile")), 1), h("option", L, b(x(k)("indiaProfile")), 1)], 544), [[C, x(c).mode]])]),
-							h("label", R, [g(b(x(k)("countryCode")), 1), E(h("input", {
+							}, [
+								h("option", I, b(x(k)("pakistanProfile")), 1),
+								h("option", L, b(x(k)("customCountryProfile")), 1),
+								h("option", R, b(x(k)("indiaProfile")), 1)
+							], 544), [[C, x(c).mode]])]),
+							h("label", z, [g(b(x(k)("countryCode")), 1), E(h("input", {
 								"onUpdate:modelValue": u[1] ||= (e) => x(c).country = e,
 								class: "tb-control",
 								maxlength: "2",
 								placeholder: "IN, GB, CA",
 								onInput: u[2] ||= (e) => x(c).country = x(c).country.toUpperCase()
 							}, null, 544), [[w, x(c).country]])]),
-							h("label", z, [g(b(x(k)("supplierName")), 1), E(h("input", {
+							h("label", B, [g(b(x(k)("supplierName")), 1), E(h("input", {
 								"onUpdate:modelValue": u[3] ||= (e) => x(c).issuer_name = e,
 								class: "tb-control",
 								autocomplete: "organization"
 							}, null, 512), [[w, x(c).issuer_name]])]),
-							h("label", B, [g(b(x(k)("supplierTaxRegistration")), 1), E(h("input", {
+							h("label", V, [g(b(x(k)("supplierTaxRegistration")), 1), E(h("input", {
 								"onUpdate:modelValue": u[4] ||= (e) => x(c).issuer_tax_id = e,
 								class: "tb-control"
 							}, null, 512), [[w, x(c).issuer_tax_id]])]),
-							h("label", V, [g(b(x(k)("supplierRegionCode")), 1), E(h("input", {
+							h("label", H, [g(b(x(k)("supplierRegionCode")), 1), E(h("input", {
 								"onUpdate:modelValue": u[5] ||= (e) => x(c).region_code = e,
 								class: "tb-control"
 							}, null, 512), [[w, x(c).region_code]])]),
-							h("label", H, [g(b(x(k)("taxIdentifierLabel")), 1), E(h("input", {
+							h("label", U, [g(b(x(k)("taxIdentifierLabel")), 1), E(h("input", {
 								"onUpdate:modelValue": u[6] ||= (e) => x(c).tax_id_label = e,
 								class: "tb-control",
 								placeholder: x(k)("taxIdentifierPlaceholder")
-							}, null, 8, U), [[w, x(c).tax_id_label]])]),
-							h("label", W, [g(b(x(k)("supplierAddress")), 1), E(h("textarea", {
+							}, null, 8, W), [[w, x(c).tax_id_label]])]),
+							h("label", G, [g(b(x(k)("supplierAddress")), 1), E(h("textarea", {
 								"onUpdate:modelValue": u[7] ||= (e) => x(c).issuer_address = e,
 								class: "tb-control",
 								rows: "3",
 								autocomplete: "street-address"
 							}, null, 512), [[w, x(c).issuer_address]])]),
-							h("label", G, [g(b(x(k)("sizeGroupingOption")), 1), E(h("input", {
+							h("label", K, [g(b(x(k)("sizeGroupingOption")), 1), E(h("input", {
 								"onUpdate:modelValue": u[8] ||= (e) => x(c).size_option = e,
 								class: "tb-control"
 							}, null, 512), [[w, x(c).size_option]])])
 						]),
-						h("label", K, [E(h("input", {
+						h("label", q, [E(h("input", {
 							"onUpdate:modelValue": u[9] ||= (e) => x(c).shipping_taxable = e,
 							type: "checkbox"
 						}, null, 512), [[S, x(c).shipping_taxable]]), g(" " + b(x(k)("shippingTaxable")), 1)])
@@ -941,41 +1071,71 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 				}),
 				x(c).mode === "india_gst" ? (v(), f(x(r), { key: 0 }, {
 					default: T(() => [
-						h("h2", q, b(x(k)("indiaGst")), 1),
-						h("p", J, b(x(k)("indiaHelp")), 1),
-						h("div", Y, [h("label", X, [g(b(x(k)("gstRate")), 1), E(h("input", {
+						h("h2", J, b(x(k)("indiaGst")), 1),
+						h("p", Y, b(x(k)("indiaHelp")), 1),
+						h("div", X, [h("label", Z, [g(b(x(k)("gstRate")), 1), E(h("input", {
 							"onUpdate:modelValue": u[10] ||= (e) => x(c).gst_rate = e,
 							class: "tb-control",
 							type: "number",
 							min: "0",
 							max: "100",
 							step: "0.0001"
-						}, null, 512), [[w, x(c).gst_rate]])]), h("label", Z, [g(b(x(k)("localComponent")), 1), E(h("select", {
+						}, null, 512), [[w, x(c).gst_rate]])]), h("label", Q, [g(b(x(k)("localComponent")), 1), E(h("select", {
 							"onUpdate:modelValue": u[11] ||= (e) => x(c).local_tax_label = e,
 							class: "tb-control"
-						}, [...u[14] ||= [h("option", null, "SGST", -1), h("option", null, "UTGST", -1)]], 512), [[C, x(c).local_tax_label]])])])
+						}, [...u[17] ||= [h("option", null, "SGST", -1), h("option", null, "UTGST", -1)]], 512), [[C, x(c).local_tax_label]])])])
 					]),
 					_: 1
-				})) : (v(), f(x(r), { key: 1 }, {
+				})) : x(c).mode === "pakistan_sales_tax" ? (v(), f(x(r), { key: 1 }, {
 					default: T(() => [
-						h("h2", Q, b(x(k)("taxComponents")), 1),
-						h("p", zn, b(x(k)("componentsHelp")), 1),
+						h("h2", zn, b(x(k)("pakistanSalesTax")), 1),
+						h("p", Bn, b(x(k)("pakistanHelp")), 1),
+						h("div", Vn, [
+							h("label", Hn, [g(b(x(k)("supplierNtn")), 1), E(h("input", {
+								"onUpdate:modelValue": u[12] ||= (e) => x(c).issuer_ntn = e,
+								class: "tb-control",
+								maxlength: "20",
+								placeholder: "1234567-8"
+							}, null, 512), [[w, x(c).issuer_ntn]])]),
+							h("label", Un, [g(b(x(k)("salesTaxRate")), 1), E(h("input", {
+								"onUpdate:modelValue": u[13] ||= (e) => x(c).gst_rate = e,
+								class: "tb-control",
+								type: "number",
+								min: "0",
+								max: "100",
+								step: "0.0001"
+							}, null, 512), [[w, x(c).gst_rate]])]),
+							h("label", Wn, [g(b(x(k)("furtherTaxRate")), 1), E(h("input", {
+								"onUpdate:modelValue": u[14] ||= (e) => x(c).further_tax_rate = e,
+								class: "tb-control",
+								type: "number",
+								min: "0",
+								max: "100",
+								step: "0.0001"
+							}, null, 512), [[w, x(c).further_tax_rate]])])
+						])
+					]),
+					_: 1
+				})) : (v(), f(x(r), { key: 2 }, {
+					default: T(() => [
+						h("h2", Gn, b(x(k)("taxComponents")), 1),
+						h("p", Kn, b(x(k)("componentsHelp")), 1),
 						(v(!0), m(s, null, y(x(c).components, (e, t) => (v(), m("div", {
 							key: t,
 							class: "tb-grid tb-row"
 						}, [
-							h("label", Bn, [g(b(x(k)("componentName")), 1), E(h("input", {
+							h("label", qn, [g(b(x(k)("componentName")), 1), E(h("input", {
 								"onUpdate:modelValue": (t) => e.label = t,
 								class: "tb-control"
-							}, null, 8, Vn), [[w, e.label]])]),
-							h("label", Hn, [g(b(x(k)("rate")), 1), E(h("input", {
+							}, null, 8, Jn), [[w, e.label]])]),
+							h("label", Yn, [g(b(x(k)("rate")), 1), E(h("input", {
 								"onUpdate:modelValue": (t) => e.rate = t,
 								class: "tb-control",
 								type: "number",
 								min: "0",
 								max: "100",
 								step: "0.0001"
-							}, null, 8, Un), [[w, e.rate]])]),
+							}, null, 8, Xn), [[w, e.rate]])]),
 							x(c).components.length > 1 ? (v(), f(x(i), {
 								key: 0,
 								type: "button",
@@ -990,7 +1150,7 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 							key: 0,
 							type: "button",
 							variant: "secondary",
-							onClick: u[12] ||= (e) => x(c).components.push({
+							onClick: u[15] ||= (e) => x(c).components.push({
 								label: "",
 								rate: "0"
 							})
@@ -1001,7 +1161,7 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 					]),
 					_: 1
 				})),
-				Object.keys(x(c).errors).length ? (v(), m("div", Wn, [(v(!0), m(s, null, y(x(c).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
+				Object.keys(x(c).errors).length ? (v(), m("div", Zn, [(v(!0), m(s, null, y(x(c).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
 				_(x(i), {
 					type: "submit",
 					loading: x(c).processing
@@ -1013,14 +1173,17 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 			_: 1
 		})], 64));
 	}
-}, Kn = { class: "tb-title" }, qn = { class: "tb-help" }, Jn = { class: "tb-help" }, Yn = { class: "tb-grid" }, Xn = { class: "tb-field" }, Zn = { class: "tb-field" }, Qn = {
+}, $n = { class: "tb-title" }, er = { class: "tb-help" }, tr = { class: "tb-help" }, nr = { class: "tb-grid" }, rr = { class: "tb-field" }, ir = { class: "tb-field" }, ar = {
 	key: 0,
 	class: "tb-help"
-}, $n = { class: "tb-title" }, er = { class: "tb-grid" }, tr = { class: "tb-field" }, nr = ["onUpdate:modelValue", "aria-label"], rr = { class: "tb-field" }, ir = ["onUpdate:modelValue", "aria-label"], ar = {
+}, or = {
+	key: 1,
+	class: "tb-help"
+}, sr = { class: "tb-title" }, cr = { class: "tb-grid" }, lr = { class: "tb-field" }, ur = ["onUpdate:modelValue", "aria-label"], dr = { class: "tb-field" }, fr = ["onUpdate:modelValue", "aria-label"], pr = {
 	key: 0,
 	role: "alert",
 	class: "tb-errors"
-}, or = { class: "tb-check" }, sr = {
+}, mr = { class: "tb-check" }, hr = {
 	__name: "Invoice",
 	props: {
 		order: Object,
@@ -1052,12 +1215,12 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 				class: "tb-stack"
 			}, {
 				default: T(() => [
-					h("h2", Kn, b(e.snapshot.number), 1),
+					h("h2", $n, b(e.snapshot.number), 1),
 					h("p", null, b(x(k)("issuedSummary", {
 						date: x(M)(e.snapshot.issued_date),
 						total: x(j)(e.snapshot.total, e.snapshot.currency)
 					})), 1),
-					h("p", qn, b(x(k)("retainedDetails")), 1),
+					h("p", er, b(x(k)("retainedDetails")), 1),
 					(v(!0), m(s, null, y(e.snapshot.components, (t) => (v(), m("p", { key: t.label }, b(t.label) + ": " + b(x(j)(t.amount, e.snapshot.currency)), 1))), 128)),
 					_(x(i), {
 						as: "a",
@@ -1075,40 +1238,40 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 			}, [
 				_(x(r), null, {
 					default: T(() => [
-						h("p", Jn, b(x(k)("orderTaxSummary", {
+						h("p", tr, b(x(k)("orderTaxSummary", {
 							total: x(j)(e.order.total, e.order.currency),
 							tax: x(j)(e.order.tax, e.order.currency)
 						})), 1),
-						h("div", Yn, [h("label", Xn, [g(b(x(k)("supplyCountryCode")), 1), E(h("input", {
+						h("div", nr, [h("label", rr, [g(b(x(k)("supplyCountryCode")), 1), E(h("input", {
 							"onUpdate:modelValue": c[0] ||= (e) => x(l).supply_country = e,
 							class: "tb-control",
 							maxlength: "2",
 							onInput: c[1] ||= (e) => x(l).supply_country = x(l).supply_country.toUpperCase()
-						}, null, 544), [[w, x(l).supply_country]])]), h("label", Zn, [g(b(x(k)("supplyRegionCode")), 1), E(h("input", {
+						}, null, 544), [[w, x(l).supply_country]])]), h("label", ir, [g(b(x(k)("supplyRegionCode")), 1), E(h("input", {
 							"onUpdate:modelValue": c[2] ||= (e) => x(l).region_code = e,
 							class: "tb-control"
 						}, null, 512), [[w, x(l).region_code]])])]),
-						e.profile.mode === "india_gst" ? (v(), m("p", Qn, b(x(k)("domesticHelp")), 1)) : p("", !0)
+						e.profile.mode === "india_gst" ? (v(), m("p", ar, b(x(k)("domesticHelp")), 1)) : e.profile.mode === "pakistan_sales_tax" ? (v(), m("p", or, b(x(k)("pakistanDomesticHelp")), 1)) : p("", !0)
 					]),
 					_: 1
 				}),
 				_(x(r), null, {
-					default: T(() => [h("h2", $n, b(x(k)("lineClassification")), 1), (v(!0), m(s, null, y(e.items, (t) => (v(), m("div", {
+					default: T(() => [h("h2", sr, b(x(k)("lineClassification")), 1), (v(!0), m(s, null, y(e.items, (t) => (v(), m("div", {
 						key: t.id,
 						class: "tb-row"
-					}, [h("p", null, [h("strong", null, b(t.product_name), 1), g(" · " + b(t.sku) + " · " + b(x(A)(t.quantity)) + " × " + b(x(j)(t.unit_price, e.order.currency)), 1)]), h("div", er, [h("label", tr, [g(b(e.profile.mode === "india_gst" ? x(k)("hsnRequired") : x(k)("hsnOptional")), 1), E(h("input", {
+					}, [h("p", null, [h("strong", null, b(t.product_name), 1), g(" · " + b(t.sku) + " · " + b(x(A)(t.quantity)) + " × " + b(x(j)(t.unit_price, e.order.currency)), 1)]), h("div", cr, [h("label", lr, [g(b(e.profile.mode === "india_gst" ? x(k)("hsnRequired") : e.profile.mode === "pakistan_sales_tax" ? x(k)("hsCodeOptional") : x(k)("hsnOptional")), 1), E(h("input", {
 						"onUpdate:modelValue": (e) => x(l).items[t.id].hsn_code = e,
 						class: "tb-control",
 						"aria-label": x(k)("hsnFor", { sku: t.sku })
-					}, null, 8, nr), [[w, x(l).items[t.id].hsn_code]])]), h("label", rr, [g(b(x(k)("unitCode")), 1), E(h("input", {
+					}, null, 8, ur), [[w, x(l).items[t.id].hsn_code]])]), h("label", dr, [g(b(x(k)("unitCode")), 1), E(h("input", {
 						"onUpdate:modelValue": (e) => x(l).items[t.id].unit = e,
 						class: "tb-control",
 						"aria-label": x(k)("unitFor", { sku: t.sku })
-					}, null, 8, ir), [[w, x(l).items[t.id].unit]])])])]))), 128))]),
+					}, null, 8, fr), [[w, x(l).items[t.id].unit]])])])]))), 128))]),
 					_: 1
 				}),
-				Object.keys(x(l).errors).length ? (v(), m("div", ar, [(v(!0), m(s, null, y(x(l).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
-				h("label", or, [E(h("input", {
+				Object.keys(x(l).errors).length ? (v(), m("div", pr, [(v(!0), m(s, null, y(x(l).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
+				h("label", mr, [E(h("input", {
 					"onUpdate:modelValue": c[3] ||= (e) => x(l).confirmed = e,
 					type: "checkbox"
 				}, null, 512), [[S, x(l).confirmed]]), g(" " + b(x(k)("reviewConfirmation")), 1)]),
@@ -1130,13 +1293,13 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 			_: 1
 		})], 64));
 	}
-}, cr = {
+}, gr = {
 	key: 0,
 	class: "tb-row"
-}, lr = { class: "tb-help" }, ur = { class: "tb-field" }, $ = ["maxlength"], dr = {
+}, _r = { class: "tb-help" }, $ = { class: "tb-field" }, vr = ["maxlength"], yr = {
 	key: 0,
 	class: "tb-errors"
-}, fr = {
+}, br = {
 	__name: "CustomerFields",
 	props: {
 		form: Object,
@@ -1144,26 +1307,26 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 	},
 	setup(e) {
 		let t = e, n = d(() => t.form.plugin_fields.tax_billing);
-		return (t, r) => n.value ? (v(), m("div", cr, [
-			h("p", lr, b(e.mode === "india_gst" ? x(k)("customerGstHelp") : x(k)("customerTaxHelp")), 1),
-			h("label", ur, [g(b(x(k)("defaultSupplyRegionCode")), 1), E(h("input", {
+		return (t, r) => n.value ? (v(), m("div", gr, [
+			h("p", _r, b(e.mode === "india_gst" ? x(k)("customerGstHelp") : e.mode === "pakistan_sales_tax" ? x(k)("customerPakistanHelp") : x(k)("customerTaxHelp")), 1),
+			h("label", $, [g(b(x(k)("defaultSupplyRegionCode")), 1), E(h("input", {
 				"onUpdate:modelValue": r[0] ||= (e) => n.value.region_code = e,
 				class: "tb-control",
 				maxlength: e.mode === "india_gst" ? 2 : 80
-			}, null, 8, $), [[w, n.value.region_code]])]),
-			e.form.errors["plugin_fields.tax_billing.region_code"] ? (v(), m("p", dr, b(e.form.errors["plugin_fields.tax_billing.region_code"]), 1)) : p("", !0)
+			}, null, 8, vr), [[w, n.value.region_code]])]),
+			e.form.errors["plugin_fields.tax_billing.region_code"] ? (v(), m("p", yr, b(e.form.errors["plugin_fields.tax_billing.region_code"]), 1)) : p("", !0)
 		])) : p("", !0);
 	}
-}, pr = {
+}, xr = {
 	key: 0,
 	class: "tb-row"
-}, mr = { class: "tb-help" }, hr = {
+}, Sr = { class: "tb-help" }, Cr = {
 	__name: "CustomerTaxDetails",
 	props: { customer: Object },
 	setup(e) {
-		return (t, n) => e.customer?.metadata?.tax_billing?.region_code ? (v(), m("div", pr, [h("p", mr, b(x(k)("defaultSupplyRegion")), 1), h("p", null, b(e.customer.metadata.tax_billing.region_code), 1)])) : p("", !0);
+		return (t, n) => e.customer?.metadata?.tax_billing?.region_code ? (v(), m("div", xr, [h("p", Sr, b(x(k)("defaultSupplyRegion")), 1), h("p", null, b(e.customer.metadata.tax_billing.region_code), 1)])) : p("", !0);
 	}
-}, gr = {
+}, wr = {
 	__name: "InvoiceLink",
 	props: { url: String },
 	setup(e) {
@@ -1181,7 +1344,7 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 	}
 };
 // plugins/tax-billing/ui/src/main.js
-function _r(e) {
-	Rn(e), e.registerPage("Settings", Gn), e.registerPage("Invoice", sr), e.registerComponent("CustomerFields", fr), e.registerComponent("CustomerTaxDetails", hr), e.registerComponent("InvoiceLink", gr);
+function Tr(e) {
+	Rn(e), e.registerPage("Settings", Qn), e.registerPage("Invoice", hr), e.registerComponent("CustomerFields", br), e.registerComponent("CustomerTaxDetails", Cr), e.registerComponent("InvoiceLink", wr);
 }
-export { _r as default };
+export { Tr as default };

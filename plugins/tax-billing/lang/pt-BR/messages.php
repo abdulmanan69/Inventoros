@@ -18,7 +18,12 @@ return [
     'zeroRate' => 'Um perfil de alíquota zero exige imposto registrado igual a zero.',
     'gstinRegionMismatch' => 'O código de estado do GSTIN deve corresponder à região do fornecedor.',
     'supplyRegionCode' => 'Código da região/estado do local de fornecimento',
+    'customerAddressPakistan' => 'Add the customer address before issuing a Pakistan sales tax invoice.',
+    'pakistanOnly' => 'The Pakistan sales tax profile covers sales inside Pakistan. Exports need a separate profile.',
+    'hsCode' => 'Enter the HS code as 4 to 8 digits, for example 9018.3100.',
     'attributes' => [
+        'issuer_ntn' => 'Supplier NTN',
+        'further_tax_rate' => 'Further tax for unregistered buyers (%)',
         'mode' => 'Perfil',
         'country' => 'Código do país (ISO de 2 letras)',
         'issuer_name' => 'Nome do fornecedor',

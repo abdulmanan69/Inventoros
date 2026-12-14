@@ -18,7 +18,12 @@ return [
     'zeroRate' => '税率ゼロのプロファイルでは記録済み税額もゼロにしてください。',
     'gstinRegionMismatch' => 'GSTINの州コードは供給者の地域と一致する必要があります。',
     'supplyRegionCode' => '供給地の地域・州コード',
+    'customerAddressPakistan' => 'Add the customer address before issuing a Pakistan sales tax invoice.',
+    'pakistanOnly' => 'The Pakistan sales tax profile covers sales inside Pakistan. Exports need a separate profile.',
+    'hsCode' => 'Enter the HS code as 4 to 8 digits, for example 9018.3100.',
     'attributes' => [
+        'issuer_ntn' => 'Supplier NTN',
+        'further_tax_rate' => 'Further tax for unregistered buyers (%)',
         'mode' => 'プロファイル',
         'country' => '国コード（ISO 2文字）',
         'issuer_name' => '供給者名',

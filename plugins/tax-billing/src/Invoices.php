@@ -63,6 +63,19 @@ final class Invoices
                     ? [['label' => 'CGST', 'rate' => $half], ['label' => $profile['local_tax_label'], 'rate' => $half]]
                     : [['label' => 'IGST', 'rate' => $profile['gst_rate']]];
             }
+            if ($profile['mode'] === 'pakistan_sales_tax') {
+                if (blank($billingAddress)) {
+                    throw ValidationException::withMessages(['invoice' => __('tax-billing::messages.customerAddressPakistan')]);
+                }
+                if (($input['supply_country'] ?? '') !== 'PK') {
+                    throw ValidationException::withMessages(['supply_country' => __('tax-billing::messages.pakistanOnly')]);
+                }
+                $components = [['label' => 'Sales Tax', 'rate' => $profile['gst_rate']]];
+                // Further tax applies to a buyer with no registration number on record.
+                if ($customerTaxId === '' && bccomp((string) $profile['further_tax_rate'], '0', 5) > 0) {
+                    $components[] = ['label' => 'Further Tax', 'rate' => $profile['further_tax_rate']];
+                }
+            }
             $rate = '0';
             foreach ($components as $component) {
                 $rate = bcadd($rate, (string) $component['rate'], 5);
@@ -104,6 +117,9 @@ final class Invoices
             $hsn = trim((string) ($details['hsn_code'] ?? ''));
             if ($profile['mode'] === 'india_gst' && ! preg_match('/^(?:[0-9]{4}|[0-9]{6}|[0-9]{8})$/', $hsn)) {
                 throw ValidationException::withMessages(["items.{$item->id}.hsn_code" => __('tax-billing::messages.hsnCode')]);
+            }
+            if ($profile['mode'] === 'pakistan_sales_tax' && $hsn !== '' && ! preg_match('/^[0-9]{4}(?:\.?[0-9]{2,4})?$/', $hsn)) {
+                throw ValidationException::withMessages(["items.{$item->id}.hsn_code" => __('tax-billing::messages.hsCode')]);
             }
             if ($item->quantity < 1 || Money::isNegative($item->unit_price) || Money::isNegative($item->discount_amount)
                 || Money::compare($item->discount_amount, $item->subtotal) > 0

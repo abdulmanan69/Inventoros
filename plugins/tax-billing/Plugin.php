@@ -50,6 +50,10 @@ return function (): void {
             if ($profile['mode'] === 'india_gst') {
                 $rules['tax_id'] = ['nullable', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i'];
             }
+            if ($profile['mode'] === 'pakistan_sales_tax') {
+                // The buyer's NTN, STRN or CNIC, with or without dashes.
+                $rules['tax_id'] = ['nullable', 'regex:/^[0-9][0-9-]{6,16}$/'];
+            }
 
             return $rules + ['plugin_fields.tax_billing.region_code' => $profile['mode'] === 'india_gst'
                 ? ['nullable', 'regex:/^[0-9]{2}$/'] : ['nullable', 'string', 'max:80']];

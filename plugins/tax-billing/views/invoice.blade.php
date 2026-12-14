@@ -23,7 +23,8 @@
     </style>
 </head>
 <body>
-    <h1>{{ $invoice['profile']['mode'] === 'india_gst' ? 'TAX INVOICE' : 'INVOICE' }}</h1>
+    @php($pakistan = $invoice['profile']['mode'] === 'pakistan_sales_tax')
+    <h1>{{ $pakistan ? 'SALES TAX INVOICE' : ($invoice['profile']['mode'] === 'india_gst' ? 'TAX INVOICE' : 'INVOICE') }}</h1>
     <p><strong>{{ $invoice['number'] }}</strong> · {{ $invoice['issued_date'] }}</p>
     <p class="muted">Order {{ $invoice['order_number'] }} · Currency {{ $invoice['currency'] }}</p>
     <h2>{{ $invoice['profile']['issuer_name'] }}</h2>
@@ -31,20 +32,25 @@
     @if($invoice['profile']['issuer_tax_id'])
         <p>{{ $invoice['profile']['tax_id_label'] }}: {{ $invoice['profile']['issuer_tax_id'] }}</p>
     @endif
-    <h2>Customer</h2>
+    @if($pakistan && ($invoice['profile']['issuer_ntn'] ?? ''))
+        <p>NTN: {{ $invoice['profile']['issuer_ntn'] }}</p>
+    @endif
+    <h2>{{ $pakistan ? 'Buyer' : 'Customer' }}</h2>
     <p><strong>{{ $invoice['customer_name'] }}</strong></p>
     <p class="address">{{ $invoice['customer_address'] }}</p>
     @if($invoice['delivery_address'] && $invoice['delivery_address'] !== $invoice['customer_address'])
         <p class="address">Deliver to: {{ $invoice['delivery_address'] }}</p>
     @endif
     @if($invoice['customer_tax_id'])
-        <p>{{ $invoice['profile']['tax_id_label'] }}: {{ $invoice['customer_tax_id'] }}</p>
+        <p>{{ $pakistan ? 'NTN / STRN / CNIC' : $invoice['profile']['tax_id_label'] }}: {{ $invoice['customer_tax_id'] }}</p>
+    @elseif($pakistan)
+        <p>Unregistered buyer</p>
     @endif
     <p>Place of supply: {{ $invoice['supply_country'] }} {{ $invoice['region_code'] }}</p>
     <table>
         <thead><tr>
             <th style="width:40%">Item / size quantities</th>
-            <th style="width:14%">HSN/SAC</th>
+            <th style="width:14%">{{ $pakistan ? 'HS code' : 'HSN/SAC' }}</th>
             <th style="width:12%" class="number">Quantity</th>
             <th style="width:16%" class="number">Unit price</th>
             <th style="width:18%" class="number">After discounts</th>
@@ -68,12 +74,12 @@
     <table class="totals">
         <tr><td>Gross subtotal</td><td class="number">{{ $invoice['subtotal'] }}</td></tr>
         <tr><td>Discounts</td><td class="number">-{{ $invoice['discount'] }}</td></tr>
-        <tr><td>Taxable value{{ $invoice['profile']['shipping_taxable'] ? ' (including shipping)' : '' }}</td><td class="number">{{ $invoice['taxable_value'] }}</td></tr>
+        <tr><td>{{ $pakistan ? 'Value excluding sales tax' : 'Taxable value' }}{{ $invoice['profile']['shipping_taxable'] ? ' (including shipping)' : '' }}</td><td class="number">{{ $invoice['taxable_value'] }}</td></tr>
         @foreach($invoice['components'] as $component)
             <tr><td>{{ $component['label'] }} {{ rtrim(rtrim(number_format((float) $component['rate'], 4, '.', ''), '0'), '.') }}%</td><td class="number">{{ $component['amount'] }}</td></tr>
         @endforeach
         <tr><td>Shipping</td><td class="number">{{ $invoice['shipping'] }}</td></tr>
-        <tr class="total"><td>Total {{ $invoice['currency'] }}</td><td class="number">{{ $invoice['total'] }}</td></tr>
+        <tr class="total"><td>{{ $pakistan ? 'Value including sales tax' : 'Total' }} {{ $invoice['currency'] }}</td><td class="number">{{ $invoice['total'] }}</td></tr>
     </table>
     <p class="muted small">Tax registration details and tax treatment are supplied by the issuer. This document does not constitute a government e-invoice acknowledgement or a tax return.</p>
 </body>

@@ -24,13 +24,14 @@ const form = useForm({ confirmed: false, region_code: props.regionCode || '', su
                     <label class="tb-field">{{ t('supplyRegionCode') }}<input v-model="form.region_code" class="tb-control" /></label>
                 </div>
                 <p v-if="profile.mode === 'india_gst'" class="tb-help">{{ t('domesticHelp') }}</p>
+                <p v-else-if="profile.mode === 'pakistan_sales_tax'" class="tb-help">{{ t('pakistanDomesticHelp') }}</p>
             </Card>
             <Card>
                 <h2 class="tb-title">{{ t('lineClassification') }}</h2>
                 <div v-for="item in items" :key="item.id" class="tb-row">
                     <p><strong>{{ item.product_name }}</strong> · {{ item.sku }} · {{ formatNumber(item.quantity) }} × {{ formatMoney(item.unit_price, order.currency) }}</p>
                     <div class="tb-grid">
-                        <label class="tb-field">{{ profile.mode === 'india_gst' ? t('hsnRequired') : t('hsnOptional') }}<input v-model="form.items[item.id].hsn_code" class="tb-control" :aria-label="t('hsnFor', { sku: item.sku })" /></label>
+                        <label class="tb-field">{{ profile.mode === 'india_gst' ? t('hsnRequired') : (profile.mode === 'pakistan_sales_tax' ? t('hsCodeOptional') : t('hsnOptional')) }}<input v-model="form.items[item.id].hsn_code" class="tb-control" :aria-label="t('hsnFor', { sku: item.sku })" /></label>
                         <label class="tb-field">{{ t('unitCode') }}<input v-model="form.items[item.id].unit" class="tb-control" :aria-label="t('unitFor', { sku: item.sku })" /></label>
                     </div>
                 </div>

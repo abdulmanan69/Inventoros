@@ -48,6 +48,15 @@
     "defaultSupplyRegionCode": "Standaard regio-/staatcode plaats van levering",
     "defaultSupplyRegion": "Standaardregio/-staat plaats van levering",
     "taxInvoice": "Belastingfactuur",
+    "pakistanProfile": "Pakistan sales tax",
+    "pakistanSalesTax": "Pakistan sales tax",
+    "pakistanHelp": "The invoice shows your NTN and STRN, the buyer's registration number, the value excluding sales tax, the sales tax and the value including it. Further tax is added only for a buyer with no registration number; leave it at 0 if it does not apply to your goods. Reduced rates, exemptions, withholding, provincial tax on services and FBR digital invoicing are not automated.",
+    "supplierNtn": "Supplier NTN",
+    "salesTaxRate": "Sales tax rate (%)",
+    "furtherTaxRate": "Further tax for unregistered buyers (%)",
+    "pakistanDomesticHelp": "This profile covers sales inside Pakistan. Check the buyer's NTN, STRN or CNIC, the province and the HS codes before issuing.",
+    "hsCodeOptional": "HS code (optional)",
+    "customerPakistanHelp": "Enter the buyer's NTN, STRN or CNIC in the Tax ID/VAT field above. Leave it blank for an unregistered buyer.",
     "permissions": {
         "issue": {
             "label": "Belastingfacturen uitgeven",

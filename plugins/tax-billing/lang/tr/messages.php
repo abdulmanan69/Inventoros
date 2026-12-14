@@ -18,7 +18,12 @@ return [
     'zeroRate' => 'Sıfır oranlı profil, kayıtlı verginin sıfır olmasını gerektirir.',
     'gstinRegionMismatch' => 'GSTIN eyalet kodu tedarikçi bölgesiyle eşleşmelidir.',
     'supplyRegionCode' => 'Teslimat yeri bölge/eyalet kodu',
+    'customerAddressPakistan' => 'Add the customer address before issuing a Pakistan sales tax invoice.',
+    'pakistanOnly' => 'The Pakistan sales tax profile covers sales inside Pakistan. Exports need a separate profile.',
+    'hsCode' => 'Enter the HS code as 4 to 8 digits, for example 9018.3100.',
     'attributes' => [
+        'issuer_ntn' => 'Supplier NTN',
+        'further_tax_rate' => 'Further tax for unregistered buyers (%)',
         'mode' => 'Profil',
         'country' => 'Ülke kodu (ISO, 2 harf)',
         'issuer_name' => 'Tedarikçi adı',

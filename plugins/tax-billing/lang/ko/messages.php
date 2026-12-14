@@ -18,7 +18,12 @@ return [
     'zeroRate' => '세율이 0인 프로필은 기록된 세금도 0이어야 합니다.',
     'gstinRegionMismatch' => 'GSTIN 주 코드는 공급자 지역과 일치해야 합니다.',
     'supplyRegionCode' => '공급지 지역/주 코드',
+    'customerAddressPakistan' => 'Add the customer address before issuing a Pakistan sales tax invoice.',
+    'pakistanOnly' => 'The Pakistan sales tax profile covers sales inside Pakistan. Exports need a separate profile.',
+    'hsCode' => 'Enter the HS code as 4 to 8 digits, for example 9018.3100.',
     'attributes' => [
+        'issuer_ntn' => 'Supplier NTN',
+        'further_tax_rate' => 'Further tax for unregistered buyers (%)',
         'mode' => '프로필',
         'country' => '국가 코드(ISO 2자리)',
         'issuer_name' => '공급자 이름',

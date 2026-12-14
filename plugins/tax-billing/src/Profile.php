@@ -17,6 +17,8 @@ final class Profile
         'issuer_tax_id' => '', 'region_code' => '', 'tax_id_label' => 'Tax registration',
         'gst_rate' => '0', 'size_option' => 'Size', 'shipping_taxable' => false,
         'local_tax_label' => 'SGST',
+        // Pakistan: the supplier's NTN, and the extra rate charged to buyers with no registration.
+        'issuer_ntn' => '', 'further_tax_rate' => '0',
         'components' => [['label' => 'Tax', 'rate' => '0']],
     ];
 
@@ -29,8 +31,12 @@ final class Profile
 
     public static function validate(array $data): array
     {
+        // Profiles saved before the Pakistan fields existed do not carry them.
+        $data += ['issuer_ntn' => '', 'further_tax_rate' => '0'];
         $validated = Validator::make($data, [
-            'mode' => ['required', Rule::in(['generic', 'india_gst'])],
+            'mode' => ['required', Rule::in(['generic', 'india_gst', 'pakistan_sales_tax'])],
+            'issuer_ntn' => ['nullable', 'string', 'max:20'],
+            'further_tax_rate' => ['required', 'numeric', 'decimal:0,4', 'between:0,100'],
             'country' => ['required', 'regex:/^[A-Z]{2}$/'],
             'issuer_name' => ['required', 'string', 'max:255'],
             'issuer_address' => ['required', 'string', 'max:2000'],
@@ -57,6 +63,19 @@ final class Profile
                 }
             })->validate();
             $validated['tax_id_label'] = 'GSTIN';
+        }
+
+        if ($validated['mode'] === 'pakistan_sales_tax') {
+            // STRN is 13 digits; people often type it with dashes.
+            $validated['issuer_tax_id'] = preg_replace('/[^0-9]/', '', (string) $validated['issuer_tax_id']);
+            $validated['issuer_ntn'] = trim((string) $validated['issuer_ntn']);
+            Validator::make($validated, [
+                'country' => ['in:PK'],
+                'issuer_tax_id' => ['required', 'regex:/^[0-9]{13}$/'],
+                // A company NTN is 7 digits with an optional check digit; an individual files under the 13-digit CNIC.
+                'issuer_ntn' => ['required', 'regex:/^(?:[0-9]{7}(?:-?[0-9])?|[0-9]{13})$/'],
+            ], [], __('tax-billing::messages.attributes'))->validate();
+            $validated['tax_id_label'] = 'STRN';
         }
 
         return $validated;

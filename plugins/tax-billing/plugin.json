@@ -1,8 +1,8 @@
 {
-    "name": "Tax Billing",
-    "description": "Organization tax profiles, India GST invoice details and size-matrix invoice presentation. Configurable tax labels for other countries.",
-    "version": "1.0.0",
-    "author": "Inventoros Team",
+    "name": "Tax Billing (Pakistan)",
+    "description": "Sales tax invoices for Pakistan: NTN and STRN on the invoice, sales tax and further tax for unregistered buyers, HS codes and size-matrix lines. India GST and custom tax labels for other countries are also available.",
+    "version": "1.1.0",
+    "author": "AdrewStock",
     "requires": "2.0.0",
     "requires_php": "8.4.1",
     "main_file": "Plugin.php",

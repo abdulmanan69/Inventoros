@@ -5,6 +5,11 @@ const props = defineProps({ profile: Object, saveUrl: String });
 const form = useForm(JSON.parse(JSON.stringify(props.profile)));
 function setMode() {
     if (form.mode === 'india_gst') { form.country = 'IN'; form.tax_id_label = 'GSTIN'; }
+    if (form.mode === 'pakistan_sales_tax') {
+        form.country = 'PK'; form.tax_id_label = 'STRN';
+        // 18% is the standard rate; the company can change it.
+        if (!Number(form.gst_rate)) form.gst_rate = '18';
+    }
 }
 </script>
 
@@ -16,7 +21,7 @@ function setMode() {
             <Card>
                 <p class="tb-help">{{ t('settingsHelp') }}</p>
                 <div class="tb-grid">
-                    <label class="tb-field">{{ t('profile') }}<select v-model="form.mode" class="tb-control" @change="setMode"><option value="generic">{{ t('customCountryProfile') }}</option><option value="india_gst">{{ t('indiaProfile') }}</option></select></label>
+                    <label class="tb-field">{{ t('profile') }}<select v-model="form.mode" class="tb-control" @change="setMode"><option value="pakistan_sales_tax">{{ t('pakistanProfile') }}</option><option value="generic">{{ t('customCountryProfile') }}</option><option value="india_gst">{{ t('indiaProfile') }}</option></select></label>
                     <label class="tb-field">{{ t('countryCode') }}<input v-model="form.country" class="tb-control" maxlength="2" placeholder="IN, GB, CA" @input="form.country = form.country.toUpperCase()" /></label>
                     <label class="tb-field">{{ t('supplierName') }}<input v-model="form.issuer_name" class="tb-control" autocomplete="organization" /></label>
                     <label class="tb-field">{{ t('supplierTaxRegistration') }}<input v-model="form.issuer_tax_id" class="tb-control" /></label>
@@ -33,6 +38,15 @@ function setMode() {
                 <div class="tb-grid">
                     <label class="tb-field">{{ t('gstRate') }}<input v-model="form.gst_rate" class="tb-control" type="number" min="0" max="100" step="0.0001" /></label>
                     <label class="tb-field">{{ t('localComponent') }}<select v-model="form.local_tax_label" class="tb-control"><option>SGST</option><option>UTGST</option></select></label>
+                </div>
+            </Card>
+            <Card v-else-if="form.mode === 'pakistan_sales_tax'">
+                <h2 class="tb-title">{{ t('pakistanSalesTax') }}</h2>
+                <p class="tb-help">{{ t('pakistanHelp') }}</p>
+                <div class="tb-grid">
+                    <label class="tb-field">{{ t('supplierNtn') }}<input v-model="form.issuer_ntn" class="tb-control" maxlength="20" placeholder="1234567-8" /></label>
+                    <label class="tb-field">{{ t('salesTaxRate') }}<input v-model="form.gst_rate" class="tb-control" type="number" min="0" max="100" step="0.0001" /></label>
+                    <label class="tb-field">{{ t('furtherTaxRate') }}<input v-model="form.further_tax_rate" class="tb-control" type="number" min="0" max="100" step="0.0001" /></label>
                 </div>
             </Card>
             <Card v-else>
