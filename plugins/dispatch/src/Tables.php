@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 final class Tables
 {
     /** Bumped with every change to the tables or the default roles. */
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     public static function create(): void
     {
@@ -119,6 +119,25 @@ final class Tables
                 $table->timestamps();
                 $table->unique(['run_id', 'order_id'], 'dsp_stops_run_order_unique');
                 $table->index(['organization_id', 'order_id'], 'dsp_stops_order_index');
+            });
+        }
+
+        // Added in 1.2.0.
+        if (! Schema::hasColumn('dsp_stops', 'method')) {
+            Schema::table('dsp_stops', function (Blueprint $table) {
+                // How the customer paid at the door: cash, bank_transfer or
+                // cheque. Only cash is counted when the rider settles.
+                $table->string('method', 16)->default('cash');
+                // Goods the customer did not take ("2 x Gloves"), and the
+                // core return raised for them.
+                $table->string('refused', 1000)->nullable();
+                $table->unsignedBigInteger('return_id')->nullable();
+            });
+        }
+        if (! Schema::hasColumn('dsp_runs', 'taken_from')) {
+            Schema::table('dsp_runs', function (Blueprint $table) {
+                // The run whose remaining stops this run took over.
+                $table->unsignedBigInteger('taken_from')->nullable();
             });
         }
     }

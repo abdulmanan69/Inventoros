@@ -492,4 +492,130 @@ final class DispatchTest extends TestCase
         $this->assertSame(['view_products'], $permissions('Warehouse staff'));
         $this->assertSame(0, DB::table('roles')->where('organization_id', $org->id)->where('name', 'Rider')->count());
     }
+
+    public function test_a_cheque_at_the_door_is_recorded_on_the_order_but_is_not_cash_to_hand_in(): void
+    {
+        $run = $this->makeRun($this->rider(), $cash = $this->order('SO-1'), $cheque = $this->order('SO-2'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][1]}/result", [
+            'status' => 'delivered', 'collected' => 30, 'method' => 'cheque', 'reference' => 'CHQ 4411',
+        ])->assertOk()
+            ->assertJsonPath('stops.1.method', 'cheque')
+            ->assertJsonPath('run.collected', '60.00')
+            ->assertJsonPath('run.cash', '30.00');
+
+        $payment = $cheque->fresh()->payments()->first();
+        $this->assertSame('cheque', $payment->method->value);
+        $this->assertSame('DR-00001 / CHQ 4411', $payment->reference);
+        $this->assertSame('cash', $cash->fresh()->payments()->first()->method->value);
+
+        // Only the cash is expected back: 30 settles with no note and no balance.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 30])
+            ->assertOk()->assertJsonPath('run.status', 'settled')->assertJsonPath('run.difference', '0.00');
+        $this->assertSame(0, DB::table('dsp_rider_entries')->count());
+    }
+
+    public function test_a_run_sent_out_by_mistake_can_be_called_back_until_a_stop_is_marked(): void
+    {
+        $run = $this->makeRun($this->rider(), $this->order('SO-1'), $this->order('SO-2'));
+
+        // Not out yet: nothing to call back.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/recall")->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/recall")->assertOk()->assertJsonPath('run.status', 'open');
+        // Back in loading it can change or be cancelled like any open run.
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][1]}/remove")->assertOk()->assertJsonPath('run.stops', 1);
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'failed', 'note' => 'Closed'])->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/recall")->assertStatus(422);
+    }
+
+    public function test_a_run_that_is_out_can_be_handed_over_to_another_rider(): void
+    {
+        $first = $this->rider('Aslam');
+        $second = $this->rider('Bilal');
+        $run = $this->makeRun($first, $this->order('SO-1'), $this->order('SO-2'), $this->order('SO-3'));
+
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/handover", ['rider_id' => $second])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/handover", ['rider_id' => $first])->assertStatus(422);
+
+        // Nothing marked yet: the same run changes rider.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/handover", ['rider_id' => $second])
+            ->assertOk()->assertJsonPath('run.rider', 'Bilal')->assertJsonPath('moved', null);
+        $this->assertSame(1, DB::table('dsp_runs')->count());
+
+        // One stop done: Bilal keeps it to settle, the rest go to Aslam on a new run.
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][0]}/result", ['status' => 'delivered', 'collected' => 30])->assertOk();
+        $response = $this->postJson("/p/dispatch/actions/runs/{$run['id']}/handover", ['rider_id' => $first])
+            ->assertOk()
+            ->assertJsonPath('run.rider', 'Bilal')
+            ->assertJsonPath('run.stops', 1)
+            ->assertJsonPath('run.pending', 0)
+            ->assertJsonPath('moved.number', 'DR-00002')
+            ->assertJsonPath('moved.stops', 2);
+
+        $newId = (int) $response->json('moved.id');
+        $this->getJson("/p/dispatch/data/runs/{$newId}")
+            ->assertOk()
+            ->assertJsonPath('run.status', 'out')
+            ->assertJsonPath('run.rider', 'Aslam')
+            ->assertJsonPath('run.pending', 2);
+        $this->assertSame($run['id'], (int) DB::table('dsp_runs')->where('id', $newId)->value('taken_from'));
+
+        // Each rider settles their own cash.
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/settle", ['cash_handed' => 30])->assertOk()->assertJsonPath('run.status', 'settled');
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][1]}/result", ['status' => 'delivered', 'collected' => 30])
+            ->assertOk()->assertJsonPath('run.id', $newId);
+
+        // With every stop marked there is nothing left to hand over.
+        $this->postJson("/p/dispatch/actions/stops/{$run['stops'][2]}/result", ['status' => 'failed', 'note' => 'Closed'])->assertOk();
+        $this->postJson("/p/dispatch/actions/runs/{$newId}/handover", ['rider_id' => $second])->assertStatus(422);
+    }
+
+    public function test_goods_the_customer_did_not_take_become_a_pending_return(): void
+    {
+        $run = $this->makeRun($this->rider(), $order = $this->order('SO-1'));
+        $this->postJson("/p/dispatch/actions/runs/{$run['id']}/dispatch")->assertOk();
+        $stop = $run['stops'][0];
+        $item = $order->items()->first();
+
+        // Everything refused is a returned stop, not a delivery.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", [
+            'status' => 'delivered', 'collected' => 0, 'refused' => [['order_item_id' => $item->id, 'quantity' => 3]],
+        ])->assertStatus(422);
+        // More than was ordered, or a line of another order, is refused.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", [
+            'status' => 'delivered', 'collected' => 0, 'refused' => [['order_item_id' => $item->id, 'quantity' => 4]],
+        ])->assertStatus(422);
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", [
+            'status' => 'delivered', 'collected' => 0, 'refused' => [['order_item_id' => $item->id + 999, 'quantity' => 1]],
+        ])->assertStatus(422);
+        $this->assertSame('pending', DB::table('dsp_stops')->where('id', $stop)->value('status'));
+        $this->assertSame(OrderStatus::SHIPPED, $order->fresh()->status);
+        $this->assertSame(0, DB::table('return_orders')->count());
+
+        // Two of three taken and paid for; one comes back.
+        $this->postJson("/p/dispatch/actions/stops/{$stop}/result", [
+            'status' => 'delivered', 'collected' => 20, 'note' => 'Box damaged',
+            'refused' => [['order_item_id' => $item->id, 'quantity' => 1]],
+        ])->assertOk()
+            ->assertJsonPath('stops.0.status', 'delivered')
+            ->assertJsonPath('stops.0.collected', '20.00')
+            ->assertJsonPath('stops.0.refused', '1 x '.$item->product_name);
+
+        $this->assertSame(OrderStatus::DELIVERED, $order->fresh()->status);
+        $return = DB::table('return_orders')->where('order_id', $order->id)->first();
+        $this->assertNotNull($return);
+        $this->assertSame('pending', $return->status);
+        $this->assertStringContainsString('DR-00001', $return->reason);
+        $this->assertSame((int) $return->id, (int) DB::table('dsp_stops')->where('id', $stop)->value('return_id'));
+        $line = DB::table('return_order_items')->where('return_order_id', $return->id)->first();
+        $this->assertSame(1, (int) $line->quantity);
+        $this->assertSame((int) $item->id, (int) $line->order_item_id);
+    }
 }

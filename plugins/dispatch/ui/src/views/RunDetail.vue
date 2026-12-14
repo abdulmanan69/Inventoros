@@ -19,14 +19,23 @@ const adding = ref(false);
 const busy = ref(false);
 
 // The stop being marked, and what the rider enters for it.
-const marking = reactive({ id: null, status: 'delivered', collected: '', note: '' });
+const marking = reactive({ id: null, status: 'delivered', collected: '', method: 'cash', reference: '', note: '', partial: false, refused: {} });
 const settle = reactive({ open: false, cash_handed: '', note: '' });
 // A delivered stop whose cash was typed wrong.
-const fixing = reactive({ id: null, collected: '', note: '' });
+const fixing = reactive({ id: null, collected: '', method: 'cash', reference: '', note: '' });
+// Another rider takes over a run that is out.
+const handing = reactive({ open: false, rider_id: '', vehicle_id: '' });
+
+const METHODS = { cash: 'Cash', bank_transfer: 'Bank transfer', cheque: 'Cheque' };
 
 const manage = computed(() => store.can.manage);
 const canMark = computed(() => run.value?.status === 'out' && (store.can.manage || store.can.deliver));
-const difference = computed(() => Number(settle.cash_handed || 0) - Number(run.value?.collected || 0));
+const difference = computed(() => Number(settle.cash_handed || 0) - Number(run.value?.cash || 0));
+// Paid by bank transfer or cheque: recorded on the orders, not carried by the rider.
+const notCash = computed(() => Number(run.value?.collected || 0) - Number(run.value?.cash || 0));
+const untouched = computed(() => run.value?.status === 'out' && run.value.pending === run.value.stops);
+const otherRiders = computed(() => store.riders.filter((rider) => rider.is_active && rider.id !== run.value?.rider_id));
+const activeVehicles = computed(() => store.vehicles.filter((vehicle) => vehicle.is_active));
 
 function apply(data) {
     run.value = data.run;
@@ -53,7 +62,7 @@ async function act(path, body, done) {
         return false;
     }
     apply(result.data);
-    notice.value = done;
+    notice.value = typeof done === 'function' ? done(result.data) : done;
     return true;
 }
 
@@ -66,6 +75,28 @@ async function sendOut() {
 async function cancelRun() {
     if (await confirmBox(`Cancel ${run.value.number}? Its orders go back to the waiting list.`)) {
         await act(`runs/${props.id}/cancel`, {}, 'Run cancelled.');
+    }
+}
+
+async function recall() {
+    if (await confirmBox(`Call ${run.value.number} back? It returns to loading, where you can change its orders or cancel it. The orders stay marked shipped.`, { danger: false })) {
+        await act(`runs/${props.id}/recall`, {}, 'The run is back in loading.');
+    }
+}
+
+function startHandover() {
+    error.value = '';
+    notice.value = '';
+    Object.assign(handing, { open: true, rider_id: '', vehicle_id: run.value.vehicle_id || '' });
+}
+
+async function saveHandover() {
+    const ok = await act(`runs/${props.id}/handover`, { rider_id: handing.rider_id, vehicle_id: handing.vehicle_id || null },
+        (data) => (data.moved
+            ? `${data.moved.stops} stop(s) moved to new run ${data.moved.number} for ${data.moved.rider}. Settle this run with ${run.value.rider} for the stops already done.`
+            : `The run now belongs to ${run.value.rider}.`));
+    if (ok) {
+        handing.open = false;
     }
 }
 
@@ -82,7 +113,11 @@ function startMark(stop, status) {
         id: stop.id,
         status,
         collected: status === 'delivered' ? String(Number(stop.order?.due || 0)) : '',
+        method: 'cash',
+        reference: '',
         note: '',
+        partial: false,
+        refused: {},
     });
 }
 
@@ -90,6 +125,12 @@ async function saveMark() {
     const ok = await act(`stops/${marking.id}/result`, {
         status: marking.status,
         collected: marking.status === 'delivered' ? (marking.collected === '' ? 0 : marking.collected) : null,
+        method: marking.status === 'delivered' ? marking.method : null,
+        reference: marking.status === 'delivered' && marking.method !== 'cash' ? (marking.reference || null) : null,
+        refused: marking.status === 'delivered' && marking.partial
+            ? Object.entries(marking.refused).filter(([, quantity]) => Number(quantity) > 0)
+                .map(([id, quantity]) => ({ order_item_id: Number(id), quantity: Number(quantity) }))
+            : [],
         note: marking.note || null,
     }, marking.status === 'delivered' ? 'Marked delivered.' : 'Marked. The order can go on another run.');
     if (ok) {
@@ -104,7 +145,7 @@ async function reopen(stop) {
 function startSettle() {
     error.value = '';
     notice.value = '';
-    Object.assign(settle, { open: true, cash_handed: String(Number(run.value.collected || 0)), note: '' });
+    Object.assign(settle, { open: true, cash_handed: String(Number(run.value.cash || 0)), note: '' });
 }
 
 async function saveSettle() {
@@ -120,11 +161,16 @@ function startFix(stop) {
     error.value = '';
     notice.value = '';
     marking.id = null;
-    Object.assign(fixing, { id: stop.id, collected: String(Number(stop.collected || 0)), note: '' });
+    Object.assign(fixing, { id: stop.id, collected: String(Number(stop.collected || 0)), method: stop.method || 'cash', reference: '', note: '' });
 }
 
 async function saveFix() {
-    const ok = await act(`stops/${fixing.id}/correct`, { collected: fixing.collected === '' ? 0 : fixing.collected, note: fixing.note }, 'Cash corrected. The order payment was replaced.');
+    const ok = await act(`stops/${fixing.id}/correct`, {
+        collected: fixing.collected === '' ? 0 : fixing.collected,
+        method: fixing.method,
+        reference: fixing.method !== 'cash' ? (fixing.reference || null) : null,
+        note: fixing.note,
+    }, 'Payment corrected. The order payment was replaced.');
     if (ok) {
         fixing.id = null;
     }
@@ -165,6 +211,10 @@ onMounted(load);
                             <button type="button" class="dsp-btn dsp-btn-danger" :disabled="busy" @click="cancelRun">Cancel run</button>
                             <button type="button" class="dsp-btn dsp-btn-primary" :disabled="busy || !run.stops" @click="sendOut">Send out</button>
                         </template>
+                        <template v-if="manage && run.status === 'out' && !settle.open && !handing.open">
+                            <button v-if="untouched" type="button" class="dsp-btn" :disabled="busy" @click="recall">Call back</button>
+                            <button v-if="run.pending > 0" type="button" class="dsp-btn" :disabled="busy" @click="startHandover">Hand over</button>
+                        </template>
                         <button
                             v-if="manage && run.status === 'out' && !settle.open"
                             type="button"
@@ -182,7 +232,11 @@ onMounted(load);
                     <div class="dsp-tile"><span>Rider</span><strong>{{ run.rider }}</strong><small>{{ run.vehicle || 'No vehicle' }} · {{ run.date }}</small></div>
                     <div class="dsp-tile"><span>Stops</span><strong>{{ run.stops }}</strong><small>{{ run.delivered }} delivered, {{ run.failed + run.returned }} not, {{ run.pending }} left</small></div>
                     <div class="dsp-tile"><span>Still to collect</span><strong>{{ money(run.to_collect) }}</strong></div>
-                    <div class="dsp-tile"><span>Cash collected</span><strong>{{ money(run.collected) }}</strong></div>
+                    <div class="dsp-tile">
+                        <span>Cash collected</span>
+                        <strong>{{ money(run.cash) }}</strong>
+                        <small v-if="notCash > 0">plus {{ money(notCash) }} by bank or cheque</small>
+                    </div>
                     <div v-if="run.status === 'settled'" class="dsp-tile">
                         <span>Cash handed in</span>
                         <strong>{{ money(run.cash_handed) }}</strong>
@@ -198,12 +252,45 @@ onMounted(load);
                 </p>
                 <p v-if="run.settle_note" class="dsp-muted" style="margin-top: 12px;">Settlement note: {{ run.settle_note }}</p>
 
+                <form v-if="handing.open" class="dsp-card dsp-noprint" style="margin-top: 16px;" @submit.prevent="saveHandover">
+                    <div class="dsp-head">
+                        <h2>Hand {{ run.number }} over to another rider</h2>
+                        <button type="button" class="dsp-btn dsp-btn-small" @click="handing.open = false">Cancel</button>
+                    </div>
+                    <p v-if="untouched">No stop is marked yet, so the whole run moves to the new rider.</p>
+                    <p v-else>
+                        {{ run.rider }} keeps this run with the {{ run.stops - run.pending }} stop(s) already marked, to settle that cash.
+                        The {{ run.pending }} stop(s) still to deliver move to a new run for the new rider.
+                    </p>
+                    <p v-if="!otherRiders.length" class="dsp-neg" style="margin-top: 8px;">There is no other active rider. Add one under Riders and vehicles.</p>
+                    <div class="dsp-grid" style="margin-top: 12px;">
+                        <label class="dsp-field">
+                            <span>New rider</span>
+                            <select v-model="handing.rider_id" class="dsp-input" required>
+                                <option value="" disabled>Choose a rider</option>
+                                <option v-for="rider in otherRiders" :key="rider.id" :value="rider.id">{{ rider.name }}</option>
+                            </select>
+                        </label>
+                        <label class="dsp-field">
+                            <span>Vehicle</span>
+                            <select v-model="handing.vehicle_id" class="dsp-input">
+                                <option value="">No vehicle</option>
+                                <option v-for="vehicle in activeVehicles" :key="vehicle.id" :value="vehicle.id">{{ vehicle.name }}{{ vehicle.plate ? ` (${vehicle.plate})` : '' }}</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="submit" class="dsp-btn dsp-btn-primary" style="margin-top: 12px;" :disabled="busy || !handing.rider_id">Hand over</button>
+                </form>
+
                 <form v-if="settle.open" class="dsp-card dsp-noprint" style="margin-top: 16px;" @submit.prevent="saveSettle">
                     <div class="dsp-head">
                         <h2>Settle cash for {{ run.number }}</h2>
                         <button type="button" class="dsp-btn dsp-btn-small" @click="settle.open = false">Cancel</button>
                     </div>
-                    <p>The stops say {{ run.rider }} collected <strong>{{ money(run.collected) }}</strong>.</p>
+                    <p>
+                        The stops say {{ run.rider }} collected <strong>{{ money(run.cash) }}</strong> in cash.
+                        <template v-if="notCash > 0">Another {{ money(notCash) }} was paid by bank transfer or cheque and is not counted here.</template>
+                    </p>
                     <div class="dsp-grid" style="margin-top: 12px;">
                         <label class="dsp-field">
                             <span>Cash handed in</span>
@@ -236,20 +323,51 @@ onMounted(load);
                             <template v-for="(item, i) in stop.order?.items || []" :key="i">{{ i ? ', ' : '' }}{{ item.quantity }} x {{ item.name }}</template>
                         </p>
                         <p v-if="stop.status === 'pending'" class="dsp-due">To collect: {{ money(stop.order?.due) }}</p>
-                        <p v-else-if="stop.status === 'delivered'" class="dsp-due">Collected: {{ money(stop.collected) }}</p>
+                        <p v-else-if="stop.status === 'delivered'" class="dsp-due">
+                            Collected: {{ money(stop.collected) }}<template v-if="Number(stop.collected) > 0 && stop.method !== 'cash'"> ({{ METHODS[stop.method] || stop.method }})</template>
+                        </p>
+                        <p v-if="stop.refused" class="dsp-neg">Not taken: {{ stop.refused }}. A return is waiting under Returns.</p>
                         <p v-if="stop.note" class="dsp-muted">Note: {{ stop.note }}</p>
 
                         <form v-if="marking.id === stop.id" style="margin-top: 12px;" @submit.prevent="saveMark">
                             <div class="dsp-grid">
                                 <label v-if="marking.status === 'delivered'" class="dsp-field">
-                                    <span>Cash collected</span>
+                                    <span>Amount collected</span>
                                     <input v-model="marking.collected" type="number" min="0" step="0.01" inputmode="decimal" class="dsp-input dsp-num">
+                                </label>
+                                <label v-if="marking.status === 'delivered'" class="dsp-field">
+                                    <span>Paid by</span>
+                                    <select v-model="marking.method" class="dsp-input">
+                                        <option v-for="(label, key) in METHODS" :key="key" :value="key">{{ label }}</option>
+                                    </select>
+                                </label>
+                                <label v-if="marking.status === 'delivered' && marking.method !== 'cash'" class="dsp-field">
+                                    <span>{{ marking.method === 'cheque' ? 'Cheque number' : 'Transfer reference' }} (optional)</span>
+                                    <input v-model="marking.reference" type="text" class="dsp-input" maxlength="100">
                                 </label>
                                 <label class="dsp-field">
                                     <span>{{ marking.status === 'delivered' ? 'Note (optional)' : 'Why was it not delivered?' }}</span>
                                     <input v-model="marking.note" type="text" class="dsp-input" maxlength="500" :required="marking.status !== 'delivered'">
                                 </label>
                             </div>
+                            <template v-if="marking.status === 'delivered'">
+                                <label class="dsp-check" style="display: flex; gap: 8px; align-items: center; margin-top: 12px;">
+                                    <input v-model="marking.partial" type="checkbox">
+                                    <span>The customer did not take everything</span>
+                                </label>
+                                <div v-if="marking.partial" style="margin-top: 8px;">
+                                    <p class="dsp-muted dsp-small">How many of each were NOT taken? Change the amount collected to what was really paid.</p>
+                                    <div class="dsp-grid" style="margin-top: 8px;">
+                                        <label v-for="item in stop.order?.items || []" :key="item.id" class="dsp-field">
+                                            <span>{{ item.name }} (of {{ item.quantity }})</span>
+                                            <input v-model="marking.refused[item.id]" type="number" min="0" :max="item.quantity" step="1" inputmode="numeric" class="dsp-input dsp-num" placeholder="0">
+                                        </label>
+                                    </div>
+                                </div>
+                                <p v-if="marking.method !== 'cash'" class="dsp-muted dsp-small" style="margin-top: 8px;">
+                                    This amount is recorded on the order but is not counted in the cash you hand in.
+                                </p>
+                            </template>
                             <p v-if="marking.status === 'returned'" class="dsp-muted dsp-small" style="margin-top: 8px;">
                                 The goods came back. Record the return under Returns so the stock goes back on the shelf.
                             </p>
@@ -264,8 +382,18 @@ onMounted(load);
                         <form v-else-if="fixing.id === stop.id" style="margin-top: 12px;" @submit.prevent="saveFix">
                             <div class="dsp-grid">
                                 <label class="dsp-field">
-                                    <span>Cash really collected</span>
+                                    <span>Amount really collected</span>
                                     <input v-model="fixing.collected" type="number" min="0" step="0.01" inputmode="decimal" class="dsp-input dsp-num" required>
+                                </label>
+                                <label class="dsp-field">
+                                    <span>Paid by</span>
+                                    <select v-model="fixing.method" class="dsp-input">
+                                        <option v-for="(label, key) in METHODS" :key="key" :value="key">{{ label }}</option>
+                                    </select>
+                                </label>
+                                <label v-if="fixing.method !== 'cash'" class="dsp-field">
+                                    <span>{{ fixing.method === 'cheque' ? 'Cheque number' : 'Transfer reference' }} (optional)</span>
+                                    <input v-model="fixing.reference" type="text" class="dsp-input" maxlength="100">
                                 </label>
                                 <label class="dsp-field">
                                     <span>Why is it being corrected?</span>
@@ -290,7 +418,7 @@ onMounted(load);
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="removeStop(stop)">Take off the run</button>
                         </div>
                         <div v-else-if="manage && run.status === 'out' && stop.status === 'delivered'" class="dsp-stop-actions">
-                            <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="startFix(stop)">Wrong cash: correct it</button>
+                            <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="startFix(stop)">Wrong amount or method: correct it</button>
                         </div>
                         <div v-else-if="manage && run.status === 'out' && ['failed', 'returned'].includes(stop.status)" class="dsp-stop-actions">
                             <button type="button" class="dsp-btn dsp-btn-small" style="flex: 0 0 auto; height: 30px;" :disabled="busy" @click="reopen(stop)">Marked by mistake: put back</button>

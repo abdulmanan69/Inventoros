@@ -10,6 +10,7 @@ use App\Domains\Sales\Models\Order;
 use App\Domains\Sales\Models\OrderPayment;
 use App\Domains\Sales\Services\OrderPaymentService;
 use App\Domains\Sales\Services\OrderService;
+use App\Domains\Sales\Services\ReturnOrderService;
 use App\Services\WarehouseAccessService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -37,6 +38,9 @@ final class Controller
     private const DELIVERABLE = ['pending', 'processing', 'shipped'];
 
     private const RESULTS = ['delivered', 'failed', 'returned'];
+
+    /** How a customer can pay at the door. Only cash comes back with the rider. */
+    private const METHODS = ['cash' => 'Cash', 'bank_transfer' => 'Bank transfer', 'cheque' => 'Cheque'];
 
     public function __construct(
         private readonly OrderService $orders,
@@ -332,6 +336,96 @@ final class Controller
         });
     }
 
+    /**
+     * The run was sent out by mistake. While no stop is marked it goes back
+     * to loading, where orders can be changed or the run cancelled. The
+     * orders stay marked shipped; they can still go out on a run.
+     */
+    public function recall(Request $request, int $id): JsonResponse
+    {
+        $organizationId = (int) $request->user()->organization_id;
+
+        return $this->guard(function () use ($request, $organizationId, $id) {
+            DB::transaction(function () use ($organizationId, $id) {
+                $run = $this->lockRun($organizationId, $id);
+                $this->must($run->status === 'out', 'Only a run that is out can be called back.');
+                $this->must(! DB::table('dsp_stops')->where('run_id', $id)->where('status', '!=', 'pending')->exists(),
+                    'A stop is already marked, so the run cannot be called back. Mark the other stops not delivered and settle it.');
+
+                DB::table('dsp_runs')->where('id', $id)->update(['status' => 'open', 'dispatched_at' => null, 'updated_at' => now()]);
+            });
+
+            return $this->detail($request, $id);
+        });
+    }
+
+    /**
+     * Another rider takes over a run that is out (the rider fell ill, the
+     * van broke down). With no stop marked yet the run simply changes rider.
+     * Otherwise the first rider keeps the run with the stops already done,
+     * to settle their cash, and the stops still to deliver move to a new run
+     * for the second rider.
+     */
+    public function handover(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $organizationId = (int) $user->organization_id;
+        $data = $request->validate([
+            'rider_id' => 'required|integer',
+            'vehicle_id' => 'nullable|integer',
+        ]);
+
+        return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
+            $moved = DB::transaction(function () use ($user, $organizationId, $data, $id) {
+                $run = $this->lockRun($organizationId, $id);
+                $this->must($run->status === 'out', 'Only a run that is out can be handed over.');
+                $this->must((int) $data['rider_id'] !== (int) $run->rider_id, 'That rider already has this run.');
+
+                $rider = $this->own('dsp_riders', $organizationId, (int) $data['rider_id']);
+                $this->must((bool) $rider->is_active, 'That rider is not active.');
+                $vehicleId = $run->vehicle_id;
+                if (! empty($data['vehicle_id'])) {
+                    $vehicle = $this->own('dsp_vehicles', $organizationId, (int) $data['vehicle_id']);
+                    $this->must((bool) $vehicle->is_active, 'That vehicle is not active.');
+                    $vehicleId = (int) $vehicle->id;
+                }
+
+                $pending = DB::table('dsp_stops')->where('run_id', $id)->where('status', 'pending')->orderBy('position')->pluck('id');
+                $this->must($pending->isNotEmpty(), 'Every stop is already marked. Settle the run.');
+                $from = (string) DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
+                $done = DB::table('dsp_stops')->where('run_id', $id)->where('status', '!=', 'pending')->exists();
+
+                if (! $done) {
+                    DB::table('dsp_runs')->where('id', $id)->update([
+                        'rider_id' => (int) $rider->id,
+                        'vehicle_id' => $vehicleId,
+                        'notes' => mb_substr(trim(($run->notes ? $run->notes.' | ' : '')."Taken over from {$from}"), 0, 500),
+                        'updated_at' => now(),
+                    ]);
+
+                    return null;
+                }
+
+                $newId = $this->insertRun($organizationId, [
+                    'date' => $run->date,
+                    'rider_id' => (int) $rider->id,
+                    'vehicle_id' => $vehicleId,
+                    'notes' => "Taken over from {$run->number} ({$from})",
+                    'status' => 'out',
+                    'created_by' => $user->id,
+                    'dispatched_at' => now(),
+                    'taken_from' => $id,
+                ]);
+                DB::table('dsp_stops')->whereIn('id', $pending)->update(['run_id' => $newId, 'updated_at' => now()]);
+
+                return ['id' => $newId, 'number' => (string) DB::table('dsp_runs')->where('id', $newId)->value('number'),
+                    'rider' => $rider->name, 'stops' => $pending->count()];
+            });
+
+            return $this->detail($request, $id) + ['moved' => $moved];
+        });
+    }
+
     /** What happened at one stop. */
     public function result(Request $request, int $id): JsonResponse
     {
@@ -340,7 +434,13 @@ final class Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(self::RESULTS)],
             'collected' => 'nullable|numeric|decimal:0,2|min:0|max:99999999',
+            'method' => ['nullable', Rule::in(array_keys(self::METHODS))],
+            'reference' => 'nullable|string|max:100',
             'note' => 'nullable|string|max:500',
+            // Goods the customer did not take, when the rest was delivered.
+            'refused' => 'nullable|array|max:200',
+            'refused.*.order_item_id' => 'required|integer|distinct',
+            'refused.*.quantity' => 'required|integer|min:0|max:1000000',
         ]);
 
         return $this->guard(function () use ($request, $user, $organizationId, $data, $id) {
@@ -356,19 +456,19 @@ final class Controller
                 $note = trim((string) ($data['note'] ?? ''));
                 $collected = '0.00';
                 $paymentId = null;
+                $method = (string) ($data['method'] ?? 'cash');
+                $refused = null;
+                $returnId = null;
 
                 if ($data['status'] === 'delivered') {
                     $order = Order::withoutGlobalScopes()->where('organization_id', $organizationId)->findOrFail($stop->order_id);
                     $collected = number_format((float) ($data['collected'] ?? 0), 2, '.', '');
 
                     if ((float) $collected > 0) {
-                        $rider = DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
-                        $paymentId = $this->payments->record($order, $user, [
-                            'amount' => $collected,
-                            'method' => 'cash',
-                            'reference' => $run->number,
-                            'notes' => "Cash on delivery, rider {$rider}",
-                        ])->id;
+                        $paymentId = $this->payments->record($order, $user,
+                            $this->paymentData($run, $collected, $method, $data['reference'] ?? null))->id;
+                    } else {
+                        $method = 'cash';
                     }
 
                     try {
@@ -376,6 +476,8 @@ final class Controller
                     } catch (BusinessRuleException $e) {
                         throw ValidationException::withMessages(['status' => $e->getMessage()]);
                     }
+
+                    [$refused, $returnId] = $this->refuse($organizationId, $order, $run, $data['refused'] ?? [], $note);
                 } elseif ($note === '') {
                     throw ValidationException::withMessages(['note' => 'Say why the order was not delivered.']);
                 }
@@ -383,7 +485,10 @@ final class Controller
                 DB::table('dsp_stops')->where('id', $id)->update([
                     'status' => $data['status'],
                     'collected' => $collected,
+                    'method' => $method,
                     'payment_id' => $paymentId,
+                    'refused' => $refused,
+                    'return_id' => $returnId,
                     'note' => $note !== '' ? $note : null,
                     'done_by' => $user->id,
                     'done_at' => now(),
@@ -440,7 +545,8 @@ final class Controller
                 $this->must(! DB::table('dsp_stops')->where('run_id', $id)->where('status', 'pending')->exists(),
                     'Mark every stop before settling the run.');
 
-                $expected = (float) DB::table('dsp_stops')->where('run_id', $id)->sum('collected');
+                // Bank transfers and cheques never pass through the rider's hands.
+                $expected = (float) DB::table('dsp_stops')->where('run_id', $id)->where('method', 'cash')->sum('collected');
                 $handed = (float) $data['cash_handed'];
                 $note = trim((string) ($data['note'] ?? ''));
                 if (abs($expected - $handed) >= 0.005 && $note === '') {
@@ -477,6 +583,8 @@ final class Controller
         $organizationId = (int) $user->organization_id;
         $data = $request->validate([
             'collected' => 'required|numeric|decimal:0,2|min:0|max:99999999',
+            'method' => ['nullable', Rule::in(array_keys(self::METHODS))],
+            'reference' => 'nullable|string|max:100',
             'note' => 'required|string|max:500',
         ]);
 
@@ -490,7 +598,9 @@ final class Controller
                 $this->must($stop->status === 'delivered', 'Only a delivered stop has cash to correct.');
 
                 $collected = number_format((float) $data['collected'], 2, '.', '');
-                $this->must(abs((float) $collected - (float) $stop->collected) >= 0.005, 'That is the amount already recorded.');
+                $method = (float) $collected > 0 ? (string) ($data['method'] ?? $stop->method ?? 'cash') : 'cash';
+                $this->must(abs((float) $collected - (float) $stop->collected) >= 0.005 || $method !== (string) ($stop->method ?? 'cash'),
+                    'That is the amount and the way of paying already recorded.');
 
                 $order = Order::withoutGlobalScopes()->where('organization_id', $organizationId)->findOrFail($stop->order_id);
                 $reason = "Cash corrected on {$run->number}: ".trim($data['note']);
@@ -504,18 +614,15 @@ final class Controller
 
                 $paymentId = null;
                 if ((float) $collected > 0) {
-                    $rider = DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
-                    $paymentId = $this->payments->record($order->fresh(), $user, [
-                        'amount' => $collected,
-                        'method' => 'cash',
-                        'reference' => $run->number,
-                        'notes' => "Cash on delivery, rider {$rider} (corrected)",
-                    ])->id;
+                    $payment = $this->paymentData($run, $collected, $method, $data['reference'] ?? null);
+                    $payment['notes'] .= ' (corrected)';
+                    $paymentId = $this->payments->record($order->fresh(), $user, $payment)->id;
                 }
 
                 $was = number_format((float) $stop->collected, 2, '.', '');
                 DB::table('dsp_stops')->where('id', $id)->update([
                     'collected' => $collected,
+                    'method' => $method,
                     'payment_id' => $paymentId,
                     'note' => mb_substr(trim(($stop->note ? $stop->note.' | ' : '')."Cash corrected from {$was}: ".trim($data['note'])), 0, 500),
                     'updated_at' => now(),
@@ -570,6 +677,72 @@ final class Controller
     }
 
     // -------------------------------------------------------------- helpers
+
+    /**
+     * The order payment for money taken at the door.
+     *
+     * @return array{amount: string, method: string, reference: string, notes: string}
+     */
+    private function paymentData(object $run, string $amount, string $method, ?string $reference): array
+    {
+        $rider = (string) DB::table('dsp_riders')->where('id', $run->rider_id)->value('name');
+        $reference = trim((string) $reference);
+
+        return [
+            'amount' => $amount,
+            'method' => $method,
+            'reference' => $method !== 'cash' && $reference !== '' ? "{$run->number} / {$reference}" : $run->number,
+            'notes' => $method === 'cash'
+                ? "Cash on delivery, rider {$rider}"
+                : self::METHODS[$method]." at delivery, rider {$rider}",
+        ];
+    }
+
+    /**
+     * The customer took only part of the order. The goods not taken become a
+     * pending return on the order, which the office receives so the stock
+     * goes back on the shelf.
+     *
+     * @param  array<int, array{order_item_id: int|string, quantity: int|string}>  $lines
+     * @return array{0: ?string, 1: ?int}  what was refused, in words, and the return's id
+     */
+    private function refuse(int $organizationId, Order $order, object $run, array $lines, string $note): array
+    {
+        $lines = array_values(array_filter($lines, fn ($line) => (int) $line['quantity'] > 0));
+        if ($lines === []) {
+            return [null, null];
+        }
+
+        $order->load('items');
+        $items = [];
+        $words = [];
+        $refused = 0;
+        foreach ($lines as $line) {
+            $item = $order->items->firstWhere('id', (int) $line['order_item_id']);
+            $this->must($item !== null, 'One of the goods marked as not taken is not on this order.');
+            $quantity = (int) $line['quantity'];
+            $this->must($quantity <= (int) $item->quantity, "Only {$item->quantity} x {$item->product_name} were on the order.");
+            $items[] = ['order_item_id' => (int) $item->id, 'quantity' => $quantity, 'condition' => 'new', 'restock' => true];
+            $words[] = "{$quantity} x {$item->product_name}";
+            $refused += $quantity;
+        }
+        $this->must($refused < (int) $order->items->sum('quantity'), 'Nothing was taken. Mark the stop "Returned" instead.');
+
+        try {
+            // No acting user: a rider has no warehouse of their own, and the
+            // office still approves and receives the return.
+            $return = app(ReturnOrderService::class)->create($organizationId, null, [
+                'order_id' => (int) $order->id,
+                'type' => 'return',
+                'reason' => mb_substr("Not taken at delivery ({$run->number})".($note !== '' ? ": {$note}" : ''), 0, 1000),
+                'items' => $items,
+            ]);
+        } catch (ValidationException $e) {
+            throw ValidationException::withMessages(['refused' => collect($e->errors())->flatten()->first() ?: 'The return could not be raised.']);
+        }
+
+        return [mb_substr(implode(', ', $words), 0, 1000), (int) $return->id];
+    }
 
     private function booksOn(): bool
     {
@@ -858,12 +1031,14 @@ final class Controller
 
         $riders = DB::table('dsp_riders')->where('organization_id', $organizationId)->pluck('name', 'id');
         $vehicles = DB::table('dsp_vehicles')->where('organization_id', $organizationId)->get(['id', 'name', 'plate'])->keyBy('id');
-        $stops = DB::table('dsp_stops')->whereIn('run_id', $runs->pluck('id'))->get(['run_id', 'status', 'collected'])->groupBy('run_id');
+        $stops = DB::table('dsp_stops')->whereIn('run_id', $runs->pluck('id'))->get(['run_id', 'status', 'collected', 'method'])->groupBy('run_id');
 
         return $runs->map(function ($run) use ($riders, $vehicles, $stops) {
             $own = $stops->get($run->id, collect());
             $vehicle = $run->vehicle_id ? $vehicles->get($run->vehicle_id) : null;
             $collected = (float) $own->sum(fn ($stop) => (float) $stop->collected);
+            // What the rider must hand in: bank transfers and cheques are not cash.
+            $cash = (float) $own->where('method', 'cash')->sum(fn ($stop) => (float) $stop->collected);
 
             return [
                 'id' => (int) $run->id,
@@ -881,8 +1056,9 @@ final class Controller
                 'failed' => $own->where('status', 'failed')->count(),
                 'returned' => $own->where('status', 'returned')->count(),
                 'collected' => number_format($collected, 2, '.', ''),
+                'cash' => number_format($cash, 2, '.', ''),
                 'cash_handed' => $run->cash_handed !== null ? number_format((float) $run->cash_handed, 2, '.', '') : null,
-                'difference' => $run->cash_handed !== null ? number_format((float) $run->cash_handed - $collected, 2, '.', '') : null,
+                'difference' => $run->cash_handed !== null ? number_format((float) $run->cash_handed - $cash, 2, '.', '') : null,
                 'settle_note' => $run->settle_note,
                 'dispatched_at' => $run->dispatched_at,
                 'settled_at' => $run->settled_at,
@@ -909,11 +1085,13 @@ final class Controller
                 'id' => (int) $stop->id,
                 'status' => $stop->status,
                 'collected' => number_format((float) $stop->collected, 2, '.', ''),
+                'method' => $stop->method ?? 'cash',
+                'refused' => $stop->refused ?? null,
                 'note' => $stop->note,
                 'done_at' => $stop->done_at,
                 'order' => $order ? $this->orderRow($order) + [
                     'items' => $order->items->map(fn ($item) => [
-                        'name' => $item->product_name, 'sku' => $item->sku, 'quantity' => (int) $item->quantity,
+                        'id' => (int) $item->id, 'name' => $item->product_name, 'sku' => $item->sku, 'quantity' => (int) $item->quantity,
                     ])->values(),
                 ] : null,
             ];

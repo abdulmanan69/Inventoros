@@ -61,6 +61,8 @@ return function (): void {
             Route::post('/runs/{id}/orders', [Controller::class, 'addOrders'])->whereNumber('id')->name('runs.orders');
             Route::post('/runs/{id}/dispatch', [Controller::class, 'dispatch'])->whereNumber('id')->name('runs.dispatch');
             Route::post('/runs/{id}/cancel', [Controller::class, 'cancelRun'])->whereNumber('id')->name('runs.cancel');
+            Route::post('/runs/{id}/recall', [Controller::class, 'recall'])->whereNumber('id')->name('runs.recall');
+            Route::post('/runs/{id}/handover', [Controller::class, 'handover'])->whereNumber('id')->name('runs.handover');
             Route::post('/runs/{id}/settle', [Controller::class, 'settle'])->whereNumber('id')->name('runs.settle');
             Route::post('/stops/{id}/remove', [Controller::class, 'removeStop'])->whereNumber('id')->name('stops.remove');
             Route::post('/riders/{id}/payment', [Controller::class, 'riderPayment'])->whereNumber('id')->name('riders.payment');
