@@ -8,6 +8,9 @@ export function installMessages(plugin) {
     }
 }
 
+// Place names, offered as suggestions; the fields still take free text.
+export const provinces = ['Punjab', 'Sindh', 'Khyber Pakhtunkhwa', 'Balochistan', 'Islamabad Capital Territory', 'Azad Jammu and Kashmir', 'Gilgit-Baltistan'];
+
 export const t = (key, params = {}) => i18n.t(key, params);
 export const formatNumber = (value) => new Intl.NumberFormat(i18n.locale.value).format(value);
 export const formatMoney = (value, currency) => new Intl.NumberFormat(i18n.locale.value, {

@@ -1,4 +1,4 @@
-var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: ee, Teleport: te, Text: ne, TrackOpTypes: re, Transition: ie, TransitionGroup: ae, TriggerOpTypes: oe, VueElement: se, __esModule: ce, assertNumber: le, callWithAsyncErrorHandling: ue, callWithErrorHandling: de, camelize: fe, capitalize: pe, cloneVNode: me, compatUtils: he, compile: ge, computed: d, createApp: _e, createBlock: f, createCommentVNode: p, createElementBlock: m, createElementVNode: h, createHydrationRenderer: ve, createPropsRestProxy: ye, createRenderer: be, createSSRApp: xe, createSlots: Se, createStaticVNode: Ce, createTextVNode: g, createVNode: _, customRef: we, defineAsyncComponent: Te, defineComponent: Ee, defineCustomElement: De, defineEmits: Oe, defineExpose: ke, defineModel: Ae, defineOptions: je, defineProps: Me, defineSSRCustomElement: Ne, defineSlots: Pe, devtools: Fe, effect: Ie, effectScope: Le, getCurrentInstance: Re, getCurrentScope: ze, getCurrentWatcher: Be, getTransitionRawChildren: Ve, guardReactiveProps: He, h: Ue, handleError: We, hasInjectionContext: Ge, hydrate: Ke, hydrateOnIdle: qe, hydrateOnInteraction: Je, hydrateOnMediaQuery: Ye, hydrateOnVisible: Xe, initCustomFormatter: Ze, initDirectivesForSSR: Qe, inject: $e, isMemoSame: et, isProxy: tt, isReactive: nt, isReadonly: rt, isRef: it, isRuntimeOnly: at, isShallow: ot, isVNode: st, markRaw: ct, mergeDefaults: lt, mergeModels: ut, mergeProps: dt, nextTick: ft, nodeOps: pt, normalizeClass: mt, normalizeProps: ht, normalizeStyle: gt, onActivated: _t, onBeforeMount: vt, onBeforeUnmount: yt, onBeforeUpdate: bt, onDeactivated: xt, onErrorCaptured: St, onMounted: Ct, onRenderTracked: wt, onRenderTriggered: Tt, onScopeDispose: Et, onServerPrefetch: Dt, onUnmounted: Ot, onUpdated: kt, onWatcherCleanup: At, openBlock: v, patchProp: jt, popScopeId: Mt, provide: Nt, proxyRefs: Pt, pushScopeId: Ft, queuePostFlushCb: It, reactive: Lt, readonly: Rt, ref: zt, registerRuntimeCompiler: Bt, render: Vt, renderList: y, renderSlot: Ht, resolveComponent: Ut, resolveDirective: Wt, resolveDynamicComponent: Gt, resolveFilter: Kt, resolveTransitionHooks: qt, setBlockTracking: Jt, setDevtoolsHook: Yt, setTransitionHooks: Xt, shallowReactive: Zt, shallowReadonly: Qt, shallowRef: $t, ssrContextKey: en, ssrUtils: tn, stop: nn, toDisplayString: b, toHandlerKey: rn, toHandlers: an, toRaw: on, toRef: sn, toRefs: cn, toValue: ln, transformVNodeArgs: un, triggerRef: dn, unref: x, useAttrs: fn, useCssModule: pn, useCssVars: mn, useHost: hn, useId: gn, useModel: _n, useSSRContext: vn, useShadowRoot: yn, useSlots: bn, useTemplateRef: xn, useTransitionState: Sn, vModelCheckbox: S, vModelDynamic: Cn, vModelRadio: wn, vModelSelect: C, vModelText: w, vShow: Tn, version: En, warn: Dn, watch: On, watchEffect: kn, watchPostEffect: An, watchSyncEffect: jn, withAsyncContext: Mn, withCtx: T, withDefaults: Nn, withDirectives: E, withKeys: Pn, withMemo: Fn, withModifiers: D, withScopeId: In } = window.Inventoros.Vue, Ln = /* #__PURE__ */ Object.assign({
+var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: ee, Teleport: te, Text: ne, TrackOpTypes: re, Transition: ie, TransitionGroup: ae, TriggerOpTypes: oe, VueElement: se, __esModule: ce, assertNumber: le, callWithAsyncErrorHandling: ue, callWithErrorHandling: de, camelize: fe, capitalize: pe, cloneVNode: me, compatUtils: he, compile: ge, computed: _e, createApp: ve, createBlock: d, createCommentVNode: f, createElementBlock: p, createElementVNode: m, createHydrationRenderer: ye, createPropsRestProxy: be, createRenderer: xe, createSSRApp: Se, createSlots: Ce, createStaticVNode: we, createTextVNode: h, createVNode: g, customRef: Te, defineAsyncComponent: Ee, defineComponent: De, defineCustomElement: Oe, defineEmits: ke, defineExpose: Ae, defineModel: je, defineOptions: Me, defineProps: Ne, defineSSRCustomElement: Pe, defineSlots: Fe, devtools: Ie, effect: Le, effectScope: Re, getCurrentInstance: ze, getCurrentScope: Be, getCurrentWatcher: Ve, getTransitionRawChildren: He, guardReactiveProps: Ue, h: We, handleError: Ge, hasInjectionContext: Ke, hydrate: qe, hydrateOnIdle: Je, hydrateOnInteraction: Ye, hydrateOnMediaQuery: Xe, hydrateOnVisible: Ze, initCustomFormatter: Qe, initDirectivesForSSR: $e, inject: et, isMemoSame: tt, isProxy: nt, isReactive: rt, isReadonly: it, isRef: at, isRuntimeOnly: ot, isShallow: st, isVNode: ct, markRaw: lt, mergeDefaults: ut, mergeModels: dt, mergeProps: ft, nextTick: pt, nodeOps: mt, normalizeClass: ht, normalizeProps: gt, normalizeStyle: _t, onActivated: vt, onBeforeMount: yt, onBeforeUnmount: bt, onBeforeUpdate: xt, onDeactivated: St, onErrorCaptured: Ct, onMounted: wt, onRenderTracked: Tt, onRenderTriggered: Et, onScopeDispose: Dt, onServerPrefetch: Ot, onUnmounted: kt, onUpdated: At, onWatcherCleanup: jt, openBlock: _, patchProp: Mt, popScopeId: Nt, provide: Pt, proxyRefs: Ft, pushScopeId: It, queuePostFlushCb: Lt, reactive: Rt, readonly: zt, ref: Bt, registerRuntimeCompiler: Vt, render: Ht, renderList: v, renderSlot: Ut, resolveComponent: Wt, resolveDirective: Gt, resolveDynamicComponent: Kt, resolveFilter: qt, resolveTransitionHooks: Jt, setBlockTracking: Yt, setDevtoolsHook: Xt, setTransitionHooks: Zt, shallowReactive: Qt, shallowReadonly: $t, shallowRef: en, ssrContextKey: tn, ssrUtils: nn, stop: rn, toDisplayString: y, toHandlerKey: an, toHandlers: on, toRaw: sn, toRef: cn, toRefs: ln, toValue: un, transformVNodeArgs: dn, triggerRef: fn, unref: b, useAttrs: pn, useCssModule: mn, useCssVars: hn, useHost: gn, useId: _n, useModel: vn, useSSRContext: yn, useShadowRoot: bn, useSlots: xn, useTemplateRef: Sn, useTransitionState: Cn, vModelCheckbox: x, vModelDynamic: wn, vModelRadio: Tn, vModelSelect: S, vModelText: C, vShow: En, version: Dn, warn: On, watch: kn, watchEffect: An, watchPostEffect: jn, watchSyncEffect: Mn, withAsyncContext: Nn, withCtx: w, withDefaults: Pn, withDirectives: T, withKeys: Fn, withMemo: In, withModifiers: E, withScopeId: Ln } = window.Inventoros.Vue, Rn = /* #__PURE__ */ Object.assign({
 	"./locales/ar.json": {
 		title: "الفوترة الضريبية",
 		settingsDescription: "بيانات التسجيل الضريبي وعرض الفواتير لهذه المؤسسة.",
@@ -979,22 +979,30 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 			}
 		}
 	}
-}), O;
-function Rn(e) {
-	O = e.i18n;
-	for (let [e, t] of Object.entries(Ln)) O.addMessages(e.split("/").pop().replace(".json", ""), t);
+}), D;
+function O(e) {
+	D = e.i18n;
+	for (let [e, t] of Object.entries(Rn)) D.addMessages(e.split("/").pop().replace(".json", ""), t);
 }
-var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.value).format(e), j = (e, t) => new Intl.NumberFormat(O.locale.value, {
+var k = [
+	"Punjab",
+	"Sindh",
+	"Khyber Pakhtunkhwa",
+	"Balochistan",
+	"Islamabad Capital Territory",
+	"Azad Jammu and Kashmir",
+	"Gilgit-Baltistan"
+], A = (e, t = {}) => D.t(e, t), j = (e) => new Intl.NumberFormat(D.locale.value).format(e), M = (e, t) => new Intl.NumberFormat(D.locale.value, {
 	style: "currency",
 	currency: t
-}).format(e), M = (e) => new Intl.DateTimeFormat(O.locale.value, {
+}).format(e), N = (e) => new Intl.DateTimeFormat(D.locale.value, {
 	dateStyle: "medium",
 	timeZone: "UTC"
-}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), N = { class: "tb-help" }, P = { class: "tb-grid" }, F = { class: "tb-field" }, I = { value: "pakistan_sales_tax" }, L = { value: "generic" }, R = { value: "india_gst" }, z = { class: "tb-field" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = { class: "tb-field" }, W = ["placeholder"], G = { class: "tb-field tb-wide" }, K = { class: "tb-field" }, q = { class: "tb-check" }, J = { class: "tb-title" }, Y = { class: "tb-help" }, X = { class: "tb-grid" }, Z = { class: "tb-field" }, Q = { class: "tb-field" }, zn = { class: "tb-title" }, Bn = { class: "tb-help" }, Vn = { class: "tb-grid" }, Hn = { class: "tb-field" }, Un = { class: "tb-field" }, Wn = { class: "tb-field" }, Gn = { class: "tb-title" }, Kn = { class: "tb-help" }, qn = { class: "tb-field" }, Jn = ["onUpdate:modelValue"], Yn = { class: "tb-field" }, Xn = ["onUpdate:modelValue"], Zn = {
+}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), P = { class: "tb-help" }, F = { class: "tb-grid" }, I = { class: "tb-field" }, L = { value: "pakistan_sales_tax" }, R = { value: "generic" }, z = { value: "india_gst" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = { class: "tb-field" }, W = ["list"], G = { id: "tb-provinces" }, K = ["value"], q = { class: "tb-field" }, J = ["placeholder"], Y = { class: "tb-field tb-wide" }, X = { class: "tb-field" }, Z = { class: "tb-check" }, Q = { class: "tb-title" }, zn = { class: "tb-help" }, Bn = { class: "tb-grid" }, Vn = { class: "tb-field" }, Hn = { class: "tb-field" }, Un = { class: "tb-title" }, Wn = { class: "tb-help" }, Gn = { class: "tb-grid" }, Kn = { class: "tb-field" }, qn = { class: "tb-field" }, Jn = { class: "tb-field" }, Yn = { class: "tb-title" }, Xn = { class: "tb-help" }, Zn = { class: "tb-field" }, Qn = ["onUpdate:modelValue"], $n = { class: "tb-field" }, er = ["onUpdate:modelValue"], tr = {
 	key: 3,
 	role: "alert",
 	class: "tb-errors"
-}, Qn = {
+}, nr = {
 	__name: "Settings",
 	props: {
 		profile: Object,
@@ -1005,185 +1013,193 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 		function l() {
 			c.mode === "india_gst" && (c.country = "IN", c.tax_id_label = "GSTIN"), c.mode === "pakistan_sales_tax" && (c.country = "PK", c.tax_id_label = "STRN", Number(c.gst_rate) || (c.gst_rate = "18"));
 		}
-		return (o, u) => (v(), m(s, null, [_(x(a), { title: x(k)("title") }, null, 8, ["title"]), _(x(t), null, {
-			default: T(() => [_(x(n), {
-				title: x(k)("title"),
-				description: x(k)("settingsDescription")
-			}, null, 8, ["title", "description"]), h("form", {
+		return (o, u) => (_(), p(s, null, [g(b(a), { title: b(A)("title") }, null, 8, ["title"]), g(b(t), null, {
+			default: w(() => [g(b(n), {
+				title: b(A)("title"),
+				description: b(A)("settingsDescription")
+			}, null, 8, ["title", "description"]), m("form", {
 				class: "tb-stack",
-				onSubmit: u[16] ||= D((t) => x(c).post(e.saveUrl, { preserveScroll: !0 }), ["prevent"])
+				onSubmit: u[16] ||= E((t) => b(c).post(e.saveUrl, { preserveScroll: !0 }), ["prevent"])
 			}, [
-				_(x(r), null, {
-					default: T(() => [
-						h("p", N, b(x(k)("settingsHelp")), 1),
-						h("div", P, [
-							h("label", F, [g(b(x(k)("profile")), 1), E(h("select", {
-								"onUpdate:modelValue": u[0] ||= (e) => x(c).mode = e,
+				g(b(r), null, {
+					default: w(() => [
+						m("p", P, y(b(A)("settingsHelp")), 1),
+						m("div", F, [
+							m("label", I, [h(y(b(A)("profile")), 1), T(m("select", {
+								"onUpdate:modelValue": u[0] ||= (e) => b(c).mode = e,
 								class: "tb-control",
 								onChange: l
 							}, [
-								h("option", I, b(x(k)("pakistanProfile")), 1),
-								h("option", L, b(x(k)("customCountryProfile")), 1),
-								h("option", R, b(x(k)("indiaProfile")), 1)
-							], 544), [[C, x(c).mode]])]),
-							h("label", z, [g(b(x(k)("countryCode")), 1), E(h("input", {
-								"onUpdate:modelValue": u[1] ||= (e) => x(c).country = e,
+								m("option", L, y(b(A)("pakistanProfile")), 1),
+								m("option", R, y(b(A)("customCountryProfile")), 1),
+								m("option", z, y(b(A)("indiaProfile")), 1)
+							], 544), [[S, b(c).mode]])]),
+							m("label", B, [h(y(b(A)("countryCode")), 1), T(m("input", {
+								"onUpdate:modelValue": u[1] ||= (e) => b(c).country = e,
 								class: "tb-control",
 								maxlength: "2",
 								placeholder: "IN, GB, CA",
-								onInput: u[2] ||= (e) => x(c).country = x(c).country.toUpperCase()
-							}, null, 544), [[w, x(c).country]])]),
-							h("label", B, [g(b(x(k)("supplierName")), 1), E(h("input", {
-								"onUpdate:modelValue": u[3] ||= (e) => x(c).issuer_name = e,
+								onInput: u[2] ||= (e) => b(c).country = b(c).country.toUpperCase()
+							}, null, 544), [[C, b(c).country]])]),
+							m("label", V, [h(y(b(A)("supplierName")), 1), T(m("input", {
+								"onUpdate:modelValue": u[3] ||= (e) => b(c).issuer_name = e,
 								class: "tb-control",
 								autocomplete: "organization"
-							}, null, 512), [[w, x(c).issuer_name]])]),
-							h("label", V, [g(b(x(k)("supplierTaxRegistration")), 1), E(h("input", {
-								"onUpdate:modelValue": u[4] ||= (e) => x(c).issuer_tax_id = e,
+							}, null, 512), [[C, b(c).issuer_name]])]),
+							m("label", H, [h(y(b(A)("supplierTaxRegistration")), 1), T(m("input", {
+								"onUpdate:modelValue": u[4] ||= (e) => b(c).issuer_tax_id = e,
 								class: "tb-control"
-							}, null, 512), [[w, x(c).issuer_tax_id]])]),
-							h("label", H, [g(b(x(k)("supplierRegionCode")), 1), E(h("input", {
-								"onUpdate:modelValue": u[5] ||= (e) => x(c).region_code = e,
-								class: "tb-control"
-							}, null, 512), [[w, x(c).region_code]])]),
-							h("label", U, [g(b(x(k)("taxIdentifierLabel")), 1), E(h("input", {
-								"onUpdate:modelValue": u[6] ||= (e) => x(c).tax_id_label = e,
+							}, null, 512), [[C, b(c).issuer_tax_id]])]),
+							m("label", U, [
+								h(y(b(A)("supplierRegionCode")), 1),
+								T(m("input", {
+									"onUpdate:modelValue": u[5] ||= (e) => b(c).region_code = e,
+									class: "tb-control",
+									list: b(c).mode === "pakistan_sales_tax" ? "tb-provinces" : null
+								}, null, 8, W), [[C, b(c).region_code]]),
+								m("datalist", G, [(_(!0), p(s, null, v(b(k), (e) => (_(), p("option", {
+									key: e,
+									value: e
+								}, null, 8, K))), 128))])
+							]),
+							m("label", q, [h(y(b(A)("taxIdentifierLabel")), 1), T(m("input", {
+								"onUpdate:modelValue": u[6] ||= (e) => b(c).tax_id_label = e,
 								class: "tb-control",
-								placeholder: x(k)("taxIdentifierPlaceholder")
-							}, null, 8, W), [[w, x(c).tax_id_label]])]),
-							h("label", G, [g(b(x(k)("supplierAddress")), 1), E(h("textarea", {
-								"onUpdate:modelValue": u[7] ||= (e) => x(c).issuer_address = e,
+								placeholder: b(A)("taxIdentifierPlaceholder")
+							}, null, 8, J), [[C, b(c).tax_id_label]])]),
+							m("label", Y, [h(y(b(A)("supplierAddress")), 1), T(m("textarea", {
+								"onUpdate:modelValue": u[7] ||= (e) => b(c).issuer_address = e,
 								class: "tb-control",
 								rows: "3",
 								autocomplete: "street-address"
-							}, null, 512), [[w, x(c).issuer_address]])]),
-							h("label", K, [g(b(x(k)("sizeGroupingOption")), 1), E(h("input", {
-								"onUpdate:modelValue": u[8] ||= (e) => x(c).size_option = e,
+							}, null, 512), [[C, b(c).issuer_address]])]),
+							m("label", X, [h(y(b(A)("sizeGroupingOption")), 1), T(m("input", {
+								"onUpdate:modelValue": u[8] ||= (e) => b(c).size_option = e,
 								class: "tb-control"
-							}, null, 512), [[w, x(c).size_option]])])
+							}, null, 512), [[C, b(c).size_option]])])
 						]),
-						h("label", q, [E(h("input", {
-							"onUpdate:modelValue": u[9] ||= (e) => x(c).shipping_taxable = e,
+						m("label", Z, [T(m("input", {
+							"onUpdate:modelValue": u[9] ||= (e) => b(c).shipping_taxable = e,
 							type: "checkbox"
-						}, null, 512), [[S, x(c).shipping_taxable]]), g(" " + b(x(k)("shippingTaxable")), 1)])
+						}, null, 512), [[x, b(c).shipping_taxable]]), h(" " + y(b(A)("shippingTaxable")), 1)])
 					]),
 					_: 1
 				}),
-				x(c).mode === "india_gst" ? (v(), f(x(r), { key: 0 }, {
-					default: T(() => [
-						h("h2", J, b(x(k)("indiaGst")), 1),
-						h("p", Y, b(x(k)("indiaHelp")), 1),
-						h("div", X, [h("label", Z, [g(b(x(k)("gstRate")), 1), E(h("input", {
-							"onUpdate:modelValue": u[10] ||= (e) => x(c).gst_rate = e,
+				b(c).mode === "india_gst" ? (_(), d(b(r), { key: 0 }, {
+					default: w(() => [
+						m("h2", Q, y(b(A)("indiaGst")), 1),
+						m("p", zn, y(b(A)("indiaHelp")), 1),
+						m("div", Bn, [m("label", Vn, [h(y(b(A)("gstRate")), 1), T(m("input", {
+							"onUpdate:modelValue": u[10] ||= (e) => b(c).gst_rate = e,
 							class: "tb-control",
 							type: "number",
 							min: "0",
 							max: "100",
 							step: "0.0001"
-						}, null, 512), [[w, x(c).gst_rate]])]), h("label", Q, [g(b(x(k)("localComponent")), 1), E(h("select", {
-							"onUpdate:modelValue": u[11] ||= (e) => x(c).local_tax_label = e,
+						}, null, 512), [[C, b(c).gst_rate]])]), m("label", Hn, [h(y(b(A)("localComponent")), 1), T(m("select", {
+							"onUpdate:modelValue": u[11] ||= (e) => b(c).local_tax_label = e,
 							class: "tb-control"
-						}, [...u[17] ||= [h("option", null, "SGST", -1), h("option", null, "UTGST", -1)]], 512), [[C, x(c).local_tax_label]])])])
+						}, [...u[17] ||= [m("option", null, "SGST", -1), m("option", null, "UTGST", -1)]], 512), [[S, b(c).local_tax_label]])])])
 					]),
 					_: 1
-				})) : x(c).mode === "pakistan_sales_tax" ? (v(), f(x(r), { key: 1 }, {
-					default: T(() => [
-						h("h2", zn, b(x(k)("pakistanSalesTax")), 1),
-						h("p", Bn, b(x(k)("pakistanHelp")), 1),
-						h("div", Vn, [
-							h("label", Hn, [g(b(x(k)("supplierNtn")), 1), E(h("input", {
-								"onUpdate:modelValue": u[12] ||= (e) => x(c).issuer_ntn = e,
+				})) : b(c).mode === "pakistan_sales_tax" ? (_(), d(b(r), { key: 1 }, {
+					default: w(() => [
+						m("h2", Un, y(b(A)("pakistanSalesTax")), 1),
+						m("p", Wn, y(b(A)("pakistanHelp")), 1),
+						m("div", Gn, [
+							m("label", Kn, [h(y(b(A)("supplierNtn")), 1), T(m("input", {
+								"onUpdate:modelValue": u[12] ||= (e) => b(c).issuer_ntn = e,
 								class: "tb-control",
 								maxlength: "20",
 								placeholder: "1234567-8"
-							}, null, 512), [[w, x(c).issuer_ntn]])]),
-							h("label", Un, [g(b(x(k)("salesTaxRate")), 1), E(h("input", {
-								"onUpdate:modelValue": u[13] ||= (e) => x(c).gst_rate = e,
+							}, null, 512), [[C, b(c).issuer_ntn]])]),
+							m("label", qn, [h(y(b(A)("salesTaxRate")), 1), T(m("input", {
+								"onUpdate:modelValue": u[13] ||= (e) => b(c).gst_rate = e,
 								class: "tb-control",
 								type: "number",
 								min: "0",
 								max: "100",
 								step: "0.0001"
-							}, null, 512), [[w, x(c).gst_rate]])]),
-							h("label", Wn, [g(b(x(k)("furtherTaxRate")), 1), E(h("input", {
-								"onUpdate:modelValue": u[14] ||= (e) => x(c).further_tax_rate = e,
+							}, null, 512), [[C, b(c).gst_rate]])]),
+							m("label", Jn, [h(y(b(A)("furtherTaxRate")), 1), T(m("input", {
+								"onUpdate:modelValue": u[14] ||= (e) => b(c).further_tax_rate = e,
 								class: "tb-control",
 								type: "number",
 								min: "0",
 								max: "100",
 								step: "0.0001"
-							}, null, 512), [[w, x(c).further_tax_rate]])])
+							}, null, 512), [[C, b(c).further_tax_rate]])])
 						])
 					]),
 					_: 1
-				})) : (v(), f(x(r), { key: 2 }, {
-					default: T(() => [
-						h("h2", Gn, b(x(k)("taxComponents")), 1),
-						h("p", Kn, b(x(k)("componentsHelp")), 1),
-						(v(!0), m(s, null, y(x(c).components, (e, t) => (v(), m("div", {
+				})) : (_(), d(b(r), { key: 2 }, {
+					default: w(() => [
+						m("h2", Yn, y(b(A)("taxComponents")), 1),
+						m("p", Xn, y(b(A)("componentsHelp")), 1),
+						(_(!0), p(s, null, v(b(c).components, (e, t) => (_(), p("div", {
 							key: t,
 							class: "tb-grid tb-row"
 						}, [
-							h("label", qn, [g(b(x(k)("componentName")), 1), E(h("input", {
+							m("label", Zn, [h(y(b(A)("componentName")), 1), T(m("input", {
 								"onUpdate:modelValue": (t) => e.label = t,
 								class: "tb-control"
-							}, null, 8, Jn), [[w, e.label]])]),
-							h("label", Yn, [g(b(x(k)("rate")), 1), E(h("input", {
+							}, null, 8, Qn), [[C, e.label]])]),
+							m("label", $n, [h(y(b(A)("rate")), 1), T(m("input", {
 								"onUpdate:modelValue": (t) => e.rate = t,
 								class: "tb-control",
 								type: "number",
 								min: "0",
 								max: "100",
 								step: "0.0001"
-							}, null, 8, Xn), [[w, e.rate]])]),
-							x(c).components.length > 1 ? (v(), f(x(i), {
+							}, null, 8, er), [[C, e.rate]])]),
+							b(c).components.length > 1 ? (_(), d(b(i), {
 								key: 0,
 								type: "button",
 								variant: "ghost",
-								onClick: (e) => x(c).components.splice(t, 1)
+								onClick: (e) => b(c).components.splice(t, 1)
 							}, {
-								default: T(() => [g(b(x(k)("removeComponent")), 1)]),
+								default: w(() => [h(y(b(A)("removeComponent")), 1)]),
 								_: 1
-							}, 8, ["onClick"])) : p("", !0)
+							}, 8, ["onClick"])) : f("", !0)
 						]))), 128)),
-						x(c).components.length < 10 ? (v(), f(x(i), {
+						b(c).components.length < 10 ? (_(), d(b(i), {
 							key: 0,
 							type: "button",
 							variant: "secondary",
-							onClick: u[15] ||= (e) => x(c).components.push({
+							onClick: u[15] ||= (e) => b(c).components.push({
 								label: "",
 								rate: "0"
 							})
 						}, {
-							default: T(() => [g(b(x(k)("addComponent")), 1)]),
+							default: w(() => [h(y(b(A)("addComponent")), 1)]),
 							_: 1
-						})) : p("", !0)
+						})) : f("", !0)
 					]),
 					_: 1
 				})),
-				Object.keys(x(c).errors).length ? (v(), m("div", Zn, [(v(!0), m(s, null, y(x(c).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
-				_(x(i), {
+				Object.keys(b(c).errors).length ? (_(), p("div", tr, [(_(!0), p(s, null, v(b(c).errors, (e, t) => (_(), p("p", { key: t }, y(e), 1))), 128))])) : f("", !0),
+				g(b(i), {
 					type: "submit",
-					loading: x(c).processing
+					loading: b(c).processing
 				}, {
-					default: T(() => [g(b(x(k)("saveProfile")), 1)]),
+					default: w(() => [h(y(b(A)("saveProfile")), 1)]),
 					_: 1
 				}, 8, ["loading"])
 			], 32)]),
 			_: 1
 		})], 64));
 	}
-}, $n = { class: "tb-title" }, er = { class: "tb-help" }, tr = { class: "tb-help" }, nr = { class: "tb-grid" }, rr = { class: "tb-field" }, ir = { class: "tb-field" }, ar = {
+}, rr = { class: "tb-title" }, ir = { class: "tb-help" }, ar = { class: "tb-help" }, or = { class: "tb-grid" }, sr = { class: "tb-field" }, cr = { class: "tb-field" }, lr = ["list"], ur = { id: "tb-supply-provinces" }, dr = ["value"], fr = {
 	key: 0,
 	class: "tb-help"
-}, or = {
+}, pr = {
 	key: 1,
 	class: "tb-help"
-}, sr = { class: "tb-title" }, cr = { class: "tb-grid" }, lr = { class: "tb-field" }, ur = ["onUpdate:modelValue", "aria-label"], dr = { class: "tb-field" }, fr = ["onUpdate:modelValue", "aria-label"], pr = {
+}, mr = { class: "tb-title" }, hr = { class: "tb-grid" }, gr = { class: "tb-field" }, _r = ["onUpdate:modelValue", "aria-label"], vr = { class: "tb-field" }, yr = ["onUpdate:modelValue", "aria-label"], br = {
 	key: 0,
 	role: "alert",
 	class: "tb-errors"
-}, mr = { class: "tb-check" }, hr = {
+}, xr = { class: "tb-check" }, Sr = {
 	__name: "Invoice",
 	props: {
 		order: Object,
@@ -1206,145 +1222,161 @@ var k = (e, t = {}) => O.t(e, t), A = (e) => new Intl.NumberFormat(O.locale.valu
 				unit: "NOS"
 			}]))
 		});
-		return (o, c) => (v(), m(s, null, [_(x(a), { title: x(k)("invoiceTitle", { number: e.order.order_number }) }, null, 8, ["title"]), _(x(t), null, {
-			default: T(() => [_(x(n), {
-				title: x(k)("invoiceTitle", { number: e.order.order_number }),
-				description: x(k)("invoiceDescription")
-			}, null, 8, ["title", "description"]), e.snapshot ? (v(), f(x(r), {
+		return (o, c) => (_(), p(s, null, [g(b(a), { title: b(A)("invoiceTitle", { number: e.order.order_number }) }, null, 8, ["title"]), g(b(t), null, {
+			default: w(() => [g(b(n), {
+				title: b(A)("invoiceTitle", { number: e.order.order_number }),
+				description: b(A)("invoiceDescription")
+			}, null, 8, ["title", "description"]), e.snapshot ? (_(), d(b(r), {
 				key: 0,
 				class: "tb-stack"
 			}, {
-				default: T(() => [
-					h("h2", $n, b(e.snapshot.number), 1),
-					h("p", null, b(x(k)("issuedSummary", {
-						date: x(M)(e.snapshot.issued_date),
-						total: x(j)(e.snapshot.total, e.snapshot.currency)
+				default: w(() => [
+					m("h2", rr, y(e.snapshot.number), 1),
+					m("p", null, y(b(A)("issuedSummary", {
+						date: b(N)(e.snapshot.issued_date),
+						total: b(M)(e.snapshot.total, e.snapshot.currency)
 					})), 1),
-					h("p", er, b(x(k)("retainedDetails")), 1),
-					(v(!0), m(s, null, y(e.snapshot.components, (t) => (v(), m("p", { key: t.label }, b(t.label) + ": " + b(x(j)(t.amount, e.snapshot.currency)), 1))), 128)),
-					_(x(i), {
+					m("p", ir, y(b(A)("retainedDetails")), 1),
+					(_(!0), p(s, null, v(e.snapshot.components, (t) => (_(), p("p", { key: t.label }, y(t.label) + ": " + y(b(M)(t.amount, e.snapshot.currency)), 1))), 128)),
+					g(b(i), {
 						as: "a",
 						href: e.downloadUrl
 					}, {
-						default: T(() => [g(b(x(k)("downloadPdf")), 1)]),
+						default: w(() => [h(y(b(A)("downloadPdf")), 1)]),
 						_: 1
 					}, 8, ["href"])
 				]),
 				_: 1
-			})) : e.canIssue ? (v(), m("form", {
+			})) : e.canIssue ? (_(), p("form", {
 				key: 1,
 				class: "tb-stack",
-				onSubmit: c[4] ||= D((t) => x(l).post(e.issueUrl, { preserveScroll: !0 }), ["prevent"])
+				onSubmit: c[4] ||= E((t) => b(l).post(e.issueUrl, { preserveScroll: !0 }), ["prevent"])
 			}, [
-				_(x(r), null, {
-					default: T(() => [
-						h("p", tr, b(x(k)("orderTaxSummary", {
-							total: x(j)(e.order.total, e.order.currency),
-							tax: x(j)(e.order.tax, e.order.currency)
+				g(b(r), null, {
+					default: w(() => [
+						m("p", ar, y(b(A)("orderTaxSummary", {
+							total: b(M)(e.order.total, e.order.currency),
+							tax: b(M)(e.order.tax, e.order.currency)
 						})), 1),
-						h("div", nr, [h("label", rr, [g(b(x(k)("supplyCountryCode")), 1), E(h("input", {
-							"onUpdate:modelValue": c[0] ||= (e) => x(l).supply_country = e,
+						m("div", or, [m("label", sr, [h(y(b(A)("supplyCountryCode")), 1), T(m("input", {
+							"onUpdate:modelValue": c[0] ||= (e) => b(l).supply_country = e,
 							class: "tb-control",
 							maxlength: "2",
-							onInput: c[1] ||= (e) => x(l).supply_country = x(l).supply_country.toUpperCase()
-						}, null, 544), [[w, x(l).supply_country]])]), h("label", ir, [g(b(x(k)("supplyRegionCode")), 1), E(h("input", {
-							"onUpdate:modelValue": c[2] ||= (e) => x(l).region_code = e,
-							class: "tb-control"
-						}, null, 512), [[w, x(l).region_code]])])]),
-						e.profile.mode === "india_gst" ? (v(), m("p", ar, b(x(k)("domesticHelp")), 1)) : e.profile.mode === "pakistan_sales_tax" ? (v(), m("p", or, b(x(k)("pakistanDomesticHelp")), 1)) : p("", !0)
+							onInput: c[1] ||= (e) => b(l).supply_country = b(l).supply_country.toUpperCase()
+						}, null, 544), [[C, b(l).supply_country]])]), m("label", cr, [
+							h(y(b(A)("supplyRegionCode")), 1),
+							T(m("input", {
+								"onUpdate:modelValue": c[2] ||= (e) => b(l).region_code = e,
+								class: "tb-control",
+								list: e.profile.mode === "pakistan_sales_tax" ? "tb-supply-provinces" : null
+							}, null, 8, lr), [[C, b(l).region_code]]),
+							m("datalist", ur, [(_(!0), p(s, null, v(b(k), (e) => (_(), p("option", {
+								key: e,
+								value: e
+							}, null, 8, dr))), 128))])
+						])]),
+						e.profile.mode === "india_gst" ? (_(), p("p", fr, y(b(A)("domesticHelp")), 1)) : e.profile.mode === "pakistan_sales_tax" ? (_(), p("p", pr, y(b(A)("pakistanDomesticHelp")), 1)) : f("", !0)
 					]),
 					_: 1
 				}),
-				_(x(r), null, {
-					default: T(() => [h("h2", sr, b(x(k)("lineClassification")), 1), (v(!0), m(s, null, y(e.items, (t) => (v(), m("div", {
+				g(b(r), null, {
+					default: w(() => [m("h2", mr, y(b(A)("lineClassification")), 1), (_(!0), p(s, null, v(e.items, (t) => (_(), p("div", {
 						key: t.id,
 						class: "tb-row"
-					}, [h("p", null, [h("strong", null, b(t.product_name), 1), g(" · " + b(t.sku) + " · " + b(x(A)(t.quantity)) + " × " + b(x(j)(t.unit_price, e.order.currency)), 1)]), h("div", cr, [h("label", lr, [g(b(e.profile.mode === "india_gst" ? x(k)("hsnRequired") : e.profile.mode === "pakistan_sales_tax" ? x(k)("hsCodeOptional") : x(k)("hsnOptional")), 1), E(h("input", {
-						"onUpdate:modelValue": (e) => x(l).items[t.id].hsn_code = e,
+					}, [m("p", null, [m("strong", null, y(t.product_name), 1), h(" · " + y(t.sku) + " · " + y(b(j)(t.quantity)) + " × " + y(b(M)(t.unit_price, e.order.currency)), 1)]), m("div", hr, [m("label", gr, [h(y(e.profile.mode === "india_gst" ? b(A)("hsnRequired") : e.profile.mode === "pakistan_sales_tax" ? b(A)("hsCodeOptional") : b(A)("hsnOptional")), 1), T(m("input", {
+						"onUpdate:modelValue": (e) => b(l).items[t.id].hsn_code = e,
 						class: "tb-control",
-						"aria-label": x(k)("hsnFor", { sku: t.sku })
-					}, null, 8, ur), [[w, x(l).items[t.id].hsn_code]])]), h("label", dr, [g(b(x(k)("unitCode")), 1), E(h("input", {
-						"onUpdate:modelValue": (e) => x(l).items[t.id].unit = e,
+						"aria-label": b(A)("hsnFor", { sku: t.sku })
+					}, null, 8, _r), [[C, b(l).items[t.id].hsn_code]])]), m("label", vr, [h(y(b(A)("unitCode")), 1), T(m("input", {
+						"onUpdate:modelValue": (e) => b(l).items[t.id].unit = e,
 						class: "tb-control",
-						"aria-label": x(k)("unitFor", { sku: t.sku })
-					}, null, 8, fr), [[w, x(l).items[t.id].unit]])])])]))), 128))]),
+						"aria-label": b(A)("unitFor", { sku: t.sku })
+					}, null, 8, yr), [[C, b(l).items[t.id].unit]])])])]))), 128))]),
 					_: 1
 				}),
-				Object.keys(x(l).errors).length ? (v(), m("div", pr, [(v(!0), m(s, null, y(x(l).errors, (e, t) => (v(), m("p", { key: t }, b(e), 1))), 128))])) : p("", !0),
-				h("label", mr, [E(h("input", {
-					"onUpdate:modelValue": c[3] ||= (e) => x(l).confirmed = e,
+				Object.keys(b(l).errors).length ? (_(), p("div", br, [(_(!0), p(s, null, v(b(l).errors, (e, t) => (_(), p("p", { key: t }, y(e), 1))), 128))])) : f("", !0),
+				m("label", xr, [T(m("input", {
+					"onUpdate:modelValue": c[3] ||= (e) => b(l).confirmed = e,
 					type: "checkbox"
-				}, null, 512), [[S, x(l).confirmed]]), g(" " + b(x(k)("reviewConfirmation")), 1)]),
-				_(x(i), {
+				}, null, 512), [[x, b(l).confirmed]]), h(" " + y(b(A)("reviewConfirmation")), 1)]),
+				g(b(i), {
 					type: "submit",
-					loading: x(l).processing,
-					disabled: !x(l).confirmed
+					loading: b(l).processing,
+					disabled: !b(l).confirmed
 				}, {
-					default: T(() => [g(b(x(k)("issueInvoice")), 1)]),
+					default: w(() => [h(y(b(A)("issueInvoice")), 1)]),
 					_: 1
 				}, 8, ["loading", "disabled"])
-			], 32)) : (v(), f(x(r), {
+			], 32)) : (_(), d(b(r), {
 				key: 2,
 				class: "tb-stack"
 			}, {
-				default: T(() => [h("p", null, b(x(k)("authorizedUserRequired")), 1)]),
+				default: w(() => [m("p", null, y(b(A)("authorizedUserRequired")), 1)]),
 				_: 1
 			}))]),
 			_: 1
 		})], 64));
 	}
-}, gr = {
+}, Cr = {
 	key: 0,
 	class: "tb-row"
-}, _r = { class: "tb-help" }, $ = { class: "tb-field" }, vr = ["maxlength"], yr = {
+}, wr = { class: "tb-help" }, $ = { class: "tb-field" }, Tr = ["maxlength", "list"], Er = { id: "tb-customer-provinces" }, Dr = ["value"], Or = {
 	key: 0,
 	class: "tb-errors"
-}, br = {
+}, kr = {
 	__name: "CustomerFields",
 	props: {
 		form: Object,
 		mode: String
 	},
 	setup(e) {
-		let t = e, n = d(() => t.form.plugin_fields.tax_billing);
-		return (t, r) => n.value ? (v(), m("div", gr, [
-			h("p", _r, b(e.mode === "india_gst" ? x(k)("customerGstHelp") : e.mode === "pakistan_sales_tax" ? x(k)("customerPakistanHelp") : x(k)("customerTaxHelp")), 1),
-			h("label", $, [g(b(x(k)("defaultSupplyRegionCode")), 1), E(h("input", {
-				"onUpdate:modelValue": r[0] ||= (e) => n.value.region_code = e,
-				class: "tb-control",
-				maxlength: e.mode === "india_gst" ? 2 : 80
-			}, null, 8, vr), [[w, n.value.region_code]])]),
-			e.form.errors["plugin_fields.tax_billing.region_code"] ? (v(), m("p", yr, b(e.form.errors["plugin_fields.tax_billing.region_code"]), 1)) : p("", !0)
-		])) : p("", !0);
+		let t = e, n = _e(() => t.form.plugin_fields.tax_billing);
+		return (t, r) => n.value ? (_(), p("div", Cr, [
+			m("p", wr, y(e.mode === "india_gst" ? b(A)("customerGstHelp") : e.mode === "pakistan_sales_tax" ? b(A)("customerPakistanHelp") : b(A)("customerTaxHelp")), 1),
+			m("label", $, [
+				h(y(b(A)("defaultSupplyRegionCode")), 1),
+				T(m("input", {
+					"onUpdate:modelValue": r[0] ||= (e) => n.value.region_code = e,
+					class: "tb-control",
+					maxlength: e.mode === "india_gst" ? 2 : 80,
+					list: e.mode === "pakistan_sales_tax" ? "tb-customer-provinces" : null
+				}, null, 8, Tr), [[C, n.value.region_code]]),
+				m("datalist", Er, [(_(!0), p(s, null, v(b(k), (e) => (_(), p("option", {
+					key: e,
+					value: e
+				}, null, 8, Dr))), 128))])
+			]),
+			e.form.errors["plugin_fields.tax_billing.region_code"] ? (_(), p("p", Or, y(e.form.errors["plugin_fields.tax_billing.region_code"]), 1)) : f("", !0)
+		])) : f("", !0);
 	}
-}, xr = {
+}, Ar = {
 	key: 0,
 	class: "tb-row"
-}, Sr = { class: "tb-help" }, Cr = {
+}, jr = { class: "tb-help" }, Mr = {
 	__name: "CustomerTaxDetails",
 	props: { customer: Object },
 	setup(e) {
-		return (t, n) => e.customer?.metadata?.tax_billing?.region_code ? (v(), m("div", xr, [h("p", Sr, b(x(k)("defaultSupplyRegion")), 1), h("p", null, b(e.customer.metadata.tax_billing.region_code), 1)])) : p("", !0);
+		return (t, n) => e.customer?.metadata?.tax_billing?.region_code ? (_(), p("div", Ar, [m("p", jr, y(b(A)("defaultSupplyRegion")), 1), m("p", null, y(e.customer.metadata.tax_billing.region_code), 1)])) : f("", !0);
 	}
-}, wr = {
+}, Nr = {
 	__name: "InvoiceLink",
 	props: { url: String },
 	setup(e) {
 		let { ui: { Button: t } } = window.Inventoros;
-		return (n, r) => e.url ? (v(), f(x(t), {
+		return (n, r) => e.url ? (_(), d(b(t), {
 			key: 0,
 			as: "Link",
 			variant: "secondary",
 			size: "sm",
 			href: e.url
 		}, {
-			default: T(() => [g(b(x(k)("taxInvoice")), 1)]),
+			default: w(() => [h(y(b(A)("taxInvoice")), 1)]),
 			_: 1
-		}, 8, ["href"])) : p("", !0);
+		}, 8, ["href"])) : f("", !0);
 	}
 };
 // plugins/tax-billing/ui/src/main.js
-function Tr(e) {
-	Rn(e), e.registerPage("Settings", Qn), e.registerPage("Invoice", hr), e.registerComponent("CustomerFields", br), e.registerComponent("CustomerTaxDetails", Cr), e.registerComponent("InvoiceLink", wr);
+function Pr(e) {
+	O(e), e.registerPage("Settings", nr), e.registerPage("Invoice", Sr), e.registerComponent("CustomerFields", kr), e.registerComponent("CustomerTaxDetails", Mr), e.registerComponent("InvoiceLink", Nr);
 }
-export { Tr as default };
+export { Pr as default };

@@ -83,7 +83,13 @@ final class Invoices
             $expected = Money::percentOf($base, $rate);
             if (Money::compare(Money::subtract($locked->tax, $expected), '0.01') > 0
                 || Money::compare(Money::subtract($expected, $locked->tax), '0.01') > 0) {
-                throw ValidationException::withMessages(['invoice' => __('tax-billing::messages.taxMismatch')]);
+                throw ValidationException::withMessages(['invoice' => $profile['mode'] === 'pakistan_sales_tax'
+                    ? __('tax-billing::messages.taxMismatchPakistan', [
+                        'recorded' => Money::of($locked->tax), 'expected' => $expected,
+                        'parts' => implode(' + ', array_column($components, 'label')),
+                        'rate' => rtrim(rtrim(bcadd($rate, '0', 3), '0'), '.'),
+                    ])
+                    : __('tax-billing::messages.taxMismatch')]);
             }
             $components = $this->allocateTax($components, Money::of($locked->tax), $rate);
             $number = app(OrderInvoiceNumberService::class)->ensureAssigned($locked);
@@ -103,6 +109,9 @@ final class Invoices
                 'taxable_value' => $base, 'tax' => Money::of($locked->tax),
                 'shipping' => Money::of($locked->shipping), 'total' => Money::of($locked->total),
             ];
+            if ($profile['mode'] === 'pakistan_sales_tax' && $locked->currency === 'PKR') {
+                $snapshot['total_words'] = Words::rupees($snapshot['total']);
+            }
             $locked->forceFill(['metadata' => array_replace($locked->metadata ?? [], [self::SNAPSHOT => $snapshot, 'invoice_document_provider' => 'tax-billing'])])->save();
 
             return $snapshot;

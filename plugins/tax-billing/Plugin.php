@@ -8,6 +8,7 @@ use Inventoros\Plugins\TaxBilling\Invoices;
 use Inventoros\Plugins\TaxBilling\Profile;
 
 require_once __DIR__.'/src/Profile.php';
+require_once __DIR__.'/src/Words.php';
 require_once __DIR__.'/src/Invoices.php';
 require_once __DIR__.'/src/Controller.php';
 
@@ -28,7 +29,7 @@ return function (): void {
     register_page('plg.tax-billing.settings', 'Plugin::tax-billing/Settings', [
         'uri' => '/p/tax-billing/settings', 'title' => 'Tax billing', 'permission' => 'tax-billing.manage',
         'middleware' => [EnsurePluginActive::class.':tax-billing'],
-        'props' => fn ($request, $user) => ['profile' => Profile::get((int) $user->organization_id), 'saveUrl' => route('plg.tax-billing.save')],
+        'props' => fn ($request, $user) => ['profile' => Profile::suggested((int) $user->organization_id), 'saveUrl' => route('plg.tax-billing.save')],
     ]);
 
     register_menu_item(['label' => 'Tax billing', 'label_key' => 'plugins.tax-billing.title', 'route' => 'plg.tax-billing.settings', 'icon' => 'FileText', 'permission' => 'tax-billing.manage', 'group' => 'settings']);

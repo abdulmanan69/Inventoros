@@ -1,5 +1,5 @@
 <script setup>
-import { t } from './i18n.js';
+import { t, provinces } from './i18n.js';
 const { layouts: { AppLayout }, ui: { PageHeader, Card, Button }, Inertia: { Head, useForm } } = window.Inventoros;
 const props = defineProps({ profile: Object, saveUrl: String });
 const form = useForm(JSON.parse(JSON.stringify(props.profile)));
@@ -25,7 +25,7 @@ function setMode() {
                     <label class="tb-field">{{ t('countryCode') }}<input v-model="form.country" class="tb-control" maxlength="2" placeholder="IN, GB, CA" @input="form.country = form.country.toUpperCase()" /></label>
                     <label class="tb-field">{{ t('supplierName') }}<input v-model="form.issuer_name" class="tb-control" autocomplete="organization" /></label>
                     <label class="tb-field">{{ t('supplierTaxRegistration') }}<input v-model="form.issuer_tax_id" class="tb-control" /></label>
-                    <label class="tb-field">{{ t('supplierRegionCode') }}<input v-model="form.region_code" class="tb-control" /></label>
+                    <label class="tb-field">{{ t('supplierRegionCode') }}<input v-model="form.region_code" class="tb-control" :list="form.mode === 'pakistan_sales_tax' ? 'tb-provinces' : null" /><datalist id="tb-provinces"><option v-for="province in provinces" :key="province" :value="province" /></datalist></label>
                     <label class="tb-field">{{ t('taxIdentifierLabel') }}<input v-model="form.tax_id_label" class="tb-control" :placeholder="t('taxIdentifierPlaceholder')" /></label>
                     <label class="tb-field tb-wide">{{ t('supplierAddress') }}<textarea v-model="form.issuer_address" class="tb-control" rows="3" autocomplete="street-address" /></label>
                     <label class="tb-field">{{ t('sizeGroupingOption') }}<input v-model="form.size_option" class="tb-control" /></label>

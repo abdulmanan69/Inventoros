@@ -1,5 +1,5 @@
 <script setup>
-import { t, formatDate, formatMoney, formatNumber } from './i18n.js';
+import { t, formatDate, formatMoney, formatNumber, provinces } from './i18n.js';
 const { layouts: { AppLayout }, ui: { PageHeader, Card, Button }, Inertia: { Head, useForm } } = window.Inventoros;
 const props = defineProps({ order: Object, items: Array, profile: Object, snapshot: Object, canIssue: Boolean, regionCode: String, supplyCountry: String, issueUrl: String, downloadUrl: String });
 const form = useForm({ confirmed: false, region_code: props.regionCode || '', supply_country: props.supplyCountry || '', items: Object.fromEntries(props.items.map(item => [item.id, { hsn_code: '', unit: 'NOS' }])) });
@@ -21,7 +21,7 @@ const form = useForm({ confirmed: false, region_code: props.regionCode || '', su
                 <p class="tb-help">{{ t('orderTaxSummary', { total: formatMoney(order.total, order.currency), tax: formatMoney(order.tax, order.currency) }) }}</p>
                 <div class="tb-grid">
                     <label class="tb-field">{{ t('supplyCountryCode') }}<input v-model="form.supply_country" class="tb-control" maxlength="2" @input="form.supply_country = form.supply_country.toUpperCase()" /></label>
-                    <label class="tb-field">{{ t('supplyRegionCode') }}<input v-model="form.region_code" class="tb-control" /></label>
+                    <label class="tb-field">{{ t('supplyRegionCode') }}<input v-model="form.region_code" class="tb-control" :list="profile.mode === 'pakistan_sales_tax' ? 'tb-supply-provinces' : null" /><datalist id="tb-supply-provinces"><option v-for="province in provinces" :key="province" :value="province" /></datalist></label>
                 </div>
                 <p v-if="profile.mode === 'india_gst'" class="tb-help">{{ t('domesticHelp') }}</p>
                 <p v-else-if="profile.mode === 'pakistan_sales_tax'" class="tb-help">{{ t('pakistanDomesticHelp') }}</p>

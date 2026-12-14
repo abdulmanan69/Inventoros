@@ -20,6 +20,7 @@ return [
     'supplyRegionCode' => 'Codice regione/stato del luogo di fornitura',
     'customerAddressPakistan' => 'Add the customer address before issuing a Pakistan sales tax invoice.',
     'pakistanOnly' => 'The Pakistan sales tax profile covers sales inside Pakistan. Exports need a separate profile.',
+    'taxMismatchPakistan' => 'This order records :recorded of tax, but :parts at :rate% comes to :expected. Set the tax rate on the order lines to :rate%. If further tax should not apply, add the registration number of the buyer to the customer first.',
     'hsCode' => 'Enter the HS code as 4 to 8 digits, for example 9018.3100.',
     'attributes' => [
         'issuer_ntn' => 'Supplier NTN',

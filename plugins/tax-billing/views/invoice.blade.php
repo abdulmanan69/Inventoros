@@ -81,6 +81,9 @@
         <tr><td>Shipping</td><td class="number">{{ $invoice['shipping'] }}</td></tr>
         <tr class="total"><td>{{ $pakistan ? 'Value including sales tax' : 'Total' }} {{ $invoice['currency'] }}</td><td class="number">{{ $invoice['total'] }}</td></tr>
     </table>
+    @if($invoice['total_words'] ?? '')
+        <p style="margin-top:14px"><strong>Amount in words:</strong> {{ $invoice['total_words'] }}</p>
+    @endif
     <p class="muted small">Tax registration details and tax treatment are supplied by the issuer. This document does not constitute a government e-invoice acknowledgement or a tax return.</p>
 </body>
 </html>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Inventoros\Plugins\TaxBilling;
 
+use App\Domains\Organizations\Models\Organization;
 use App\Services\SettingsService;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,32 @@ final class Profile
         $stored = json_decode((string) SettingsService::get(self::KEY, '{}', $organizationId), true);
 
         return array_replace(self::DEFAULTS, is_array($stored) ? $stored : []);
+    }
+
+    /**
+     * The profile for the settings form. A company that has saved nothing yet
+     * gets its own name and address filled in, and a company that works in
+     * rupees starts on the Pakistan profile. Nothing is stored until it saves.
+     */
+    public static function suggested(int $organizationId): array
+    {
+        $profile = self::get($organizationId);
+        if ($profile['issuer_name'] !== '' || $profile['country'] !== '') {
+            return $profile;
+        }
+        $organization = Organization::find($organizationId);
+        if (! $organization) {
+            return $profile;
+        }
+        $profile['issuer_name'] = (string) $organization->name;
+        $profile['issuer_address'] = implode("\n", array_filter([$organization->address,
+            implode(', ', array_filter([$organization->city, $organization->state, $organization->zip]))]));
+        if (strtoupper((string) $organization->currency) === 'PKR') {
+            $profile = array_replace($profile, ['mode' => 'pakistan_sales_tax', 'country' => 'PK', 'tax_id_label' => 'STRN',
+                'gst_rate' => '18', 'region_code' => (string) $organization->state]);
+        }
+
+        return $profile;
     }
 
     public static function validate(array $data): array

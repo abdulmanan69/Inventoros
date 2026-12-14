@@ -138,6 +138,8 @@ final class TaxBillingTest extends TestCase
         $snapshot = $this->issue($this->order('22.00', overrides: ['currency' => 'PKR']), ['region_code' => 'Punjab']);
         $this->assertSame(['Sales Tax', 'Further Tax'], array_column($snapshot['components'], 'label'));
         $this->assertSame(['18.00', '4.00'], array_column($snapshot['components'], 'amount'));
+        $this->assertSame('Rupees One Hundred Twenty Two Only', $snapshot['total_words']);
+        $this->assertSame('Rupees Twelve Lakh Thirty Four Thousand Five Hundred Sixty Seven and Paisa Fifty Only', \Inventoros\Plugins\TaxBilling\Words::rupees('1234567.50'));
 
         $customer = Customer::create(['organization_id' => $this->admin->organization_id, 'name' => 'Registered Buyer',
             'tax_id' => '7654321-0', 'billing_address' => '5 Mall Road', 'billing_city' => 'Lahore']);
