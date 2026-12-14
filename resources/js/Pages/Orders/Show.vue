@@ -21,7 +21,7 @@ import { formatTaxRate } from '@/lib/lineTax';
 import { invoiceState } from '@/lib/invoiceState';
 import { approvalStatusLabel, approvalStatusVariant, orderSourceLabel, orderStatusLabel, orderStatusVariant } from '@/lib/orderLabels';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeft, Pencil, Download, Eye, Undo2, Trash2, X, AlertTriangle, PackageOpen, Mail, Plus, RotateCcw, Wallet, ClipboardList, CalendarClock } from '@lucide/vue';
+import { ArrowLeft, Pencil, Download, Eye, Undo2, Trash2, X, AlertTriangle, PackageOpen, Mail, Plus, RotateCcw, Wallet, ClipboardList, CalendarClock, Printer } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const statusText = (status) => orderStatusLabel(status, { t, te });
@@ -233,6 +233,18 @@ const formatOrderDate = (date, long = false) =>
                 >
                     <Eye :size="14" />
                     {{ t('orders.show.previewInvoice') }}
+                </Button>
+                <!-- The counter slip, for a reprint after the sale -->
+                <Button
+                    v-if="hasPermission('view_orders')"
+                    variant="secondary"
+                    size="sm"
+                    as="a"
+                    :href="route('counter.receipt', order.id)"
+                    target="_blank"
+                >
+                    <Printer :size="14" />
+                    {{ t('counter.printReceipt') }}
                 </Button>
                 <Button
                     v-if="hasPermission('edit_orders')"
