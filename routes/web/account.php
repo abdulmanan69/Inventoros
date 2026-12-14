@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\OrganizationInvitationController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Import\ImportExportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\ProfileController;
@@ -66,6 +67,14 @@ Route::prefix('notifications')->name('notifications.')->group(function () {
     Route::post('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-read');
     Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('destroy');
     Route::delete('/clear/read', [NotificationController::class, 'clearRead'])->name('clear-read');
+});
+
+// Push notifications to the user's own phone or browser
+Route::prefix('push')->name('push.')->group(function () {
+    Route::get('/key', [PushSubscriptionController::class, 'key'])->name('key');
+    Route::get('/latest', [PushSubscriptionController::class, 'latest'])->name('latest');
+    Route::post('/subscribe', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('subscribe');
+    Route::post('/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('unsubscribe');
 });
 
 // Import/Export - Permission based

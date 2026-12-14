@@ -6,6 +6,7 @@ namespace App\Domains\Notifications\Models;
 
 use App\Domains\Organizations\Models\Organization;
 use App\Domains\Organizations\Models\User;
+use App\Jobs\SendWebPushJob;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -29,6 +30,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Notification extends Model
 {
+    /**
+     * A new notification also wakes the user's phone or browser, when they
+     * turned push on for it. Queued, and only once the write is committed.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Notification $notification): void {
+            try {
+                if (PushSubscription::query()->where('user_id', $notification->user_id)->exists()) {
+                    SendWebPushJob::dispatch((int) $notification->id)->afterCommit();
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
+
     protected $fillable = [
         'organization_id',
         'user_id',

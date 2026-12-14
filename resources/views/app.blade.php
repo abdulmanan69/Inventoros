@@ -22,6 +22,11 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ $iconUrl('images/brand/favicon-16.png') }}">
         <link rel="apple-touch-icon" href="{{ $iconUrl('apple-touch-icon.png') }}">
         <meta name="theme-color" content="#1e4496">
+        <!-- Installable on a phone's home screen -->
+        <link rel="manifest" href="{{ $iconUrl('manifest.webmanifest') }}">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'Inventoros') }}">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
         <!-- Link previews (WhatsApp, Slack, LinkedIn, X). Fixed text only:
              nothing from the page itself, which sits behind the sign-in. -->

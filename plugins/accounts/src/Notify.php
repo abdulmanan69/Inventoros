@@ -43,11 +43,16 @@ final class Notify
             $words = ['cash' => 'cash', 'card' => 'card', 'bank_transfer' => 'bank transfer', 'cheque' => 'cheque'][$method] ?? 'other';
             $money = trim((string) ($order->currency ?? '').' '.number_format($amount, 2));
             $refund = $type === 'refund';
+            // As it stands now, after this payment.
+            $paidNow = DB::table('orders')->where('id', $payment->order_id)->value('amount_paid');
 
             self::write($organizationId, app(ActiveOrganization::class)->membersIn($organizationId, 'view_payments'), 'order_notifications',
                 $refund ? 'payment_refunded' : 'payment_received',
                 ($refund ? 'Refund paid: ' : 'Payment received: ').$money,
-                "{$number}".($customer !== '' ? " ({$customer})" : '').", by {$words}".($by ? ", recorded by {$by}" : '').'.',
+                ($refund ? 'Paid back on' : 'Received on')." order {$number}".($customer !== '' ? " from {$customer}" : '').", by {$words}"
+                .($payment->reference ? " (reference {$payment->reference})" : '').($by ? ", recorded by {$by}" : '').'. '
+                .'Order total '.trim(($order->currency ?? '').' '.number_format((float) ($order->total ?? 0), 2))
+                .', paid so far '.number_format((float) ($paidNow ?? 0), 2).', still to collect '.number_format(max(0, (float) ($order->total ?? 0) - (float) ($paidNow ?? 0)), 2).'.',
                 '/orders/'.$payment->order_id, $actor instanceof User ? (int) $actor->id : null, 'normal',
                 ['order_id' => (int) $payment->order_id, 'payment_id' => (int) ($payment->id ?? 0)]);
         });
@@ -63,8 +68,12 @@ final class Notify
             }
             self::write($organizationId, app(ActiveOrganization::class)->membersIn($organizationId, 'accounts.view'), 'system_notifications',
                 'cheque_bounced', "Cheque {$cheque->cheque_no} came back unpaid",
-                number_format((float) $cheque->amount, 2).($cheque->party_name ? " from/to {$cheque->party_name}" : '')
-                .'. The amount is back on the party\'s balance.',
+                'Cheque '.$cheque->cheque_no.($cheque->bank_name ? " ({$cheque->bank_name})" : '').' for '.number_format((float) $cheque->amount, 2)
+                .($cheque->party_name ? ($cheque->direction === 'received' ? " from {$cheque->party_name}" : " to {$cheque->party_name}") : '')
+                .', dated '.date('j M Y', strtotime((string) $cheque->cheque_date)).', was returned unpaid by the bank. '
+                .($cheque->direction === 'received'
+                    ? 'The amount is owed by the customer again: call them for a new cheque or another way to pay.'
+                    : 'The amount is owed to the supplier again: fund the account and issue a new cheque.'),
                 '/p/accounts#cheques', $actorId, 'high', ['cheque_id' => $chequeId]);
         });
     }
@@ -90,9 +99,15 @@ final class Notify
                 if (! Cache::add("accounts.cheques-due.{$organizationId}.{$today}", true, now()->addDays(2))) {
                     continue;
                 }
+                $list = DB::table('acc_cheques')->where('organization_id', $organizationId)->where('status', 'pending')
+                    ->whereDate('cheque_date', '<=', $today)->orderBy('cheque_date')->limit(5)->get()
+                    ->map(fn ($cheque) => "{$cheque->cheque_no} ".($cheque->direction === 'received' ? 'from' : 'to').' '.($cheque->party_name ?: 'unnamed')
+                        .' '.number_format((float) $cheque->amount, 2).' ('.date('j M', strtotime((string) $cheque->cheque_date)).')')->implode('; ');
                 self::write($organizationId, app(ActiveOrganization::class)->membersIn($organizationId, 'accounts.view'), 'system_notifications',
                     'cheques_due', (int) $row->cheques === 1 ? '1 cheque is due' : "{$row->cheques} cheques are due",
-                    'Worth '.number_format((float) $row->amount, 2).' in all, dated today or earlier and still pending. Clear them, or mark the ones that came back.',
+                    'Worth '.number_format((float) $row->amount, 2).' in all, dated today or earlier and still pending: '.$list
+                    .((int) $row->cheques > 5 ? ' and '.((int) $row->cheques - 5).' more' : '')
+                    .'. Deposit the ones received and mark them cleared; mark any that came back as bounced.',
                     '/p/accounts#cheques', null, 'high', ['cheques' => (int) $row->cheques]);
             }
         });

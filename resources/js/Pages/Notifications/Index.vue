@@ -5,6 +5,7 @@ import PageHeader from '@/Components/ui/PageHeader.vue';
 import Card from '@/Components/ui/Card.vue';
 import Button from '@/Components/ui/Button.vue';
 import Badge from '@/Components/ui/Badge.vue';
+import PushToggle from '@/Components/PushToggle.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -165,6 +166,8 @@ const currentFilterMatches = (filter) => props.currentFilter === filter;
         <p v-if="actionError" role="alert" class="mt-4 rounded-lg border border-status-danger/20 bg-status-danger-soft px-4 py-3 text-sm text-status-danger">
             {{ t(actionError) }}
         </p>
+
+        <PushToggle />
 
         <!-- Stats Cards -->
         <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">

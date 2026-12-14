@@ -1,0 +1,20 @@
+{
+    "name": "AdrewStock",
+    "short_name": "AdrewStock",
+    "description": "Stock, orders, purchasing and accounts in one place.",
+    "id": "/",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#0b1220",
+    "theme_color": "#1e4496",
+    "icons": [
+        { "src": "/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ],
+    "shortcuts": [
+        { "name": "Orders", "url": "/orders" },
+        { "name": "Notifications", "url": "/notifications" }
+    ]
+}

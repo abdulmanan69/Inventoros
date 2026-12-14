@@ -1616,6 +1616,17 @@
     }
   },
   "notifications": {
+    "push": {
+      "title": "Notifications on this device",
+      "off": "Get a notification on this phone or computer as soon as something needs you, even when the app is closed.",
+      "on": "On. This device is told as soon as something needs you, even when the app is closed.",
+      "blocked": "Notifications are blocked for this site. Allow them in the browser's site settings, then come back here.",
+      "unsupported": "This browser cannot show notifications from a website. Use Chrome, Edge, Firefox or Safari.",
+      "homeScreen": "On an iPhone or iPad, first add the app to the home screen: tap Share, then \"Add to Home Screen\". Open it from there and turn notifications on.",
+      "failed": "Notifications could not be turned on. Check the connection and try again.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off"
+    },
     "title": "Meldingen",
     "subtitle": "Beheer uw meldingen en waarschuwingen",
     "markAllRead": "Alles als gelezen markeren",

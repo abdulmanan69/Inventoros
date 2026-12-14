@@ -58,7 +58,7 @@
                 <span style="color: #6b7280; font-size: 14px;">Total:</span>
             </td>
             <td width="50%" style="padding: 8px 0; text-align: right;">
-                <strong style="color: #111827; font-size: 14px;">${{ number_format($order->total ?? 0, 2) }}</strong>
+                <strong style="color: #111827; font-size: 14px;">{{ trim(($order->currency ?? '').' '.number_format((float) ($order->total ?? 0), 2)) }}</strong>
             </td>
         </tr>
         <tr>
@@ -70,6 +70,8 @@
             </td>
         </tr>
     </table>
+
+    @include('emails.partials.order-facts', ['order' => $order ?? null])
 
     {{-- HOOK: Additional actions --}}
     {!! apply_filters('email_additional_actions', '', 'order_approval', $order) !!}

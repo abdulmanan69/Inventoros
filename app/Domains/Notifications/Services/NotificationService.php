@@ -131,6 +131,38 @@ final class NotificationService
      * @param  string  $notificationType  The notification type to check
      * @return bool True if user should receive this notification type
      */
+    /** Who the order is for and what it is worth, for a message that stands on its own. */
+    private static function orderFacts(Order $order): string
+    {
+        $items = (int) $order->items()->sum('quantity');
+        $total = trim(($order->currency ?? '').' '.number_format((float) $order->total, 2));
+
+        return 'for '.($order->customer_name ?: 'a walk-in customer')." ({$items} item(s), {$total})";
+    }
+
+    /** What is paid and what is still owed on the order. */
+    private static function paymentFacts(Order $order): string
+    {
+        if (! $order->isPaymentTracked()) {
+            return '';
+        }
+        $currency = (string) ($order->currency ?? '');
+        $paid = trim($currency.' '.number_format((float) $order->amount_paid, 2));
+        $due = (float) $order->balanceDue();
+
+        return $due > 0
+            ? "Paid so far: {$paid}. Still to collect: ".trim($currency.' '.number_format($due, 2)).'.'
+            : "Paid in full ({$paid}).";
+    }
+
+    /** " by Name" when a signed-in user caused the event. */
+    private static function byActor(): string
+    {
+        $name = auth()->user()?->name;
+
+        return $name ? " by {$name}" : '';
+    }
+
     /** The signed-in user caused the event: they already know. */
     private static function isActor(User $user): bool
     {
@@ -310,7 +342,8 @@ final class NotificationService
                 'user_id' => $user->id,
                 'type' => 'low_stock',
                 'title' => 'Low Stock Alert',
-                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is running low. Current stock: {$onHand}, Minimum: {$product->min_stock}",
+                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is running low: {$onHand} on hand, minimum {$product->min_stock}. "
+                    .'Short by '.max(0, (int) $product->min_stock - (int) $onHand).'. Raise a purchase order or move stock in before it runs out.',
                 'data' => [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
@@ -369,8 +402,8 @@ final class NotificationService
                 'type' => $type,
                 'title' => $type === 'out_of_stock' ? 'Out of Stock Alert' : 'Low Stock Alert',
                 'message' => $type === 'out_of_stock'
-                    ? "Variant '{$label}' (SKU: {$sku}) is now out of stock!"
-                    : "Variant '{$label}' (SKU: {$sku}) is running low. Current stock: {$variant->stock}, Minimum: {$variant->min_stock}",
+                    ? "Variant '{$label}' (SKU: {$sku}) is now out of stock. It cannot be sold or picked until stock arrives. Minimum to keep: {$variant->min_stock}."
+                    : "Variant '{$label}' (SKU: {$sku}) is running low: {$variant->stock} on hand, minimum {$variant->min_stock}. Reorder before it runs out.",
                 'data' => [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
@@ -416,7 +449,8 @@ final class NotificationService
                 'user_id' => $user->id,
                 'type' => 'warehouse_low_stock',
                 'title' => 'Low Stock in '.$warehouse->name,
-                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is running low in {$warehouse->name}. On hand there: {$onHand}, Minimum: {$minimum}",
+                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is running low in {$warehouse->name}: {$onHand} on hand there, minimum {$minimum}. "
+                    .'Transfer stock from another warehouse or raise a purchase order.',
                 'data' => [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
@@ -453,7 +487,8 @@ final class NotificationService
                 'user_id' => $user->id,
                 'type' => 'out_of_stock',
                 'title' => 'Out of Stock Alert',
-                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is now out of stock!",
+                'message' => "Product '{$product->name}' (SKU: {$product->sku}) is now out of stock. It cannot be sold or picked until stock arrives. "
+                    ."Minimum to keep: {$product->min_stock}.",
                 'data' => [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
@@ -498,7 +533,7 @@ final class NotificationService
                 'user_id' => $user->id,
                 'type' => 'order_created',
                 'title' => 'New Order Created',
-                'message' => "Order #{$order->order_number} has been created by {$creatorName}",
+                'message' => "Order #{$order->order_number} ".self::orderFacts($order).". Created by {$creatorName}.",
                 'data' => [
                     'order_id' => $order->id,
                     'order_number' => $order->order_number,
@@ -536,7 +571,7 @@ final class NotificationService
             'user_id' => $order->created_by,
             'type' => 'order_status_updated',
             'title' => 'Order Status Updated',
-            'message' => "Order #{$order->order_number} status changed from {$oldStatusValue} to {$newStatusValue}",
+            'message' => "Order #{$order->order_number} ".self::orderFacts($order)." moved from {$oldStatusValue} to {$newStatusValue}".self::byActor().'.',
             'data' => [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
@@ -575,7 +610,8 @@ final class NotificationService
             'user_id' => $order->created_by,
             'type' => 'order_shipped',
             'title' => 'Order Shipped',
-            'message' => "Order #{$order->order_number} has been shipped to {$order->customer_name}",
+            'message' => "Order #{$order->order_number} ".self::orderFacts($order).' is on its way'.self::byActor().'.'
+                .($order->customer_address ? ' Going to: '.$order->customer_address.'.' : ''),
             'data' => [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
@@ -605,7 +641,7 @@ final class NotificationService
             'user_id' => $order->created_by,
             'type' => 'order_delivered',
             'title' => 'Order Delivered',
-            'message' => "Order #{$order->order_number} has been delivered successfully",
+            'message' => "Order #{$order->order_number} ".self::orderFacts($order).' was delivered'.self::byActor().'. '.self::paymentFacts($order),
             'data' => [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
@@ -641,7 +677,8 @@ final class NotificationService
             'user_id' => $order->created_by,
             'type' => 'order_'.$status,
             'title' => 'Order '.ucfirst($status),
-            'message' => "Order #{$order->order_number} has been {$status} by {$approverName}",
+            'message' => "Order #{$order->order_number} ".self::orderFacts($order)." has been {$status} by {$approverName}."
+                .($status === 'approved' ? ' It can now be picked and shipped.' : ' It will not be fulfilled as it stands.'),
             'data' => [
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,

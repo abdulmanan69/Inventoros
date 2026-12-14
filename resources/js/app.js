@@ -10,8 +10,17 @@ import { applyRegionalProp } from './lib/formatSettings';
 import { applyActiveOrganization, withOrganizationHeader } from './lib/activeOrganization';
 import { installControls, refreshDateFields } from './lib/controls';
 import { installPluginRuntime, loadPluginAssets, resolveRuntimePage } from './plugins/runtime';
+import { registerWorker, syncPush } from './lib/push';
 
 const appName = document.querySelector('meta[name="application-name"]')?.content || 'Inventoros';
+
+// The service worker that shows push notifications; a device with push on
+// keeps its subscription known to the server.
+if (typeof window !== 'undefined') {
+    window.addEventListener('load', () => registerWorker());
+    // Every page change, so the device follows whoever is signed in on it now.
+    router.on('navigate', (event) => syncPush(event.detail.page?.props?.auth?.user?.id));
+}
 
 // window.Inventoros: Vue plus the plugin SDK, for pre-built plugin bundles
 // that are imported at runtime (see ./plugins/runtime.js).
