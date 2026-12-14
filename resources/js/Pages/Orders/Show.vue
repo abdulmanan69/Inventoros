@@ -244,7 +244,7 @@ const formatOrderDate = (date, long = false) =>
                     target="_blank"
                 >
                     <Printer :size="14" />
-                    {{ t('counter.printReceipt') }}
+                    {{ t('counter.printSlip') }}
                 </Button>
                 <Button
                     v-if="hasPermission('edit_orders')"

@@ -4520,6 +4520,7 @@
     "saved": "Sale {number} saved",
     "savedTotal": "Total {total}",
     "printAgain": "Print receipt again",
+    "printSlip": "Print receipt",
     "viewOrder": "View order",
     "receipt": "Receipt"
   }
