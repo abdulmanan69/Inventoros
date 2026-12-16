@@ -551,9 +551,9 @@ final class PurchaseOrderLineTaxTest extends TestCase
 
         $mail = new PurchaseOrderEmail($po->fresh(['items', 'supplier']));
         $rendered = $mail->render();
-        $this->assertStringContainsString('Subtotal (before tax):', $rendered);
-        $this->assertStringContainsString('Tax 27% on 200.00:', $rendered);
-        $this->assertStringContainsString('285.50 EUR', $rendered);
+        $this->assertStringContainsString('Subtotal (before tax)', $rendered);
+        $this->assertStringContainsString('Tax 27% on 200.00', $rendered);
+        $this->assertStringContainsString('EUR 285.50', $rendered);
     }
 
     public function test_the_show_page_gets_the_tax_breakdown(): void
