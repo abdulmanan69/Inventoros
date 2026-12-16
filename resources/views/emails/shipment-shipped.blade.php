@@ -1,58 +1,39 @@
 @extends('emails.layout')
 
 @section('content')
-    <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 22px; font-weight: 600;">
-        Your order is on its way
-    </h2>
+    @include('emails.partials.heading', ['text' => 'Your order is on its way'])
 
-    <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+    <p style="margin: 0 0 16px 0; color: #3f3f46; font-size: 15px; line-height: 24px;">
         Hello{{ $order->customer_name ? ' '.$order->customer_name : '' }},
     </p>
 
-    <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
-        Good news: {{ $brandName }} has shipped items from order <strong>#{{ $order->order_number }}</strong>.
+    <p style="margin: 0 0 16px 0; color: #3f3f46; font-size: 15px; line-height: 24px;">
+        {{ $brandName }} has shipped items from order <strong style="color: #18181b; font-weight: 600;">#{{ $order->order_number }}</strong>.
     </p>
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin: 20px 0; border-top: 1px solid #e5e7eb; padding-top: 20px;">
-        @if($carrierLabel !== '')
-            <tr>
-                <td width="50%" style="padding: 8px 0;"><span style="color: #6b7280; font-size: 14px;">Carrier:</span></td>
-                <td width="50%" style="padding: 8px 0; text-align: right;"><strong style="color: #111827; font-size: 14px;">{{ $carrierLabel }}</strong></td>
-            </tr>
-        @endif
-        @if($shipment->tracking_number)
-            <tr>
-                <td width="50%" style="padding: 8px 0;"><span style="color: #6b7280; font-size: 14px;">Tracking number:</span></td>
-                <td width="50%" style="padding: 8px 0; text-align: right;"><strong style="color: #111827; font-size: 14px;">{{ $shipment->tracking_number }}</strong></td>
-            </tr>
-        @endif
-    </table>
+    @if($carrierLabel !== '' || $shipment->tracking_number)
+        @include('emails.partials.rows-open')
+            @if($carrierLabel !== '')
+                @include('emails.partials.row', ['label' => 'Carrier', 'value' => $carrierLabel])
+            @endif
+            @if($shipment->tracking_number)
+                @include('emails.partials.row', ['label' => 'Tracking number', 'value' => $shipment->tracking_number, 'strong' => true])
+            @endif
+        </table>
+    @endif
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin: 20px 0;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 24px 0 0 0;">
         <tr>
-            <td style="padding: 0 0 8px 0; color: #6b7280; font-size: 14px;">In this shipment:</td>
+            <td style="padding: 0 0 6px 0; border-bottom: 1px solid #e4e4e7; color: #71717a; font-size: 13px; line-height: 20px;">In this shipment</td>
         </tr>
         @foreach($shipment->items as $item)
             <tr>
-                <td style="padding: 4px 0; color: #111827; font-size: 14px;">{{ $item->quantity }} x {{ $item->orderItem?->product_name }}</td>
+                <td style="padding: 8px 0; border-bottom: 1px solid #e4e4e7; color: #18181b; font-size: 14px; line-height: 20px;">{{ $item->quantity }} x {{ $item->orderItem?->product_name }}</td>
             </tr>
         @endforeach
     </table>
 
     @if($shipment->tracking_url)
-        <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 30px;">
-            <tr>
-                <td align="center">
-                    <a href="{{ $shipment->tracking_url }}" style="display: inline-block; padding: 14px 32px; background-color: #667eea; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">
-                        Track your package
-                    </a>
-                </td>
-            </tr>
-            <tr>
-                <td align="center" style="padding-top: 12px; color: #6b7280; font-size: 12px; word-break: break-all;">
-                    {{ $shipment->tracking_url }}
-                </td>
-            </tr>
-        </table>
+        @include('emails.partials.button', ['url' => $shipment->tracking_url, 'label' => 'Track your package', 'showUrl' => true])
     @endif
 @endsection

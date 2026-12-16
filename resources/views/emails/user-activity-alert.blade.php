@@ -13,11 +13,9 @@
         };
     @endphp
 
-    <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 22px; font-weight: 600;">
-        {{ $heading }}
-    </h2>
+    @include('emails.partials.heading', ['text' => $heading])
 
-    <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+    <p style="margin: 0 0 16px 0; color: #3f3f46; font-size: 15px; line-height: 24px;">
         Hi {{ $recipient_name ?? 'there' }},
         @if($alertType === \App\Domains\Organizations\Services\UserActivityAlertService::TYPE_USER_CREATED)
             {{ $actor_name ?? 'An administrator' }} added a new user to your organization.
@@ -34,49 +32,39 @@
         @endif
     </p>
 
-    @if($alertType === \App\Domains\Organizations\Services\UserActivityAlertService::TYPE_USERS_IMPORTED)
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 6px; margin: 20px 0;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 24px 0;">
         <tr>
-            <td style="padding: 20px;">
-                @foreach(($imported_users ?? []) as $imported)
-                    <span style="color: #111827; font-size: 14px; display: block; margin-bottom: 4px;">
-                        <strong>{{ $imported['name'] }}</strong> &lt;{{ $imported['email'] }}&gt;
-                        <span style="color: #6b7280; font-size: 13px;">({{ ucfirst($imported['role']) }})</span>
-                    </span>
-                @endforeach
-                @if(($unlisted_count ?? 0) > 0)
-                    <span style="color: #6b7280; font-size: 13px; display: block; margin-top: 6px;">and {{ $unlisted_count }} more</span>
+            <td bgcolor="#fafafa" style="padding: 16px 20px; background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px;">
+                @if($isWarning)
+                    <span style="display: block; margin-bottom: 4px; color: #b45309; font-size: 13px; line-height: 20px; font-weight: 600;">Needs a look</span>
+                @endif
+                @if($alertType === \App\Domains\Organizations\Services\UserActivityAlertService::TYPE_USERS_IMPORTED)
+                    @foreach(($imported_users ?? []) as $imported)
+                        <span style="display: block; color: #18181b; font-size: 14px; line-height: 22px;">
+                            <strong style="font-weight: 600;">{{ $imported['name'] }}</strong> &lt;{{ $imported['email'] }}&gt;
+                            <span style="color: #71717a; font-size: 13px;">({{ ucfirst($imported['role']) }})</span>
+                        </span>
+                    @endforeach
+                    @if(($unlisted_count ?? 0) > 0)
+                        <span style="display: block; margin-top: 4px; color: #71717a; font-size: 13px; line-height: 20px;">and {{ $unlisted_count }} more</span>
+                    @endif
+                @else
+                    <strong style="display: block; color: #18181b; font-size: 15px; line-height: 22px; font-weight: 600;">{{ $subject_name ?? 'Unknown user' }}</strong>
+                    <span style="display: block; color: #3f3f46; font-size: 14px; line-height: 22px;">{{ $subject_email ?? '' }}</span>
+                    @if(!empty($subject_role))
+                        <span style="display: block; margin-top: 4px; color: #71717a; font-size: 13px; line-height: 20px;">Role: {{ ucfirst($subject_role) }}</span>
+                    @endif
                 @endif
                 @if(!empty($ip_address))
-                    <span style="color: #6b7280; font-size: 13px; display: block; margin-top: 6px;">IP address: {{ $ip_address }}</span>
+                    <span style="display: block; margin-top: 4px; color: #71717a; font-size: 13px; line-height: 20px;">IP address: {{ $ip_address }}</span>
                 @endif
             </td>
         </tr>
     </table>
-    @else
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: {{ $isWarning ? '#fef3c7' : '#eff6ff' }}; border-left: 4px solid {{ $isWarning ? '#f59e0b' : '#3b82f6' }}; border-radius: 6px; margin: 20px 0;">
-        <tr>
-            <td style="padding: 20px;">
-                <strong style="color: #111827; font-size: 16px; display: block; margin-bottom: 6px;">{{ $subject_name ?? 'Unknown user' }}</strong>
-                <span style="color: #374151; font-size: 14px; display: block;">{{ $subject_email ?? '' }}</span>
-                @if(!empty($subject_role))
-                    <span style="color: #6b7280; font-size: 13px; display: block; margin-top: 6px;">Role: {{ ucfirst($subject_role) }}</span>
-                @endif
-                @if(!empty($ip_address))
-                    <span style="color: #6b7280; font-size: 13px; display: block; margin-top: 6px;">IP address: {{ $ip_address }}</span>
-                @endif
-            </td>
-        </tr>
-    </table>
-    @endif
 
     @if(!empty($url))
-        <p style="margin: 20px 0;">
-            <a href="{{ $url }}" style="display: inline-block; padding: 10px 18px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600;">Review security activity</a>
-        </p>
+        @include('emails.partials.button', ['url' => $url, 'label' => 'Review security activity'])
     @endif
 
-    <p style="margin: 30px 0 0 0; color: #6b7280; font-size: 13px; line-height: 1.5; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-        You receive these alerts because user activity alerts are turned on in your notification preferences.
-    </p>
+    @include('emails.partials.note', ['text' => 'You receive these alerts because user activity alerts are turned on in your notification preferences.'])
 @endsection

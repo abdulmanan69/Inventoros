@@ -10,17 +10,20 @@
             default => 'Approval needed: '.($item['title'] ?? 'request'),
         };
         $accent = match ($kind) {
-            'approved' => '#10b981',
-            'rejected' => '#ef4444',
-            default => '#f59e0b',
+            'approved' => '#15803d',
+            'rejected' => '#b91c1c',
+            default => '#b45309',
+        };
+        $state = match ($kind) {
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+            default => 'Waiting for approval',
         };
     @endphp
 
-    <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 22px; font-weight: 600;">
-        {{ $heading }}
-    </h2>
+    @include('emails.partials.heading', ['text' => $heading])
 
-    <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
+    <p style="margin: 0 0 16px 0; color: #3f3f46; font-size: 15px; line-height: 24px;">
         @if($kind === 'requested')
             {{ $actor }} asked for approval of {{ $item['title'] ?? 'a request' }}.
         @else
@@ -28,27 +31,20 @@
         @endif
     </p>
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="border-left: 4px solid {{ $accent }}; background-color: #f9fafb; border-radius: 6px; margin: 20px 0;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 24px 0;">
         <tr>
-            <td style="padding: 20px;">
-                <strong style="color: #111827; font-size: 15px; display: block; margin-bottom: 6px;">{{ $item['reference'] ?? '' }}</strong>
-                <span style="color: #374151; font-size: 14px;">{{ $item['summary'] ?? '' }}</span>
+            <td bgcolor="#fafafa" style="padding: 16px 20px; background-color: #fafafa; border: 1px solid #e4e4e7; border-radius: 6px;">
+                <span style="display: block; color: {{ $accent }}; font-size: 13px; line-height: 20px; font-weight: 600;">{{ $state }}</span>
+                <strong style="display: block; margin-top: 4px; color: #18181b; font-size: 15px; line-height: 22px; font-weight: 600;">{{ $item['reference'] ?? '' }}</strong>
+                <span style="display: block; color: #3f3f46; font-size: 14px; line-height: 22px;">{{ $item['summary'] ?? '' }}</span>
                 @if(! empty($notes))
-                    <p style="margin: 12px 0 0 0; color: #374151; font-size: 14px; line-height: 1.5;">
-                        <strong>Notes:</strong> {{ $notes }}
+                    <p style="margin: 12px 0 0 0; color: #3f3f46; font-size: 14px; line-height: 22px;">
+                        <strong style="font-weight: 600;">Notes:</strong> {{ $notes }}
                     </p>
                 @endif
             </td>
         </tr>
     </table>
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 30px;">
-        <tr>
-            <td align="center">
-                <a href="{{ $notification_url ?? '#' }}" style="display: inline-block; padding: 14px 32px; background-color: #667eea; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">
-                    {{ $kind === 'requested' ? 'Review request' : 'View details' }}
-                </a>
-            </td>
-        </tr>
-    </table>
+    @include('emails.partials.button', ['url' => $notification_url ?? '#', 'label' => $kind === 'requested' ? 'Review request' : 'View details'])
 @endsection

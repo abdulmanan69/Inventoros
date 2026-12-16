@@ -4,43 +4,40 @@
     $factsMoney = static fn ($amount): string => trim($factsCurrency.' '.number_format((float) $amount, 2));
     $factsItems = $order?->items ?? collect();
     $factsTracked = $order && method_exists($order, 'isPaymentTracked') && $order->isPaymentTracked();
+    $factsEnd = app()->getLocale() === 'ar' ? 'left' : 'right';
+    $factsHead = 'padding: 0 0 6px 0; border-bottom: 1px solid #e4e4e7; color: #71717a; font-size: 13px; line-height: 20px; font-weight: 400;';
+    $factsCell = 'padding: 8px 0; border-bottom: 1px solid #e4e4e7; color: #18181b; font-size: 14px; line-height: 20px;';
+    $factsNum = 'text-align: '.$factsEnd.'; font-variant-numeric: tabular-nums; white-space: nowrap;';
 @endphp
 @if ($order)
     @if ($factsItems->isNotEmpty())
-        <table width="100%" cellpadding="0" cellspacing="0" style="margin: 10px 0 20px 0; border-top: 1px solid #e5e7eb;">
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 0 24px 0;">
             <tr>
-                <td style="padding: 12px 0 6px 0; color: #6b7280; font-size: 13px; font-weight: 600;">Items</td>
-                <td style="padding: 12px 0 6px 0; color: #6b7280; font-size: 13px; font-weight: 600; text-align: right;">Qty</td>
-                <td style="padding: 12px 0 6px 0; color: #6b7280; font-size: 13px; font-weight: 600; text-align: right;">Amount</td>
+                <td style="{{ $factsHead }}">Items</td>
+                <td width="56" style="{{ $factsHead }} {{ $factsNum }}">Qty</td>
+                <td width="130" style="{{ $factsHead }} {{ $factsNum }}">Amount</td>
             </tr>
             @foreach ($factsItems->take(25) as $factsItem)
                 <tr>
-                    <td style="padding: 6px 0; color: #111827; font-size: 14px;">{{ $factsItem->product_name }}@if ($factsItem->sku) <span style="color: #6b7280;">({{ $factsItem->sku }})</span>@endif</td>
-                    <td style="padding: 6px 0; color: #111827; font-size: 14px; text-align: right;">{{ (int) $factsItem->quantity }}</td>
-                    <td style="padding: 6px 0; color: #111827; font-size: 14px; text-align: right;">{{ $factsMoney($factsItem->subtotal ?? ((float) $factsItem->unit_price * (int) $factsItem->quantity)) }}</td>
+                    <td valign="top" style="{{ $factsCell }}">{{ $factsItem->product_name }}@if ($factsItem->sku) <span style="color: #71717a;">({{ $factsItem->sku }})</span>@endif</td>
+                    <td valign="top" style="{{ $factsCell }} {{ $factsNum }}">{{ (int) $factsItem->quantity }}</td>
+                    <td valign="top" style="{{ $factsCell }} {{ $factsNum }}">{{ $factsMoney($factsItem->subtotal ?? ((float) $factsItem->unit_price * (int) $factsItem->quantity)) }}</td>
                 </tr>
             @endforeach
             @if ($factsItems->count() > 25)
-                <tr><td colspan="3" style="padding: 6px 0; color: #6b7280; font-size: 13px;">and {{ $factsItems->count() - 25 }} more line(s)</td></tr>
+                <tr><td colspan="3" style="padding: 8px 0; color: #71717a; font-size: 13px; line-height: 20px;">and {{ $factsItems->count() - 25 }} more line(s)</td></tr>
             @endif
         </table>
     @endif
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 20px 0;">
-        @if ($order->customer_address)
-            <tr>
-                <td width="40%" style="padding: 6px 0; color: #6b7280; font-size: 14px;">Deliver to:</td>
-                <td width="60%" style="padding: 6px 0; color: #111827; font-size: 14px; text-align: right;">{{ $order->customer_address }}</td>
-            </tr>
-        @endif
-        @if ($factsTracked)
-            <tr>
-                <td width="40%" style="padding: 6px 0; color: #6b7280; font-size: 14px;">Paid so far:</td>
-                <td width="60%" style="padding: 6px 0; color: #111827; font-size: 14px; text-align: right;">{{ $factsMoney($order->amount_paid ?? 0) }}</td>
-            </tr>
-            <tr>
-                <td width="40%" style="padding: 6px 0; color: #6b7280; font-size: 14px;">Still to collect:</td>
-                <td width="60%" style="padding: 6px 0; font-size: 14px; text-align: right;"><strong style="color: #111827;">{{ $factsMoney($order->balanceDue()) }}</strong></td>
-            </tr>
-        @endif
-    </table>
+    @if ($order->customer_address || $factsTracked)
+        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 0 24px 0; border-top: 1px solid #e4e4e7;">
+            @if ($order->customer_address)
+                @include('emails.partials.row', ['label' => 'Deliver to', 'value' => $order->customer_address])
+            @endif
+            @if ($factsTracked)
+                @include('emails.partials.row', ['label' => 'Paid so far', 'value' => $factsMoney($order->amount_paid ?? 0)])
+                @include('emails.partials.row', ['label' => 'Still to collect', 'value' => $factsMoney($order->balanceDue()), 'strong' => true])
+            @endif
+        </table>
+    @endif
 @endif

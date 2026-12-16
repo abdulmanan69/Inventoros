@@ -2,73 +2,31 @@
 
 @section('content')
     @php
+        $approvalLabel = ucfirst($approvalStatusValue ?? 'pending');
         $isApproved = ($approvalStatusValue ?? 'pending') === 'approved';
-        $icon = $isApproved ? '✅' : '❌';
-        $statusColor = $isApproved ? '#10b981' : '#ef4444';
-        $statusBgColor = $isApproved ? '#d1fae5' : '#fee2e2';
+        $statusColor = $isApproved ? '#15803d' : '#b91c1c';
+        $reviewer = optional($order->approver)->name ?? 'System';
     @endphp
 
-    <h2 style="margin: 0 0 20px 0; color: #111827; font-size: 22px; font-weight: 600;">
-        {{ $icon }} Order {{ ucfirst($approvalStatusValue ?? 'pending') }}
-    </h2>
+    @include('emails.partials.heading', ['text' => 'Order '.$approvalLabel])
 
-    <p style="margin: 0 0 20px 0; color: #374151; font-size: 16px; line-height: 1.6;">
-        Your order <strong>#{{ $order->order_number ?? 'N/A' }}</strong> has been
-        <strong style="color: {{ $statusColor }};">{{ $approvalStatusValue ?? 'pending' }}</strong>
-        by {{ optional($order->approver)->name ?? 'System' }}.
+    <p style="margin: 0 0 16px 0; color: #3f3f46; font-size: 15px; line-height: 24px;">
+        Your order <strong style="color: #18181b; font-weight: 600;">#{{ $order->order_number ?? 'N/A' }}</strong> has been
+        <strong style="color: {{ $statusColor }}; font-weight: 600;">{{ $approvalStatusValue ?? 'pending' }}</strong>
+        by {{ $reviewer }}.
     </p>
 
-    <!-- Status Box -->
-    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: {{ $statusBgColor }}; border-left: 4px solid {{ $statusColor }}; border-radius: 6px; margin: 20px 0;">
-        <tr>
-            <td style="padding: 20px;">
-                <strong style="color: {{ $statusColor }}; font-size: 16px; display: block; margin-bottom: 10px;">
-                    Status: {{ ucfirst($approvalStatusValue ?? 'pending') }}
-                </strong>
-
-                @if($order->approval_notes ?? '')
-                    <p style="margin: 10px 0 0 0; color: #374151; font-size: 14px; line-height: 1.5;">
-                        <strong>Notes:</strong> {{ $order->approval_notes ?? '' }}
-                    </p>
-                @endif
-            </td>
-        </tr>
-    </table>
+    @if($order->approval_notes ?? '')
+        @include('emails.partials.quote', ['text' => 'Notes: '.$order->approval_notes])
+    @endif
 
     <!-- Order Details -->
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin: 20px 0; border-top: 1px solid #e5e7eb; padding-top: 20px;">
-        <tr>
-            <td width="50%" style="padding: 8px 0;">
-                <span style="color: #6b7280; font-size: 14px;">Order Number:</span>
-            </td>
-            <td width="50%" style="padding: 8px 0; text-align: right;">
-                <strong style="color: #111827; font-size: 14px;">#{{ $order->order_number ?? 'N/A' }}</strong>
-            </td>
-        </tr>
-        <tr>
-            <td width="50%" style="padding: 8px 0;">
-                <span style="color: #6b7280; font-size: 14px;">Customer:</span>
-            </td>
-            <td width="50%" style="padding: 8px 0; text-align: right;">
-                <strong style="color: #111827; font-size: 14px;">{{ $order->customer_name ?? 'Unknown' }}</strong>
-            </td>
-        </tr>
-        <tr>
-            <td width="50%" style="padding: 8px 0;">
-                <span style="color: #6b7280; font-size: 14px;">Total:</span>
-            </td>
-            <td width="50%" style="padding: 8px 0; text-align: right;">
-                <strong style="color: #111827; font-size: 14px;">{{ trim(($order->currency ?? '').' '.number_format((float) ($order->total ?? 0), 2)) }}</strong>
-            </td>
-        </tr>
-        <tr>
-            <td width="50%" style="padding: 8px 0;">
-                <span style="color: #6b7280; font-size: 14px;">{{ $isApproved ? 'Approved' : 'Reviewed' }} By:</span>
-            </td>
-            <td width="50%" style="padding: 8px 0; text-align: right;">
-                <strong style="color: #111827; font-size: 14px;">{{ optional($order->approver)->name ?? 'System' }}</strong>
-            </td>
-        </tr>
+    @include('emails.partials.rows-open')
+        @include('emails.partials.row', ['label' => 'Status', 'value' => $approvalLabel, 'strong' => true, 'color' => $statusColor])
+        @include('emails.partials.row', ['label' => 'Order number', 'value' => '#'.($order->order_number ?? 'N/A')])
+        @include('emails.partials.row', ['label' => 'Customer', 'value' => $order->customer_name ?? 'Unknown'])
+        @include('emails.partials.row', ['label' => 'Total', 'value' => trim(($order->currency ?? '').' '.number_format((float) ($order->total ?? 0), 2)), 'strong' => true])
+        @include('emails.partials.row', ['label' => $isApproved ? 'Approved by' : 'Reviewed by', 'value' => $reviewer])
     </table>
 
     @include('emails.partials.order-facts', ['order' => $order ?? null])
@@ -76,20 +34,9 @@
     {{-- HOOK: Additional actions --}}
     {!! apply_filters('email_additional_actions', '', 'order_approval', $order) !!}
 
-    <!-- Action Button -->
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 30px;">
-        <tr>
-            <td align="center">
-                <a href="{{ $notification_url ?? '#' }}" style="display: inline-block; padding: 14px 32px; background-color: #667eea; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">
-                    View Order Details
-                </a>
-            </td>
-        </tr>
-    </table>
+    @include('emails.partials.button', ['url' => $notification_url ?? '#', 'label' => 'View order'])
 
     @if($isApproved)
-        <p style="margin: 30px 0 0 0; color: #6b7280; font-size: 14px; line-height: 1.5; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-            🎉 Your order has been approved and will be processed shortly.
-        </p>
+        @include('emails.partials.note', ['text' => 'Your order has been approved and will be processed shortly.'])
     @endif
 @endsection
