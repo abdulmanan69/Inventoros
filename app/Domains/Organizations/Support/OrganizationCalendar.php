@@ -26,6 +26,12 @@ final class OrganizationCalendar
         return CarbonImmutable::now(self::timezone($organization))->startOfDay();
     }
 
+    /** Today's calendar day for an organization known only by its id. */
+    public static function todayOf(int $organizationId): CarbonImmutable
+    {
+        return self::today(Organization::query()->find($organizationId));
+    }
+
     /**
      * The moment a day (YYYY-MM-DD) starts in the organization's time zone,
      * in UTC, for comparing a timestamp such as created_at with that day.

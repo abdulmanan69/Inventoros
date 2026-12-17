@@ -112,7 +112,7 @@ class CounterController extends Controller
                 'customer_name' => $customer?->name ?? self::WALK_IN,
                 'customer_email' => $customer?->email,
                 'status' => OrderStatus::DELIVERED->value,
-                'order_date' => now()->toDateString(),
+                // No order_date: OrderService dates the sale on the organization's day.
                 'discount_type' => $validated['discount_type'] ?? null,
                 'discount_value' => $validated['discount_value'] ?? null,
                 'warehouse_id' => session('active_warehouse_id')

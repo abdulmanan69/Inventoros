@@ -12,6 +12,7 @@ use App\Domains\Currency\Support\Money;
 use App\Domains\Organizations\Models\Concerns\BelongsToOrganization;
 use App\Domains\Organizations\Models\Organization;
 use App\Domains\Organizations\Models\User;
+use App\Domains\Organizations\Support\OrganizationCalendar;
 use App\Domains\Platform\Concerns\LogsActivity;
 use App\Domains\Platform\Exceptions\InvalidStateException;
 use App\Domains\Platform\Support\SequenceNumber;
@@ -758,7 +759,9 @@ class PurchaseOrder extends Model
     {
         if ($this->isFullyReceived()) {
             $this->status = self::STATUS_RECEIVED;
-            $this->received_date = now();
+            // The day the goods came in where the organization is, not the
+            // server's UTC day: an evening receipt in New York is not tomorrow's.
+            $this->received_date = OrganizationCalendar::todayOf((int) $this->organization_id)->toDateString();
         } elseif ($this->isPartiallyReceived()) {
             $this->status = self::STATUS_PARTIAL;
         }

@@ -7,6 +7,7 @@ namespace App\Domains\Purchasing\Services;
 use App\Domains\Catalog\Models\Product;
 use App\Domains\Currency\Support\Money;
 use App\Domains\Organizations\Models\Organization;
+use App\Domains\Organizations\Support\OrganizationCalendar;
 use App\Domains\Platform\Models\ActivityLog;
 use App\Domains\Purchasing\Models\ProductSupplier;
 use App\Domains\Purchasing\Models\PurchaseOrder;
@@ -217,7 +218,7 @@ final class ReorderService
                 'po_number' => $poNumber,
                 'status' => PurchaseOrder::STATUS_DRAFT,
                 'currency' => $currency,
-                'order_date' => now(),
+                'order_date' => OrganizationCalendar::todayOf($organizationId)->toDateString(),
                 'subtotal' => 0,
                 'tax' => 0,
                 'shipping' => 0,

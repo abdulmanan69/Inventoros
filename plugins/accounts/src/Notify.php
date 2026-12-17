@@ -7,6 +7,7 @@ namespace Plugins\Accounts;
 use App\Domains\Notifications\Models\Notification;
 use App\Domains\Organizations\Models\User;
 use App\Domains\Organizations\Services\ActiveOrganization;
+use App\Domains\Organizations\Support\OrganizationCalendar;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -88,14 +89,20 @@ final class Notify
             if (! Schema::hasTable('acc_cheques')) {
                 return;
             }
-            $today = now()->toDateString();
-            $due = DB::table('acc_cheques')->where('status', 'pending')->whereDate('cheque_date', '<=', $today)
+            $organizationIds = DB::table('acc_cheques')->where('status', 'pending')
                 ->when($onlyOrganizationId !== null, fn ($q) => $q->where('organization_id', $onlyOrganizationId))
-                ->groupBy('organization_id')
-                ->selectRaw('organization_id, COUNT(*) as cheques, SUM(amount) as amount')->get();
+                ->distinct()->pluck('organization_id');
 
-            foreach ($due as $row) {
-                $organizationId = (int) $row->organization_id;
+            foreach ($organizationIds as $organizationId) {
+                $organizationId = (int) $organizationId;
+                // "Today" is the organization's day: a cheque dated today is
+                // due when that day starts there, not when it starts in UTC.
+                $today = OrganizationCalendar::todayOf($organizationId)->toDateString();
+                $row = DB::table('acc_cheques')->where('organization_id', $organizationId)->where('status', 'pending')
+                    ->whereDate('cheque_date', '<=', $today)->selectRaw('COUNT(*) as cheques, SUM(amount) as amount')->first();
+                if ($row === null || (int) $row->cheques === 0) {
+                    continue;
+                }
                 if (! Cache::add("accounts.cheques-due.{$organizationId}.{$today}", true, now()->addDays(2))) {
                     continue;
                 }

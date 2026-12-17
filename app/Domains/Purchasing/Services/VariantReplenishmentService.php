@@ -9,6 +9,7 @@ use App\Domains\Catalog\Models\ProductVariant;
 use App\Domains\Currency\Support\Money;
 use App\Domains\Organizations\Models\Organization;
 use App\Domains\Organizations\Models\User;
+use App\Domains\Organizations\Support\OrganizationCalendar;
 use App\Domains\Platform\Exceptions\InvalidStateException;
 use App\Domains\Platform\Models\ActivityLog;
 use App\Domains\Purchasing\Models\PurchaseOrder;
@@ -175,7 +176,7 @@ final class VariantReplenishmentService
                 }
                 $po = PurchaseOrder::create(['organization_id' => $locked->organization_id, 'supplier_id' => $supplier->id,
                     'created_by' => $actor->id, 'po_number' => $number, 'status' => PurchaseOrder::STATUS_DRAFT,
-                    'currency' => $locked->currency, 'order_date' => now(), 'subtotal' => $subtotal, 'tax' => 0, 'shipping' => 0, 'total' => $subtotal,
+                    'currency' => $locked->currency, 'order_date' => OrganizationCalendar::todayOf((int) $locked->organization_id)->toDateString(), 'subtotal' => $subtotal, 'tax' => 0, 'shipping' => 0, 'total' => $subtotal,
                     'notes' => 'Variant replenishment: '.$variant->sku.'; destination '.$warehouse->name]);
                 PurchaseOrderItem::create(['purchase_order_id' => $po->id, 'product_id' => $product->id, 'product_variant_id' => $variant->id,
                     'product_name' => $product->name.' ('.$variant->title.')', 'sku' => $variant->sku, 'supplier_sku' => $locked->supplier_sku,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugins\Dispatch;
 
+use App\Domains\Organizations\Support\OrganizationCalendar;
 use App\Domains\Platform\Exceptions\BusinessRuleException;
 use App\Domains\Sales\Enums\OrderStatus;
 use App\Domains\Sales\Models\Order;
@@ -68,7 +69,7 @@ final class Controller
                     ->where('organization_user.organization_id', $organizationId)
                     ->orderBy('users.name')->get(['users.id', 'users.name'])
                 : [],
-            'today' => now()->toDateString(),
+            'today' => OrganizationCalendar::todayOf($organizationId)->toDateString(),
         ]);
     }
 
