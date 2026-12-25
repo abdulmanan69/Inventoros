@@ -1,4 +1,6 @@
-var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: ee, Teleport: te, Text: ne, TrackOpTypes: re, Transition: ie, TransitionGroup: ae, TriggerOpTypes: oe, VueElement: se, __esModule: ce, assertNumber: le, callWithAsyncErrorHandling: ue, callWithErrorHandling: de, camelize: et, capitalize: tt, cloneVNode: nt, compatUtils: rt, compile: it, computed: at, createApp: ot, createBlock: d, createCommentVNode: f, createElementBlock: p, createElementVNode: m, createHydrationRenderer: st, createPropsRestProxy: ct, createRenderer: lt, createSSRApp: ut, createSlots: dt, createStaticVNode: en, createTextVNode: h, createVNode: g, customRef: tn, defineAsyncComponent: nn, defineComponent: rn, defineCustomElement: an, defineEmits: on, defineExpose: sn, defineModel: cn, defineOptions: ln, defineProps: un, defineSSRCustomElement: dn, defineSlots: er, devtools: tr, effect: nr, effectScope: rr, getCurrentInstance: ir, getCurrentScope: ar, getCurrentWatcher: or, getTransitionRawChildren: sr, guardReactiveProps: cr, h: lr, handleError: ur, hasInjectionContext: dr, hydrate: ei, hydrateOnIdle: ti, hydrateOnInteraction: ni, hydrateOnMediaQuery: ri, hydrateOnVisible: ii, initCustomFormatter: ai, initDirectivesForSSR: oi, inject: si, isMemoSame: ci, isProxy: li, isReactive: ui, isReadonly: di, isRef: ea, isRuntimeOnly: ta, isShallow: na, isVNode: ra, markRaw: ia, mergeDefaults: aa, mergeModels: oa, mergeProps: sa, nextTick: ca, nodeOps: la, normalizeClass: ua, normalizeProps: da, normalizeStyle: eo, onActivated: to, onBeforeMount: no, onBeforeUnmount: ro, onBeforeUpdate: io, onDeactivated: ao, onErrorCaptured: oo, onMounted: so, onRenderTracked: co, onRenderTriggered: lo, onScopeDispose: uo, onServerPrefetch: es, onUnmounted: ts, onUpdated: ns, onWatcherCleanup: rs, openBlock: _, patchProp: is, popScopeId: as, provide: os, proxyRefs: ss, pushScopeId: cs, queuePostFlushCb: ls, reactive: us, readonly: ds, ref: ec, registerRuntimeCompiler: tc, render: nc, renderList: v, renderSlot: rc, resolveComponent: ic, resolveDirective: ac, resolveDynamicComponent: oc, resolveFilter: sc, resolveTransitionHooks: cc, setBlockTracking: lc, setDevtoolsHook: uc, setTransitionHooks: dc, shallowReactive: el, shallowReadonly: tl, shallowRef: nl, ssrContextKey: rl, ssrUtils: il, stop: al, toDisplayString: y, toHandlerKey: ol, toHandlers: sl, toRaw: cl, toRef: ll, toRefs: ul, toValue: dl, transformVNodeArgs: eu, triggerRef: tu, unref: b, useAttrs: nu, useCssModule: ru, useCssVars: iu, useHost: au, useId: ou, useModel: su, useSSRContext: cu, useShadowRoot: lu, useSlots: uu, useTemplateRef: du, useTransitionState: ed, vModelCheckbox: x, vModelDynamic: td, vModelRadio: nd, vModelSelect: S, vModelText: C, vShow: rd, version: id, warn: ad, watch: od, watchEffect: sd, watchPostEffect: cd, watchSyncEffect: ld, withAsyncContext: ud, withCtx: w, withDefaults: dd, withDirectives: T, withKeys: ef, withMemo: tf, withModifiers: E, withScopeId: nf } = window.Inventoros.Vue, D = /* #__PURE__ */ Object.assign({
+var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, DeprecationTypes: r, EffectScope: i, ErrorCodes: a, ErrorTypeStrings: o, Fragment: s, KeepAlive: c, ReactiveEffect: l, Static: u, Suspense: ee, Teleport: te, Text: ne, TrackOpTypes: re, Transition: ie, TransitionGroup: ae, TriggerOpTypes: oe, VueElement: se, __esModule: ce, assertNumber: le, callWithAsyncErrorHandling: ue, callWithErrorHandling: de, camelize: et, capitalize: tt, cloneVNode: nt, compatUtils: rt, compile: it, computed: at, createApp: ot, createBlock: d, createCommentVNode: f, createElementBlock: p, createElementVNode: m, createHydrationRenderer: st, createPropsRestProxy: ct, createRenderer: lt, createSSRApp: ut, createSlots: dt, createStaticVNode: en, createTextVNode: h, createVNode: g, customRef: tn, defineAsyncComponent: nn, defineComponent: rn, defineCustomElement: an, defineEmits: on, defineExpose: sn, defineModel: cn, defineOptions: ln, defineProps: un, defineSSRCustomElement: dn, defineSlots: er, devtools: tr, effect: nr, effectScope: rr, getCurrentInstance: ir, getCurrentScope: ar, getCurrentWatcher: or, getTransitionRawChildren: sr, guardReactiveProps: cr, h: lr, handleError: ur, hasInjectionContext: dr, hydrate: ei, hydrateOnIdle: ti, hydrateOnInteraction: ni, hydrateOnMediaQuery: ri, hydrateOnVisible: ii, initCustomFormatter: ai, initDirectivesForSSR: oi, inject: si, isMemoSame: ci, isProxy: li, isReactive: ui, isReadonly: di, isRef: ea, isRuntimeOnly: ta, isShallow: na, isVNode: ra, markRaw: ia, mergeDefaults: aa, mergeModels: oa, mergeProps: sa, nextTick: ca, nodeOps: la, normalizeClass: ua, normalizeProps: da, normalizeStyle: eo, onActivated: to, onBeforeMount: no, onBeforeUnmount: ro, onBeforeUpdate: io, onDeactivated: ao, onErrorCaptured: oo, onMounted: so, onRenderTracked: co, onRenderTriggered: lo, onScopeDispose: uo, onServerPrefetch: es, onUnmounted: ts, onUpdated: ns, onWatcherCleanup: rs, openBlock: _, patchProp: is, popScopeId: as, provide: os, proxyRefs: ss, pushScopeId: cs, queuePostFlushCb: ls, reactive: us, readonly: ds, ref: ec, registerRuntimeCompiler: tc, render: nc, renderList: v, renderSlot: rc, resolveComponent: ic, resolveDirective: ac, resolveDynamicComponent: oc, resolveFilter: sc, resolveTransitionHooks: cc, setBlockTracking: lc, setDevtoolsHook: uc, setTransitionHooks: dc, shallowReactive: el, shallowReadonly: tl, shallowRef: nl, ssrContextKey: rl, ssrUtils: il, stop: al, toDisplayString: y, toHandlerKey: ol, toHandlers: sl, toRaw: cl, toRef: ll, toRefs: ul, toValue: dl, transformVNodeArgs: eu, triggerRef: tu, unref: b, useAttrs: nu, useCssModule: ru, useCssVars: iu, useHost: au, useId: ou, useModel: su, useSSRContext: cu, useShadowRoot: lu, useSlots: uu, useTemplateRef: du, useTransitionState: ed, vModelCheckbox: x, vModelDynamic: td, vModelRadio: nd, vModelSelect: S, vModelText: C, vShow: rd, version: id, warn: ad, watch: od, watchEffect: sd, watchPostEffect: cd, watchSyncEffect: ld, withAsyncContext: ud, withCtx: w, withDefaults: dd, withDirectives: T, withKeys: ef, withMemo: tf, withModifiers: E, withScopeId: nf } = window.Inventoros.Vue, 
+// plugins/tax-billing/ui/src/i18n.js
+D = /* #__PURE__ */ Object.assign({
 	"./locales/ar.json": {
 		title: "الفوترة الضريبية",
 		settingsDescription: "بيانات التسجيل الضريبي وعرض الفواتير لهذه المؤسسة.",
@@ -993,7 +995,9 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 }).format(e), M = (e) => new Intl.DateTimeFormat(O.locale.value, {
 	dateStyle: "medium",
 	timeZone: "UTC"
-}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), N = { class: "tb-help" }, P = { class: "tb-grid" }, F = { class: "tb-field" }, I = { value: "pakistan_sales_tax" }, L = { value: "generic" }, R = { value: "india_gst" }, z = { class: "tb-field" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = ["list"], W = { id: "tb-provinces" }, G = ["value"], K = { class: "tb-field" }, q = ["placeholder"], J = { class: "tb-field tb-wide" }, Y = { class: "tb-field" }, X = { class: "tb-check" }, Z = { class: "tb-title" }, Q = { class: "tb-help" }, af = { class: "tb-grid" }, of = { class: "tb-field" }, sf = { class: "tb-field" }, cf = { class: "tb-title" }, lf = { class: "tb-help" }, uf = { class: "tb-grid" }, df = { class: "tb-field" }, ep = { class: "tb-field" }, tp = { class: "tb-field" }, np = { class: "tb-title" }, rp = { class: "tb-help" }, ip = { class: "tb-field" }, ap = ["onUpdate:modelValue"], op = { class: "tb-field" }, sp = ["onUpdate:modelValue"], cp = {
+}).format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), 
+// plugins/tax-billing/ui/src/Settings.vue
+N = { class: "tb-help" }, P = { class: "tb-grid" }, F = { class: "tb-field" }, I = { value: "pakistan_sales_tax" }, L = { value: "generic" }, R = { value: "india_gst" }, z = { class: "tb-field" }, B = { class: "tb-field" }, V = { class: "tb-field" }, H = { class: "tb-field" }, U = ["list"], W = { id: "tb-provinces" }, G = ["value"], K = { class: "tb-field" }, q = ["placeholder"], J = { class: "tb-field tb-wide" }, Y = { class: "tb-field" }, X = { class: "tb-check" }, Z = { class: "tb-title" }, Q = { class: "tb-help" }, af = { class: "tb-grid" }, of = { class: "tb-field" }, sf = { class: "tb-field" }, cf = { class: "tb-title" }, lf = { class: "tb-help" }, uf = { class: "tb-grid" }, df = { class: "tb-field" }, ep = { class: "tb-field" }, tp = { class: "tb-field" }, np = { class: "tb-title" }, rp = { class: "tb-help" }, ip = { class: "tb-field" }, ap = ["onUpdate:modelValue"], op = { class: "tb-field" }, sp = ["onUpdate:modelValue"], cp = {
 	key: 3,
 	role: "alert",
 	class: "tb-errors"
@@ -1184,7 +1188,9 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 			_: 1
 		})], 64));
 	}
-}, up = { class: "tb-title" }, dp = { class: "tb-help" }, em = { class: "tb-help" }, tm = { class: "tb-grid" }, nm = { class: "tb-field" }, rm = { class: "tb-field" }, im = ["list"], am = { id: "tb-supply-provinces" }, om = ["value"], sm = {
+}, 
+// plugins/tax-billing/ui/src/Invoice.vue
+up = { class: "tb-title" }, dp = { class: "tb-help" }, em = { class: "tb-help" }, tm = { class: "tb-grid" }, nm = { class: "tb-field" }, rm = { class: "tb-field" }, im = ["list"], am = { id: "tb-supply-provinces" }, om = ["value"], sm = {
 	key: 0,
 	class: "tb-help"
 }, cm = {
@@ -1208,16 +1214,16 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 		downloadUrl: String
 	},
 	setup(e) {
-		let { layouts: { AppLayout: t }, ui: { PageHeader: n, Card: r, Button: i }, Inertia: { Head: a, useForm: o } } = window.Inventoros, c = e, l = o({
+		let { layouts: { AppLayout: t }, ui: { PageHeader: n, Card: r, Button: i }, Inertia: { Head: a, useForm: o } } = window.Inventoros, c = o({
 			confirmed: !1,
-			region_code: c.regionCode || "",
-			supply_country: c.supplyCountry || "",
-			items: Object.fromEntries(c.items.map((e) => [e.id, {
+			region_code: e.regionCode || "",
+			supply_country: e.supplyCountry || "",
+			items: Object.fromEntries(e.items.map((e) => [e.id, {
 				hsn_code: "",
 				unit: "NOS"
 			}]))
 		});
-		return (o, c) => (_(), p(s, null, [g(b(a), { title: b(A)("invoiceTitle", { number: e.order.order_number }) }, null, 8, ["title"]), g(b(t), null, {
+		return (o, l) => (_(), p(s, null, [g(b(a), { title: b(A)("invoiceTitle", { number: e.order.order_number }) }, null, 8, ["title"]), g(b(t), null, {
 			default: w(() => [g(b(n), {
 				title: b(A)("invoiceTitle", { number: e.order.order_number }),
 				description: b(A)("invoiceDescription")
@@ -1245,7 +1251,7 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 			})) : e.canIssue ? (_(), p("form", {
 				key: 1,
 				class: "tb-stack",
-				onSubmit: c[4] ||= E((t) => b(l).post(e.issueUrl, { preserveScroll: !0 }), ["prevent"])
+				onSubmit: l[4] ||= E((t) => b(c).post(e.issueUrl, { preserveScroll: !0 }), ["prevent"])
 			}, [
 				g(b(r), null, {
 					default: w(() => [
@@ -1254,17 +1260,17 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 							tax: b(j)(e.order.tax, e.order.currency)
 						})), 1),
 						m("div", tm, [m("label", nm, [h(y(b(A)("supplyCountryCode")), 1), T(m("input", {
-							"onUpdate:modelValue": c[0] ||= (e) => b(l).supply_country = e,
+							"onUpdate:modelValue": l[0] ||= (e) => b(c).supply_country = e,
 							class: "tb-control",
 							maxlength: "2",
-							onInput: c[1] ||= (e) => b(l).supply_country = b(l).supply_country.toUpperCase()
-						}, null, 544), [[C, b(l).supply_country]])]), m("label", rm, [
+							onInput: l[1] ||= (e) => b(c).supply_country = b(c).supply_country.toUpperCase()
+						}, null, 544), [[C, b(c).supply_country]])]), m("label", rm, [
 							h(y(b(A)("supplyRegionCode")), 1),
 							T(m("input", {
-								"onUpdate:modelValue": c[2] ||= (e) => b(l).region_code = e,
+								"onUpdate:modelValue": l[2] ||= (e) => b(c).region_code = e,
 								class: "tb-control",
 								list: e.profile.mode === "pakistan_sales_tax" ? "tb-supply-provinces" : null
-							}, null, 8, im), [[C, b(l).region_code]]),
+							}, null, 8, im), [[C, b(c).region_code]]),
 							m("datalist", am, [(_(!0), p(s, null, v(b(k), (e) => (_(), p("option", {
 								key: e,
 								value: e
@@ -1279,25 +1285,25 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 						key: t.id,
 						class: "tb-row"
 					}, [m("p", null, [m("strong", null, y(t.product_name), 1), h(" · " + y(t.sku) + " · " + y(b(rf)(t.quantity)) + " × " + y(b(j)(t.unit_price, e.order.currency)), 1)]), m("div", um, [m("label", dm, [h(y(e.profile.mode === "india_gst" ? b(A)("hsnRequired") : e.profile.mode === "pakistan_sales_tax" ? b(A)("hsCodeOptional") : b(A)("hsnOptional")), 1), T(m("input", {
-						"onUpdate:modelValue": (e) => b(l).items[t.id].hsn_code = e,
+						"onUpdate:modelValue": (e) => b(c).items[t.id].hsn_code = e,
 						class: "tb-control",
 						"aria-label": b(A)("hsnFor", { sku: t.sku })
-					}, null, 8, eh), [[C, b(l).items[t.id].hsn_code]])]), m("label", th, [h(y(b(A)("unitCode")), 1), T(m("input", {
-						"onUpdate:modelValue": (e) => b(l).items[t.id].unit = e,
+					}, null, 8, eh), [[C, b(c).items[t.id].hsn_code]])]), m("label", th, [h(y(b(A)("unitCode")), 1), T(m("input", {
+						"onUpdate:modelValue": (e) => b(c).items[t.id].unit = e,
 						class: "tb-control",
 						"aria-label": b(A)("unitFor", { sku: t.sku })
-					}, null, 8, nh), [[C, b(l).items[t.id].unit]])])])]))), 128))]),
+					}, null, 8, nh), [[C, b(c).items[t.id].unit]])])])]))), 128))]),
 					_: 1
 				}),
-				Object.keys(b(l).errors).length ? (_(), p("div", rh, [(_(!0), p(s, null, v(b(l).errors, (e, t) => (_(), p("p", { key: t }, y(e), 1))), 128))])) : f("", !0),
+				Object.keys(b(c).errors).length ? (_(), p("div", rh, [(_(!0), p(s, null, v(b(c).errors, (e, t) => (_(), p("p", { key: t }, y(e), 1))), 128))])) : f("", !0),
 				m("label", ih, [T(m("input", {
-					"onUpdate:modelValue": c[3] ||= (e) => b(l).confirmed = e,
+					"onUpdate:modelValue": l[3] ||= (e) => b(c).confirmed = e,
 					type: "checkbox"
-				}, null, 512), [[x, b(l).confirmed]]), h(" " + y(b(A)("reviewConfirmation")), 1)]),
+				}, null, 512), [[x, b(c).confirmed]]), h(" " + y(b(A)("reviewConfirmation")), 1)]),
 				g(b(i), {
 					type: "submit",
-					loading: b(l).processing,
-					disabled: !b(l).confirmed
+					loading: b(c).processing,
+					disabled: !b(c).confirmed
 				}, {
 					default: w(() => [h(y(b(A)("issueInvoice")), 1)]),
 					_: 1
@@ -1312,7 +1318,9 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 			_: 1
 		})], 64));
 	}
-}, oh = {
+}, 
+// plugins/tax-billing/ui/src/CustomerFields.vue
+oh = {
 	key: 0,
 	class: "tb-row"
 }, sh = { class: "tb-help" }, ch = { class: "tb-field" }, $ = ["maxlength", "list"], lh = { id: "tb-customer-provinces" }, uh = ["value"], dh = {
@@ -1344,7 +1352,9 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 			e.form.errors["plugin_fields.tax_billing.region_code"] ? (_(), p("p", dh, y(e.form.errors["plugin_fields.tax_billing.region_code"]), 1)) : f("", !0)
 		])) : f("", !0);
 	}
-}, tg = {
+}, 
+// plugins/tax-billing/ui/src/CustomerTaxDetails.vue
+tg = {
 	key: 0,
 	class: "tb-row"
 }, ng = { class: "tb-help" }, rg = {
@@ -1353,7 +1363,9 @@ var { BaseTransition: e, BaseTransitionPropsValidators: t, Comment: n, Deprecati
 	setup(e) {
 		return (t, n) => e.customer?.metadata?.tax_billing?.region_code ? (_(), p("div", tg, [m("p", ng, y(b(A)("defaultSupplyRegion")), 1), m("p", null, y(e.customer.metadata.tax_billing.region_code), 1)])) : f("", !0);
 	}
-}, ig = {
+}, 
+// plugins/tax-billing/ui/src/InvoiceLink.vue
+ig = {
 	__name: "InvoiceLink",
 	props: { url: String },
 	setup(e) {
