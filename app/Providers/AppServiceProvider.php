@@ -149,6 +149,10 @@ class AppServiceProvider extends ServiceProvider
         // one counter per user (or per IP address for guests).
         RateLimiter::for('member-lookup', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('organization-invitations', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('referral-signups', fn (Request $request) => [
+            Limit::perMinute(3)->by($request->ip()),
+            Limit::perHour(20)->by($request->ip()),
+        ]);
         RateLimiter::for('invitation-links', fn (Request $request) => [
             Limit::perMinute(10)->by($request->ip().'|'.hash('sha256', (string) $request->route('token'))),
             Limit::perMinute(60)->by($request->ip()),
