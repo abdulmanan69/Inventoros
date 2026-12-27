@@ -9,6 +9,8 @@ use App\Domains\Organizations\Models\Role;
 use App\Domains\Platform\Exceptions\PluginHookFailed;
 use App\Domains\Platform\Models\Plugin;
 use App\Domains\Platform\Services\Plugins\PluginAssetPublisher;
+use App\Domains\Platform\Services\Plugins\PluginDirectoryMover;
+use App\Domains\Platform\Services\Plugins\OpcacheResetter;
 use App\Domains\Platform\Services\Plugins\PluginMainFile;
 use App\Domains\Platform\Services\Plugins\PluginPermissionRegistry;
 use App\Domains\Platform\Services\Plugins\PluginRequirements;
@@ -68,6 +70,9 @@ final class PluginService
 
         foreach ($directories as $directory) {
             $pluginSlug = basename($directory);
+            if (str_starts_with($pluginSlug, '.')) {
+                continue;
+            }
             $manifestPath = $directory.'/plugin.json';
 
             if (File::exists($manifestPath)) {
@@ -677,7 +682,11 @@ final class PluginService
      */
     public function installFromZip(string $zipPath, ?string $expectedSlug = null, ?string $expectedVersion = null): array
     {
-        return $this->extractPluginArchive($zipPath, $this->pluginsPath, $expectedSlug, $expectedVersion);
+        $installed = $this->extractPluginArchive($zipPath, $this->pluginsPath, $expectedSlug, $expectedVersion);
+
+        $this->resetOpcache();
+
+        return $installed;
     }
 
     /**
@@ -703,8 +712,14 @@ final class PluginService
             throw new \RuntimeException("Plugin \"{$slug}\" is not installed.");
         }
 
-        $staging = storage_path('app/plugin-staging/'.bin2hex(random_bytes(8)));
+        // Stage inside the plugins directory so the swap below is a rename
+        // within one filesystem (plugins and storage are separate volumes in
+        // the Docker stacks). Discovery skips dot-directories.
+        $this->removeStaleStaging();
+        $staging = $this->pluginsPath.'/.staging-'.bin2hex(random_bytes(8));
         File::ensureDirectoryExists($staging);
+        $mover = app(PluginDirectoryMover::class);
+        $filesTouched = false;
 
         try {
             $staged = $this->extractPluginArchive($zipPath, $staging, $slug, $expectedVersion);
@@ -721,13 +736,14 @@ final class PluginService
             }
 
             $backup = $staging.'/__previous';
-            if (! $this->relocateDirectory($live, $backup)) {
+            if (! $mover->move($live, $backup)) {
                 $this->reactivateQuietly($slug, $wasActive);
                 throw new \RuntimeException('Could not move the installed plugin aside to update it.');
             }
+            $filesTouched = true;
 
-            if (! $this->relocateDirectory($staged['path'], $live)) {
-                $this->relocateDirectory($backup, $live);
+            if (! $mover->move($staged['path'], $live)) {
+                $mover->move($backup, $live);
                 $this->reactivateQuietly($slug, $wasActive);
                 throw new \RuntimeException('Could not move the new plugin version into place.');
             }
@@ -737,7 +753,7 @@ final class PluginService
                     $this->activatePlugin($slug);
                 } catch (\Throwable $e) {
                     File::deleteDirectory($live);
-                    $this->relocateDirectory($backup, $live);
+                    $mover->move($backup, $live);
                     $this->reactivateQuietly($slug, true);
 
                     throw new \RuntimeException("The update was rolled back to the previous version: {$e->getMessage()}", 0, $e);
@@ -752,33 +768,38 @@ final class PluginService
             ];
         } finally {
             File::deleteDirectory($staging);
+
+            // New files went live, or the old ones were restored after a
+            // failure: either way the web process must drop its cached code.
+            if ($filesTouched) {
+                $this->resetOpcache();
+            }
         }
     }
 
     /**
-     * Move a directory, also from one disk to another: the plugins directory
-     * is often its own volume, where a plain rename from the staging area
-     * fails. Falls back to copy-then-delete.
+     * Remove staging directories left behind by an interrupted update. Recent
+     * ones may belong to an update still running, so they are kept.
      */
-    private function relocateDirectory(string $from, string $to): bool
+    private function removeStaleStaging(): void
     {
-        if (File::exists($to) || ! File::isDirectory($from)) {
-            return false;
+        // glob(), not File::directories(): the Finder skips dot-directories.
+        foreach (glob($this->pluginsPath.'/.staging-*', GLOB_ONLYDIR) ?: [] as $directory) {
+            if (File::lastModified($directory) >= time() - 3600) {
+                continue;
+            }
+
+            // An interrupted update may hold the only copy of the old version.
+            if (File::isDirectory($directory.'/__previous')) {
+                Log::warning('Interrupted plugin update left the previous version in a staging directory; restore it by hand', [
+                    'path' => $directory.'/__previous',
+                ]);
+
+                continue;
+            }
+
+            File::deleteDirectory($directory);
         }
-
-        if (@rename($from, $to)) {
-            return true;
-        }
-
-        if (! File::copyDirectory($from, $to)) {
-            File::deleteDirectory($to);
-
-            return false;
-        }
-
-        File::deleteDirectory($from);
-
-        return true;
     }
 
     private function reactivateQuietly(string $slug, bool $wasActive): void
@@ -1040,6 +1061,24 @@ final class PluginService
      * stay uncached.
      */
     protected function refreshRouteCache(): void
+    {
+        try {
+            $this->rebuildRouteCache();
+        } finally {
+            $this->resetOpcache();
+        }
+    }
+
+    /**
+     * The production image never revalidates cached PHP files; drop them so
+     * this process sees the plugin code and route cache that were just written.
+     */
+    private function resetOpcache(): void
+    {
+        app(OpcacheResetter::class)->reset();
+    }
+
+    private function rebuildRouteCache(): void
     {
         if (! app()->routesAreCached()) {
             return;

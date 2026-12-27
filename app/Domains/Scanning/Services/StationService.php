@@ -8,6 +8,7 @@ use App\Domains\Approvals\Exceptions\ApprovalException;
 use App\Domains\Approvals\Services\ApprovalService;
 use App\Domains\Catalog\Models\Product;
 use App\Domains\Catalog\Models\ProductVariant;
+use App\Domains\Fulfillment\Enums\ShipmentStatus;
 use App\Domains\Fulfillment\Exceptions\ShippingException;
 use App\Domains\Fulfillment\Models\Shipment;
 use App\Domains\Fulfillment\Services\ShipmentService;
@@ -25,6 +26,7 @@ use App\Domains\Scanning\Models\ScanSession;
 use App\Domains\Scanning\Models\ScanSessionLine;
 use App\Domains\Scanning\Models\ScanSessionUnit;
 use App\Domains\Scanning\Support\Commands;
+use App\Domains\Scanning\Support\PendingUndo;
 use App\Domains\Scanning\Support\StationPermissions;
 use App\Domains\Stock\Exceptions\InsufficientStockException;
 use App\Domains\Stock\Models\ProductLocation;
@@ -103,6 +105,14 @@ class StationService
         }
 
         return DB::transaction(function () use ($user, $workflow, $reference) {
+            // A pick holds the order's line rows until it is handed off, so
+            // order line edits and deletes refuse while it is open
+            // (OpenPickSessionGuard). Taking the order lock they hold keeps
+            // one from slipping in between that check and this pick list.
+            if ($workflow === 'pick') {
+                Order::withoutGlobalScopes()->whereKey($reference['id'])->lockForUpdate()->first();
+            }
+
             $session = ScanSession::create([
                 'organization_id' => (int) $user->organization_id,
                 'user_id' => $user->id,
@@ -185,7 +195,24 @@ class StationService
                 }
 
                 if ($locked->workflow === 'verify') {
-                    $locked->summary = $this->verificationSummary($locked);
+                    // Compare with the document as it is now, and say when it
+                    // changed after the session opened.
+                    $changed = $this->refreshVerifyLines($locked);
+                    $locked->summary = $this->verificationSummary($locked) + ['document_changed' => $changed];
+
+                    // The document may have been cancelled or delivered since
+                    // the session opened: the scans cannot "match" it then.
+                    $document = $this->verifiedDocument($locked);
+                    $gone = $document !== null ? $this->unverifiableStatus($document) : null;
+                    if ($gone !== null) {
+                        $summary = $locked->summary;
+                        $summary['result'] = 'mismatch';
+                        $summary['reason'] = __(':document was :status while it was being verified.', [
+                            'document' => $gone['label'],
+                            'status' => $gone['status'],
+                        ]);
+                        $locked->summary = $summary;
+                    }
                 }
 
                 $locked->status = ScanSession::COMPLETED;
@@ -212,6 +239,13 @@ class StationService
     public function commit(User $user, ScanSession $session, array $input): array
     {
         $this->assertOwnSession($user, $session);
+
+        // A retry of a scan that was applied before the session closed gets
+        // its first answer, not a refusal.
+        $existing = $this->existing((int) $user->organization_id, (string) $input['client_id']);
+        if ($existing !== null) {
+            return ['scan' => $existing, 'duplicate' => true];
+        }
 
         if (! $session->isOpen()) {
             throw StationRefusal::because('This session is closed. Start a new one.');
@@ -262,6 +296,11 @@ class StationService
      * tallies are decremented. Receipts against a purchase order and changes
      * still waiting for approval cannot be undone here.
      *
+     * A reversal held for approval does not undo the scan yet: the scan links
+     * to the held request (PendingUndo) and stays "undo pending" until it is
+     * decided. Undoing it again then settles the link: still pending is
+     * refused, applied marks the scan undone, failed runs the undo again.
+     *
      * @return array{scan: Scan, duplicate: bool}
      */
     public function undo(User $user, Scan $original, string $clientId): array
@@ -293,6 +332,38 @@ class StationService
                 throw StationRefusal::because('This scan cannot be undone here.');
             }
 
+            $pending = PendingUndo::of($locked);
+            if ($pending !== null) {
+                $state = PendingUndo::state($locked);
+                if ($state === PendingUndo::PENDING) {
+                    throw StationRefusal::because('The undo of scan #:scan is waiting for approval.', ['scan' => $locked->id]);
+                }
+
+                unset($plan['pending']);
+
+                if ($state === PendingUndo::APPLIED) {
+                    // The held reversal went through since: the scan is undone,
+                    // by whoever sent that undo. Recorded as a refusal without
+                    // throwing, so the settled state is kept.
+                    $undoneBy = Scan::whereKey($pending['scan_id'])->value('user_id');
+                    $locked->forceFill([
+                        'undo_data' => $plan,
+                        'undone_at' => now(),
+                        'undone_by' => $undoneBy !== null ? (int) $undoneBy : $user->id,
+                    ])->save();
+
+                    $scan->forceFill([
+                        'action' => 'undo',
+                        'outcome' => Scan::REFUSED,
+                        'message' => __('This scan was already undone.'),
+                    ]);
+
+                    return;
+                }
+
+                // Rejected or cancelled: nothing was reversed, undo it again.
+            }
+
             $scan->forceFill([
                 'action' => 'undo',
                 'undo_of_id' => $locked->id,
@@ -312,7 +383,12 @@ class StationService
                 default => throw StationRefusal::because('This scan cannot be undone here.'),
             };
 
-            $locked->forceFill(['undone_at' => now(), 'undone_by' => $user->id])->save();
+            if ($scan->outcome === Scan::HELD) {
+                // The reversal waits for an approver: not undone yet.
+                $locked->forceFill(['undo_data' => $plan + ['pending' => PendingUndo::link($scan)]])->save();
+            } else {
+                $locked->forceFill(['undo_data' => $plan, 'undone_at' => now(), 'undone_by' => $user->id])->save();
+            }
         });
     }
 
@@ -335,6 +411,12 @@ class StationService
         // Blind receipt: stock arrives without a purchase order, so it is a
         // manual adjustment, held for approval when the rules say so.
         $locationId = $variant === null ? $this->requiredLocationId($user, $input, 'location_id') : null;
+
+        // Variants have no location of their own here; the same warehouse rule
+        // as the adjust workflow applies (a restricted user is refused).
+        if ($variant !== null) {
+            $this->warehouseAccess->authorizeLocation($user, null);
+        }
 
         $result = $this->approvals->submitStockAdjustment(
             user: $user,
@@ -376,23 +458,44 @@ class StationService
             throw StationRefusal::because('Only :remaining left to receive for :item.', ['remaining' => $line->remaining_quantity, 'item' => $this->label($product, $variant)]);
         }
 
+        // The check above read the line without a lock; another receipt (the
+        // core PO screen, a second station) can take part or all of it before
+        // core locks the PO. Record what core actually booked.
         try {
-            $this->purchaseOrders->receive($po, $user, [['id' => $line->id, 'quantity_to_receive' => $quantity]]);
+            $booked = $this->purchaseOrders->receiveLines($po, $user, [['id' => $line->id, 'quantity_to_receive' => $quantity]]);
         } catch (InvalidStateException) {
+            if ($line->fresh()?->remaining_quantity === 0) {
+                throw StationRefusal::because(':item on :po is already fully received.', ['item' => $this->label($product, $variant), 'po' => $po->po_number]);
+            }
             throw StationRefusal::because(':po cannot receive items (it must be sent or partly received).', ['po' => $po->po_number]);
         }
 
-        $adjustment = StockAdjustment::query()
-            ->where('organization_id', $po->organization_id)
-            ->where('reference_type', (new PurchaseOrder)->getMorphClass())
-            ->where('reference_id', $po->id)
-            ->where('product_id', $product->id)
-            ->latest('id')
-            ->first();
+        $receipt = collect($booked)->firstWhere('item_id', $line->id);
+        $received = $receipt === null ? 0 : (int) $receipt['quantity'];
+        if ($receipt === null || $received <= 0) {
+            throw StationRefusal::because(':item on :po is already fully received.', ['item' => $this->label($product, $variant), 'po' => $po->po_number]);
+        }
 
-        $location = $variant === null && $product->location_id
-            ? ProductLocation::withoutGlobalScopes()->find($product->location_id)
+        // Name the bin core booked into: the line's own receiving location
+        // when it has one, otherwise the product's.
+        $location = $variant === null && $receipt['location_id'] !== null
+            ? ProductLocation::withoutGlobalScopes()->withTrashed()->find($receipt['location_id'])
             : null;
+
+        $replace = ['qty' => $received, 'item' => $this->label($product, $variant), 'po' => $po->po_number];
+        if ($location) {
+            $replace['location'] = $location->code ?: $location->name;
+        }
+        if ($received < $quantity) {
+            $replace['scanned'] = $quantity;
+            $message = $location
+                ? __('Received :qty of :scanned x :item on :po into :location. The rest was already received.', $replace)
+                : __('Received :qty of :scanned x :item on :po. The rest was already received.', $replace);
+        } else {
+            $message = $location
+                ? __('Received :qty x :item on :po into :location.', $replace)
+                : __('Received :qty x :item on :po.', $replace);
+        }
 
         $scan->forceFill([
             'action' => 'receive_po',
@@ -400,15 +503,13 @@ class StationService
             'product_id' => $product->id,
             'product_variant_id' => $variant?->id,
             'location_id' => $location?->id,
-            'quantity' => $quantity,
-            'effect_type' => $adjustment ? 'stock_adjustment' : null,
-            'effect_id' => $adjustment?->id,
+            'quantity' => $received,
+            'effect_type' => 'stock_adjustment',
+            'effect_id' => $receipt['stock_adjustment_id'],
             // Core has no "un-receive": a mistaken receipt is corrected with
             // an adjustment, which keeps the PO's received quantities honest.
             'undo_data' => null,
-            'message' => $location
-                ? __('Received :qty x :item on :po into :location.', ['qty' => $quantity, 'item' => $this->label($product, $variant), 'po' => $po->po_number, 'location' => $location->code ?: $location->name])
-                : __('Received :qty x :item on :po.', ['qty' => $quantity, 'item' => $this->label($product, $variant), 'po' => $po->po_number]),
+            'message' => $message,
         ]);
     }
 
@@ -653,7 +754,11 @@ class StationService
             throw StationRefusal::because('Scan serials one at a time.');
         }
 
-        ScanSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
+        $locked = ScanSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
+
+        if (! $locked->isOpen()) {
+            throw StationRefusal::because('This session is closed. Start a new one.');
+        }
 
         if ($serial !== null && $this->trackedUnits->scannedInSession($session, $serial)) {
             throw StationRefusal::because('Serial :serial was already scanned in this session.', ['serial' => $serial->serial_number]);
@@ -683,8 +788,9 @@ class StationService
 
         $line->forceFill(['quantity' => $line->quantity + $quantity])->save();
 
-        // A scanned serial or batch is a mismatch only when it is allocated
-        // to no line of the order, so units shipped separately never are.
+        // A scanned serial or batch is flagged here only when it is allocated
+        // to no line of the order, so units shipped separately never are. The
+        // summary also compares each batch's total with what is recorded.
         $units = [];
         $foreign = false;
         if ($serial !== null || $batch !== null) {
@@ -945,11 +1051,21 @@ class StationService
         // since the units were picked.
         $this->assertPickable($order);
 
-        $items = ScanSessionLine::where('scan_session_id', $session->id)
+        $picked = ScanSessionLine::where('scan_session_id', $session->id)
             ->where('quantity', '>', 0)
             ->whereNotNull('source_id')
             ->orderBy('id')
-            ->get()
+            ->get();
+
+        // Units picked against an order line that is gone (the order's lines
+        // were replaced since) have nowhere to go. Say so, rather than let
+        // the hand-off refuse each one by its internal line id.
+        $current = OrderItem::where('order_id', $order->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        if ($picked->contains(fn (ScanSessionLine $line) => ! in_array((int) $line->source_id, $current, true))) {
+            throw StationRefusal::because('This order changed while it was being picked. Cancel this pick and start again.');
+        }
+
+        $items = $picked
             ->map(fn (ScanSessionLine $line) => ['order_item_id' => $line->source_id, 'quantity' => $line->quantity])
             ->values()
             ->all();
@@ -1146,6 +1262,7 @@ class StationService
         if (! empty($input['variant_id'])) {
             $variant = ProductVariant::withoutGlobalScopes()
                 ->where('product_id', $product->id)
+                ->whereNull('deleted_at')
                 ->find((int) $input['variant_id']);
 
             if ($variant === null) {
@@ -1312,6 +1429,9 @@ class StationService
                 if ($workflow === 'pick') {
                     $this->assertPickable($order);
                 }
+                if ($workflow === 'verify') {
+                    $this->assertVerifiable($order);
+                }
 
                 return ['type' => $type, 'id' => $order->id, 'label' => $order->order_number, 'model' => $order];
 
@@ -1320,6 +1440,9 @@ class StationService
                     ?? throw StationRefusal::because('That document was not found.');
                 if ($shipment->warehouse_id !== null) {
                     $this->warehouseAccess->authorizeWarehouse($user, (int) $shipment->warehouse_id);
+                }
+                if ($workflow === 'verify') {
+                    $this->assertVerifiable($shipment);
                 }
 
                 return ['type' => $type, 'id' => $shipment->id, 'label' => ScanResolver::SHIPMENT_PREFIX.$shipment->id, 'model' => $shipment];
@@ -1338,6 +1461,58 @@ class StationService
         }
 
         return $none;
+    }
+
+    /**
+     * A cancelled or delivered order or shipment (or a shipment of a
+     * cancelled order) has nothing left to verify.
+     */
+    private function assertVerifiable(Order|Shipment $document): void
+    {
+        $reason = $this->unverifiableStatus($document);
+
+        if ($reason !== null) {
+            throw StationRefusal::because(':document is :status and cannot be verified.', [
+                'document' => $reason['label'],
+                'status' => $reason['status'],
+            ]);
+        }
+    }
+
+    /**
+     * @return array{label: string, status: string}|null
+     */
+    private function unverifiableStatus(Order|Shipment $document): ?array
+    {
+        if ($document instanceof Order) {
+            return in_array($document->status, [OrderStatus::CANCELLED, OrderStatus::DELIVERED], true)
+                ? ['label' => (string) $document->order_number, 'status' => $document->status->value]
+                : null;
+        }
+
+        $label = ScanResolver::SHIPMENT_PREFIX.$document->id;
+
+        if (in_array($document->status, [ShipmentStatus::CANCELLED, ShipmentStatus::DELIVERED], true)) {
+            return ['label' => $label, 'status' => $document->status->value];
+        }
+
+        $order = Order::withoutGlobalScopes()->find($document->order_id);
+
+        return $order !== null && $order->status === OrderStatus::CANCELLED
+            ? ['label' => $label, 'status' => OrderStatus::CANCELLED->value]
+            : null;
+    }
+
+    /**
+     * The document a verify session was opened on, read fresh.
+     */
+    private function verifiedDocument(ScanSession $session): Order|Shipment|null
+    {
+        return match ($session->reference_type) {
+            'order' => Order::withoutGlobalScopes()->whereKey($session->reference_id)->first(),
+            'shipment' => Shipment::withoutGlobalScopes()->whereKey($session->reference_id)->first(),
+            default => null,
+        };
     }
 
     private function assertPickable(Order $order): void
@@ -1402,6 +1577,103 @@ class StationService
 
     private function seedVerifyLines(ScanSession $session, mixed $document): void
     {
+        foreach ($this->verifyRows($document) as $row) {
+            $this->createVerifyLine($session, $row);
+        }
+    }
+
+    /**
+     * Bring a verify session's expected quantities up to date with its
+     * document before the result is computed: the order's lines (or the
+     * shipment's items) may have been edited since the session opened, and
+     * an order edit replaces its lines with new ones.
+     *
+     * Lines are matched by line first, then by product and variant: what was
+     * scanned on a line that is gone (or scanned as not expected) counts
+     * toward the current lines of the same product and variant, so an edit
+     * that only changed a quantity still reads as one row per product. A
+     * product no longer on the document keeps its scans as not expected; a
+     * product new to it is added with nothing scanned. The scanned serials
+     * and batches move with the count, so they are still checked.
+     *
+     * The caller holds the session lock.
+     *
+     * @return bool whether the document changed since the session opened
+     */
+    private function refreshVerifyLines(ScanSession $session): bool
+    {
+        $document = $this->verifiedDocument($session);
+        $rows = collect($this->verifyRows($document))->keyBy('key');
+        $changed = false;
+
+        $lines = ScanSessionLine::where('scan_session_id', $session->id)->orderBy('id')->get()->keyBy('line_key');
+
+        foreach ($lines as $key => $line) {
+            if ($line->source_id === null) {
+                continue;
+            }
+
+            $expected = (int) ($rows->get($key)['expected'] ?? 0);
+            if ($line->expected !== $expected) {
+                $line->forceFill(['expected' => $expected])->save();
+                $changed = true;
+            }
+        }
+
+        foreach ($rows as $key => $row) {
+            if (! $lines->has($key)) {
+                $this->createVerifyLine($session, $row);
+                $changed = true;
+            }
+        }
+
+        if (! $changed) {
+            return false;
+        }
+
+        $lines = ScanSessionLine::where('scan_session_id', $session->id)->orderBy('id')->get();
+        $productKey = fn (ScanSessionLine $line) => $line->product_id.':'.($line->product_variant_id ?? 0);
+        $current = $lines->filter(fn (ScanSessionLine $line) => $rows->has($line->line_key))->groupBy($productKey);
+
+        foreach ($lines->reject(fn (ScanSessionLine $line) => $rows->has($line->line_key)) as $stale) {
+            $targets = $current->get($productKey($stale));
+
+            if ($targets === null) {
+                // Not on the document any more: its scans stay as not
+                // expected, and an empty line of the old document goes.
+                if ($stale->quantity === 0 && $stale->source_id !== null) {
+                    $stale->delete();
+                }
+
+                continue;
+            }
+
+            // Fill the current lines up to what they expect, in order; any
+            // surplus lands on the last one.
+            $left = $stale->quantity;
+            foreach ($targets->values() as $index => $target) {
+                $take = $index === $targets->count() - 1 ? $left : min($left, max(0, $target->expected - $target->quantity));
+                if ($take > 0) {
+                    $target->forceFill(['quantity' => $target->quantity + $take])->save();
+                    $left -= $take;
+                }
+            }
+
+            ScanSessionUnit::where('scan_session_line_id', $stale->id)->update(['scan_session_line_id' => $targets->first()->id]);
+            $stale->delete();
+        }
+
+        return true;
+    }
+
+    /**
+     * What a verify session expects: one row per order line, or per
+     * shipment item.
+     *
+     * @return list<array{key: string, source: int, product: int, variant: int|null, label: string, expected: int}>
+     */
+    private function verifyRows(mixed $document): array
+    {
         $rows = [];
 
         if ($document instanceof Order) {
@@ -1423,18 +1695,24 @@ class StationService
             }
         }
 
-        foreach ($rows as $row) {
-            ScanSessionLine::create([
-                'organization_id' => $session->organization_id,
-                'scan_session_id' => $session->id,
-                'line_key' => $row['key'],
-                'source_id' => $row['source'],
-                'product_id' => $row['product'],
-                'product_variant_id' => $row['variant'],
-                'label' => mb_substr($row['label'], 0, 255),
-                'expected' => $row['expected'],
-                'quantity' => 0,
-            ]);
-        }
+        return $rows;
+    }
+
+    /**
+     * @param  array{key: string, source: int, product: int, variant: int|null, label: string, expected: int}  $row
+     */
+    private function createVerifyLine(ScanSession $session, array $row): void
+    {
+        ScanSessionLine::create([
+            'organization_id' => $session->organization_id,
+            'scan_session_id' => $session->id,
+            'line_key' => $row['key'],
+            'source_id' => $row['source'],
+            'product_id' => $row['product'],
+            'product_variant_id' => $row['variant'],
+            'label' => mb_substr($row['label'], 0, 255),
+            'expected' => $row['expected'],
+            'quantity' => 0,
+        ]);
     }
 }
