@@ -34,6 +34,7 @@ use App\Http\Controllers\Inventory\ProductImageController;
 use App\Http\Controllers\Inventory\StockAuditItemsController;
 use App\Http\Controllers\Inventory\StockBalanceController;
 use App\Http\Controllers\Inventory\VariantReplenishmentController;
+use App\Http\Controllers\ReferralSignupController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -74,6 +75,12 @@ use Illuminate\Support\Facades\Route;
 | batches, serials, components) are product edits, so their writes use
 | edit_products; a variant stock adjustment uses manage_stock.
 */
+
+// The referral program form on the public website. Outside v1: it is not
+// part of the product API and needs no token.
+Route::post('/public/referral-signups', [ReferralSignupController::class, 'store'])
+    ->middleware('throttle:referral-signups')
+    ->name('referral-signups.store');
 
 // API Version 1
 Route::prefix('v1')->as('api.')->middleware('throttle:api')->group(function () {
