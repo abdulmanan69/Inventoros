@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Domains\Platform\Models\ReferralSignup;
+use App\Mail\Concerns\RetriesQueuedDelivery;
 use Illuminate\Mail\Mailable;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Mail\Mailable;
  */
 class ReferralSignupEmail extends Mailable
 {
+    use RetriesQueuedDelivery;
+
     public function __construct(public ReferralSignup $signup) {}
 
     public function build()
