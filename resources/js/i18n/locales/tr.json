@@ -1960,7 +1960,13 @@
       "confirmRevoke": "{email} için gönderilen davet iptal edilsin mi?",
       "addedCount": "Başka bir kuruluştan {count} kişi de burada çalışıyor. | Diğer kuruluşlardan {count} kişi de burada çalışıyor.",
       "otherCount": "Ayrıca {count} başka kuruluşta çalışıyor. | Ayrıca {count} başka kuruluşta çalışıyor.",
-      "credentialsHint": "Bu hesabın e-posta adresini veya parolasını değiştirmek için kişinin çalıştığı her kuruluşta yönetici olmanız gerekir."
+      "credentialsHint": "Bu hesabın e-posta adresini veya parolasını değiştirmek için kişinin çalıştığı her kuruluşta yönetici olmanız gerekir.",
+      "accessPeriod": "Erişim süresi",
+      "accessNoEnd": "Bitiş tarihi yok",
+      "access2Days": "2 gün",
+      "access7Days": "7 gün",
+      "access30Days": "30 gün",
+      "accessHint": "Yeni hesap, davet kabul edildikten sonra bu süre boyunca oturum açabilir."
     },
     "users": {
       "title": "Kullanıcılar",

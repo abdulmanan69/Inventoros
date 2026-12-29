@@ -22,7 +22,7 @@ const tabs = computed(() => [
     { key: 'email', label: t('admin.members.inviteByEmail') },
 ]);
 const form = useForm({
-    user_id: null, email: '', name: '', role: 'member', role_ids: [],
+    user_id: null, email: '', name: '', access_days: null, role: 'member', role_ids: [],
     warehouse_ids: hasPermission('manage_warehouse_users') ? [] : null,
 });
 const query = ref('');
@@ -56,8 +56,8 @@ watch([tab, query, retry], ([mode, search], previous, onCleanup) => {
 function submit() {
     const colleague = tab.value === 'colleague';
     if (form.processing || (colleague && !form.user_id)) return;
-    form.transform(({ user_id, email, name, role, role_ids, warehouse_ids }) => ({
-        ...(colleague ? { user_id } : { email, name }),
+    form.transform(({ user_id, email, name, access_days, role, role_ids, warehouse_ids }) => ({
+        ...(colleague ? { user_id } : { email, name, access_days }),
         role,
         role_ids,
         warehouse_ids: warehouse_ids?.length ? warehouse_ids : null,
@@ -109,6 +109,17 @@ const label = 'mb-1 block text-sm font-medium text-text-secondary';
                             <div>
                                 <label for="invite-name" :class="label">{{ t('common.name') }} ({{ t('common.optional') }})</label>
                                 <Input id="invite-name" v-model="form.name" maxlength="255" />
+                            </div>
+                            <div>
+                                <label for="invite-access" :class="label">{{ t('admin.members.accessPeriod') }}</label>
+                                <select id="invite-access" v-model="form.access_days" aria-describedby="invite-access-hint"
+                                    class="h-9 w-full rounded-md border border-border-subtle bg-surface-canvas px-3 text-sm text-text-primary ds-focus-ring">
+                                    <option :value="null">{{ t('admin.members.accessNoEnd') }}</option>
+                                    <option :value="2">{{ t('admin.members.access2Days') }}</option>
+                                    <option :value="7">{{ t('admin.members.access7Days') }}</option>
+                                    <option :value="30">{{ t('admin.members.access30Days') }}</option>
+                                </select>
+                                <p id="invite-access-hint" class="mt-1 text-xs text-text-secondary">{{ t('admin.members.accessHint') }}</p>
                             </div>
                         </fieldset>
                     </SectionPanel>

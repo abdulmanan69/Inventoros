@@ -35,17 +35,22 @@ final class OrganizationInvitationService
         private readonly SecurityEventLogger $security,
     ) {}
 
-    public function invite(User $actor, string $email, ?string $name, string $role, array $roleIds = [], ?array $warehouseIds = null): OrganizationInvitation
+    /**
+     * @param  int|null  $accessDays  For a time-limited account (for example a demo): the account this
+     *                                invitation creates may sign in for this many days after it is accepted.
+     */
+    public function invite(User $actor, string $email, ?string $name, string $role, array $roleIds = [], ?array $warehouseIds = null, ?int $accessDays = null): OrganizationInvitation
     {
         $email = Str::lower(trim($email));
 
-        return DB::transaction(function () use ($actor, $email, $name, $role, $roleIds, $warehouseIds) {
+        return DB::transaction(function () use ($actor, $email, $name, $role, $roleIds, $warehouseIds, $accessDays) {
             $actor = $this->authorizeManager($actor);
             // Serialize first invitations too, when there is no pending row to lock yet.
             $organization = Organization::whereKey($actor->organization_id)->where('is_active', true)->lockForUpdate()->firstOrFail();
             $attributes = [
                 'email' => $email, 'name' => $name, 'role' => $role,
                 'role_ids' => array_values($roleIds), 'warehouse_ids' => $warehouseIds === null ? null : array_values($warehouseIds),
+                'access_days' => $accessDays,
             ];
             Validator::make($attributes, [
                 'email' => ['required', 'email', 'max:255'],
@@ -53,6 +58,7 @@ final class OrganizationInvitationService
                 'role' => ['required', Rule::in(OrganizationMembershipService::ROLES)],
                 'role_ids.*' => ['required', 'integer', 'distinct', Rule::exists('roles', 'id')],
                 'warehouse_ids.*' => ['required', 'integer', 'distinct', Rule::exists('warehouses', 'id')->where('organization_id', $organization->id)->whereNull('deleted_at')],
+                'access_days' => ['nullable', 'integer', 'min:1', 'max:365'],
             ])->validate();
 
             $invitation = OrganizationInvitation::pending()->where('organization_id', $organization->id)
@@ -97,6 +103,11 @@ final class OrganizationInvitationService
         $invitee = $this->accountFor($invitation);
         if ($invitee && $this->memberships->isMember($invitee, $invitation->organization_id)) {
             throw ValidationException::withMessages(['email' => __('This person is already a member of this organization.')]);
+        }
+        // The end date belongs to the account the invitation creates: an
+        // existing account works elsewhere and is not cut off by a demo.
+        if ($invitee !== null && $invitation->access_days !== null) {
+            throw ValidationException::withMessages(['access_days' => __('Time-limited access can only be given to a new account. This email address already has one.')]);
         }
 
         $token = Str::random(64);
@@ -163,6 +174,10 @@ final class OrganizationInvitationService
             if ($this->memberships->isMember($user, $invitation->organization_id)) {
                 throw ValidationException::withMessages(['invitation' => __('This person is already a member of this organization.')]);
             }
+            // Time-limited access is only for the account the invitation creates.
+            if ($invitation->access_days !== null) {
+                throw ValidationException::withMessages(['invitation' => __('Ask for a new invitation.')]);
+            }
 
             $inviter = $this->inviterForAcceptance($invitation);
             // Accepted before the membership exists: adding a member revokes
@@ -193,6 +208,10 @@ final class OrganizationInvitationService
             }
             if (! $user->wasRecentlyCreated) {
                 throw ValidationException::withMessages(['invitation' => __('Sign in with the invited email address.')]);
+            }
+            if ($invitation->access_days !== null) {
+                // The period starts when the person accepts, not when they were invited.
+                $user->forceFill(['access_expires_at' => now()->addDays($invitation->access_days)])->save();
             }
 
             $user->markEmailAsVerified();

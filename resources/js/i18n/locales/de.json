@@ -1960,7 +1960,13 @@
       "confirmRevoke": "Einladung für {email} widerrufen?",
       "addedCount": "Hier arbeitet auch {count} Person aus einer anderen Organisation. | Hier arbeiten auch {count} Personen aus anderen Organisationen.",
       "otherCount": "Arbeitet auch in {count} weiteren Organisation. | Arbeitet auch in {count} weiteren Organisationen.",
-      "credentialsHint": "Um die E-Mail-Adresse oder das Passwort dieses Kontos zu ändern, benötigen Sie Administratorrechte in jeder Organisation, in der diese Person arbeitet."
+      "credentialsHint": "Um die E-Mail-Adresse oder das Passwort dieses Kontos zu ändern, benötigen Sie Administratorrechte in jeder Organisation, in der diese Person arbeitet.",
+      "accessPeriod": "Zugriffsdauer",
+      "accessNoEnd": "Kein Enddatum",
+      "access2Days": "2 Tage",
+      "access7Days": "7 Tage",
+      "access30Days": "30 Tage",
+      "accessHint": "Ein neues Konto kann sich so lange nach Annahme der Einladung anmelden."
     },
     "users": {
       "title": "Benutzer",

@@ -1960,7 +1960,13 @@
       "confirmRevoke": "Wycofać zaproszenie wysłane na adres {email}?",
       "addedCount": "Pracuje tu także {count} osoba z innej organizacji. | Liczba osób z innych organizacji, które również tu pracują: {count}.",
       "otherCount": "Pracuje także w {count} innej organizacji. | Liczba innych organizacji, w których pracuje ta osoba: {count}.",
-      "credentialsHint": "Aby zmienić adres e-mail lub hasło do tego konta, musisz mieć uprawnienia administratora w każdej organizacji, w której pracuje ta osoba."
+      "credentialsHint": "Aby zmienić adres e-mail lub hasło do tego konta, musisz mieć uprawnienia administratora w każdej organizacji, w której pracuje ta osoba.",
+      "accessPeriod": "Okres dostępu",
+      "accessNoEnd": "Bez daty końcowej",
+      "access2Days": "2 dni",
+      "access7Days": "7 dni",
+      "access30Days": "30 dni",
+      "accessHint": "Nowe konto może się logować przez ten czas od przyjęcia zaproszenia."
     },
     "users": {
       "title": "Użytkownicy",

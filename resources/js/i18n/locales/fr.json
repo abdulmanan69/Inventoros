@@ -1960,7 +1960,13 @@
       "confirmRevoke": "Révoquer l’invitation pour {email} ?",
       "addedCount": "{count} personne d’une autre organisation travaille également ici. | {count} personnes d’autres organisations travaillent également ici.",
       "otherCount": "Travaille également dans {count} autre organisation. | Travaille également dans {count} autres organisations.",
-      "credentialsHint": "Pour modifier l’adresse e-mail ou le mot de passe de ce compte, vous devez être administrateur de chaque organisation où travaille cette personne."
+      "credentialsHint": "Pour modifier l’adresse e-mail ou le mot de passe de ce compte, vous devez être administrateur de chaque organisation où travaille cette personne.",
+      "accessPeriod": "Durée d’accès",
+      "accessNoEnd": "Sans date de fin",
+      "access2Days": "2 jours",
+      "access7Days": "7 jours",
+      "access30Days": "30 jours",
+      "accessHint": "Un nouveau compte peut se connecter pendant cette durée après l’acceptation de l’invitation."
     },
     "users": {
       "title": "Utilisateurs",

@@ -1960,7 +1960,13 @@
       "confirmRevoke": "Revogar o convite para {email}?",
       "addedCount": "Também trabalha aqui {count} pessoa de outra organização. | Também trabalham aqui {count} pessoas de outras organizações.",
       "otherCount": "Também trabalha em {count} outra organização. | Também trabalha em {count} outras organizações.",
-      "credentialsHint": "Para alterar o e-mail ou a senha desta conta, você precisa ser administrador de todas as organizações em que essa pessoa trabalha."
+      "credentialsHint": "Para alterar o e-mail ou a senha desta conta, você precisa ser administrador de todas as organizações em que essa pessoa trabalha.",
+      "accessPeriod": "Período de acesso",
+      "accessNoEnd": "Sem data de término",
+      "access2Days": "2 dias",
+      "access7Days": "7 dias",
+      "access30Days": "30 dias",
+      "accessHint": "Uma conta nova pode entrar durante esse período após aceitar o convite."
     },
     "users": {
       "title": "Usuários",

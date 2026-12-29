@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use App\Domains\Organizations\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -49,11 +50,20 @@ final class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // An account whose time-limited access (for example a demo) has
+        // ended is refused after its password is checked, before it signs in.
+        $ended = false;
+        $signedIn = Auth::attemptWhen($this->only('email', 'password'), function ($user) use (&$ended): bool {
+            $ended = $user instanceof User && $user->accessHasEnded();
+
+            return ! $ended;
+        }, $this->boolean('remember'));
+
+        if (! $signedIn) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $ended ? __('Your access period has ended.') : trans('auth.failed'),
             ]);
         }
 

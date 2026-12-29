@@ -42,6 +42,7 @@ use Laravel\Sanctum\NewAccessToken;
  * @property string|null $two_factor_recovery_codes
  * @property int|null $two_factor_last_used_timestep
  * @property string|null $remember_token
+ * @property Carbon|null $access_expires_at When set, the account may not sign in or act after this time (for example a two-day demo).
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read bool $is_admin
@@ -116,6 +117,7 @@ class User extends Authenticatable
             'notification_preferences' => 'array',
             'two_factor_enabled' => 'boolean',
             'two_factor_last_used_timestep' => 'integer',
+            'access_expires_at' => 'datetime',
             'dashboard_widgets' => 'array',
         ];
     }
@@ -218,6 +220,12 @@ class User extends Authenticatable
         foreach (array_keys($memberships->allMemberships($this)) as $organizationId) {
             $memberships->revokePendingInvitations($organizationId, $this, $actor instanceof self ? $actor : null);
         }
+    }
+
+    /** Whether this account's time-limited access (for example a demo) has ended. */
+    public function accessHasEnded(): bool
+    {
+        return $this->access_expires_at !== null && $this->access_expires_at->isPast();
     }
 
     /**

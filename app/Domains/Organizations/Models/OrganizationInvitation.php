@@ -16,7 +16,7 @@ class OrganizationInvitation extends Model
 
     protected $fillable = [
         'organization_id', 'email', 'name', 'role', 'role_ids', 'warehouse_ids',
-        'invited_by', 'token_hash', 'expires_at', 'accepted_at', 'accepted_user_id', 'revoked_at',
+        'invited_by', 'token_hash', 'expires_at', 'accepted_at', 'accepted_user_id', 'revoked_at', 'access_days',
     ];
 
     protected $hidden = ['token_hash'];
@@ -29,6 +29,7 @@ class OrganizationInvitation extends Model
             'expires_at' => 'datetime',
             'accepted_at' => 'datetime',
             'revoked_at' => 'datetime',
+            'access_days' => 'integer',
         ];
     }
 

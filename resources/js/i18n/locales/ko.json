@@ -1960,7 +1960,13 @@
       "confirmRevoke": "{email}에 보낸 초대를 취소하시겠습니까?",
       "addedCount": "다른 조직 소속인 {count}명도 여기에서 일합니다. | 다른 조직 소속인 {count}명도 여기에서 일합니다.",
       "otherCount": "다른 조직 {count}곳에서도 일합니다. | 다른 조직 {count}곳에서도 일합니다.",
-      "credentialsHint": "이 계정의 이메일이나 비밀번호를 변경하려면 이 사람이 일하는 모든 조직에서 관리자 권한이 있어야 합니다."
+      "credentialsHint": "이 계정의 이메일이나 비밀번호를 변경하려면 이 사람이 일하는 모든 조직에서 관리자 권한이 있어야 합니다.",
+      "accessPeriod": "액세스 기간",
+      "accessNoEnd": "종료일 없음",
+      "access2Days": "2일",
+      "access7Days": "7일",
+      "access30Days": "30일",
+      "accessHint": "새 계정은 초대를 수락한 후 이 기간 동안 로그인할 수 있습니다."
     },
     "users": {
       "title": "사용자",
