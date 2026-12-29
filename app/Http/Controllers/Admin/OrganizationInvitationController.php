@@ -19,7 +19,10 @@ final class OrganizationInvitationController extends Controller
     {
         $data = $request->validated();
 
-        return $this->sent($this->invitations->invite($request->user(), $data['email'], $data['name'] ?? null, $data['role'], $data['role_ids'] ?? [], $data['warehouse_ids'] ?? null));
+        return $this->sent($this->invitations->invite(
+            $request->user(), $data['email'], $data['name'] ?? null, $data['role'], $data['role_ids'] ?? [], $data['warehouse_ids'] ?? null,
+            isset($data['access_days']) ? (int) $data['access_days'] : null,
+        ));
     }
 
     public function resend(Request $request, OrganizationInvitation $invitation): RedirectResponse

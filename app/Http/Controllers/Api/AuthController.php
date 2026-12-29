@@ -74,6 +74,14 @@ class AuthController extends Controller
             $this->verifyTwoFactor($request, $user);
         }
 
+        // A time-limited account (for example a demo) gets no tokens once
+        // its access period has ended.
+        if ($user->accessHasEnded()) {
+            throw ValidationException::withMessages([
+                'email' => [__('Your access period has ended.')],
+            ]);
+        }
+
         // Checked after the password (and second factor), so membership of an
         // organization is never disclosed to someone without the credentials.
         if ($request->filled('organization_id')

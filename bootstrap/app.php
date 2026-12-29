@@ -5,6 +5,7 @@ use App\Http\Middleware\AuthenticateStaffSession;
 use App\Http\Middleware\CheckApiPermission;
 use App\Http\Middleware\CheckInstallation;
 use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureAccessNotEnded;
 use App\Http\Middleware\EnsureActiveOrganizationMatches;
 use App\Http\Middleware\EnsureTenantOwnership;
 use App\Http\Middleware\EnsureTwoFactorVerified;
@@ -96,6 +97,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             HandleInertiaRequests::class,
             SecurityHeaders::class,
+            // After the session is checked and inside the Inertia and header
+            // middleware, so its redirect is shaped like any other response.
+            EnsureAccessNotEnded::class,
             EnsureTwoFactorVerified::class,
             EnsureActiveOrganizationMatches::class,
             LogAccessDenied::class,
@@ -109,6 +113,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             // The API user's language for validation and other messages.
             SetLocale::class,
             SecurityHeaders::class,
+            EnsureAccessNotEnded::class,
             LogAccessDenied::class,
         ]);
 

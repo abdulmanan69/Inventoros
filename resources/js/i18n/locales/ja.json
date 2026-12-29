@@ -1960,7 +1960,13 @@
       "confirmRevoke": "{email} への招待を取り消しますか？",
       "addedCount": "他の組織に所属する {count} 人もここで働いています。 | 他の組織に所属する {count} 人もここで働いています。",
       "otherCount": "他にも {count} 件の組織で働いています。 | 他にも {count} 件の組織で働いています。",
-      "credentialsHint": "このアカウントのメールアドレスやパスワードを変更するには、本人が働いているすべての組織で管理者権限が必要です。"
+      "credentialsHint": "このアカウントのメールアドレスやパスワードを変更するには、本人が働いているすべての組織で管理者権限が必要です。",
+      "accessPeriod": "アクセス期間",
+      "accessNoEnd": "終了日なし",
+      "access2Days": "2日間",
+      "access7Days": "7日間",
+      "access30Days": "30日間",
+      "accessHint": "新しいアカウントは、招待を承諾してからこの期間サインインできます。"
     },
     "users": {
       "title": "ユーザー",

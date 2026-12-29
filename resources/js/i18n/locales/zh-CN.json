@@ -1960,7 +1960,13 @@
       "confirmRevoke": "要撤销发给 {email} 的邀请吗？",
       "addedCount": "另有 {count} 位来自其他组织的人员也在这里工作。 | 另有 {count} 位来自其他组织的人员也在这里工作。",
       "otherCount": "还在其他 {count} 个组织工作。 | 还在其他 {count} 个组织工作。",
-      "credentialsHint": "要更改此账户的电子邮箱或密码，您必须拥有此人工作的每个组织的管理员权限。"
+      "credentialsHint": "要更改此账户的电子邮箱或密码，您必须拥有此人工作的每个组织的管理员权限。",
+      "accessPeriod": "访问期限",
+      "accessNoEnd": "无结束日期",
+      "access2Days": "2 天",
+      "access7Days": "7 天",
+      "access30Days": "30 天",
+      "accessHint": "新账户在接受邀请后可在此期限内登录。"
     },
     "users": {
       "title": "用户",

@@ -1831,7 +1831,13 @@
       "confirmRevoke": "Revoke the invitation for {email}?",
       "addedCount": "{count} person from another organization also works here. | {count} people from other organizations also work here.",
       "otherCount": "Also works in {count} other organization. | Also works in {count} other organizations.",
-      "credentialsHint": "Changing this account’s email or password requires administrator access in every organization where this person works."
+      "credentialsHint": "Changing this account’s email or password requires administrator access in every organization where this person works.",
+      "accessPeriod": "Access period",
+      "accessNoEnd": "No end date",
+      "access2Days": "2 days",
+      "access7Days": "7 days",
+      "access30Days": "30 days",
+      "accessHint": "A new account can sign in for this long after the invitation is accepted."
     },
     "users": {
       "title": "Users",
