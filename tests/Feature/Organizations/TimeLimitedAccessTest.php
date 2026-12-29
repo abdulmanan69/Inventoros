@@ -55,7 +55,7 @@ final class TimeLimitedAccessTest extends TestCase
 
         $user = $this->invitations->acceptAsNew($invitation, 'Dee', self::PASSWORD)->fresh();
 
-        $this->assertTrue($user->access_expires_at->equalTo(now()->addDays(2)));
+        $this->assertSame(now()->addDays(2)->timestamp, $user->access_expires_at->timestamp);
         $this->assertFalse($user->accessHasEnded());
     }
 
@@ -116,7 +116,7 @@ final class TimeLimitedAccessTest extends TestCase
 
         $this->withToken($token)->getJson('/api/v1/user')
             ->assertStatus(401)->assertJsonPath('message', __('Your access period has ended.'));
-        $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => self::PASSWORD])
+        $this->withoutToken()->postJson('/api/v1/login', ['email' => $user->email, 'password' => self::PASSWORD])
             ->assertStatus(422)->assertJsonValidationErrors(['email']);
     }
 
